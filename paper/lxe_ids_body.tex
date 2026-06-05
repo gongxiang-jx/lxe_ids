@@ -1,0 +1,788 @@
+
+\section{Introduction}
+
+The rapid expansion of Internet of Things (IoT) and edge network deployments has dramatically enlarged the attack surface for resource-constrained systems, exposing sensors, gateways, and embedded controllers to volumetric, credential-based, and protocol-level intrusions. Network intrusion detection systems (NIDSs) are therefore a foundational defensive layer, but their practical deployment at the edge is hampered by three persistent design tensions: (i) modern detectors increasingly rely on high-dimensional feature sets that strain memory and inference budgets on edge hardware; (ii) opaque prediction mechanisms make it difficult for security operators to audit individual alerts; and (iii) raw classifier scores are often poorly calibrated, leaving operators without reliable confidence information when triaging alerts. These tensions have prompted a growing body of work on lightweight \cite{thakkar2021survey,kasongo2020performance}, explainable \cite{wang2020explainable,le2022classification,keshk2023explainable}, and probability-calibrated \cite{guo2017calibration,minderer2021revisiting} intrusion detection.
+
+A more subtle problem cuts across all three tensions: \emph{how} detection results are produced and reported. Many IDS studies headline near-perfect accuracy on a single benchmark, but under-document whether leakage-prone fields (IP/MAC addresses, timestamps, flow identifiers, topology-specific attributes) were excluded, whether the reported budget is deployable, and whether the model's confidence is reliable \cite{arp2022dos,kapoor2023leakage}. When such fields survive into the model input, a high score may reflect dataset-specific topology rather than transferable detection capability. We argue that, for edge IDS, the scarce contribution is no longer one more accuracy record on one dataset but a \emph{reproducible, leakage-aware evaluation discipline} that connects type-aware feature compression with lightweight, explainable, and calibration-checked reporting, and that is honest about where the pipeline succeeds and where it does not.
+
+This paper proposes \emph{LXE-IDS}, a lightweight and explainable framework for binary network-traffic intrusion detection in IoT/IIoT edge security scenarios. The detection task is the first-stage operator decision: distinguish benign traffic from malicious traffic, regardless of attack category. The methodological core is a leakage-aware, type-aware feature-compression pipeline: (a) preprocessing emits an explicit per-feature type registry, (b) adaptive mutual-information filtering removes weakly relevant features, (c) type-aware hybrid redundancy filtering selects Pearson, bias-corrected Cramer's V, or Correlation Ratio according to the two feature types, and (d) SHAP-guided validation selects a compact \(k^{*}\) budget. The resulting feature set is evaluated with an independently re-tuned LightGBM detector, held-out probability-reliability assessment, final-model SHAP explanations, and a strict single-thread CPU-only edge-oriented proxy protocol. We instantiate the same pipeline independently on three public benchmarks: TON-IoT \cite{alsaedi2020toniot,moustafa2021ton} (primary experimental IoT dataset), Edge-IIoTset \cite{ferrag2022edgeiiotset} (secondary IoT/IIoT validation dataset), and the official UNSW-NB15 training/testing files \cite{moustafa2015unsw} (auxiliary general NIDS benchmark). Because the three benchmarks differ in feature inventory, attack mix, and split protocol, we describe the multi-benchmark results as \emph{independent pipeline instantiation on multiple benchmarks} rather than cross-dataset transfer.
+
+Across the three independent instantiations, LXE-IDS achieves test Macro-F1 of 0.9972 on TON-IoT with 10 features (71.4\% reduction from 35), 0.8996 on UNSW-NB15 with 10 features (76.2\% reduction from 42), and 1.0000 on Edge-IIoTset with 7 features (84.4\% reduction from 45), which we treat as a controlled separability observation because of protocol-field dominance. We deliberately select these three benchmarks to span a \emph{difficulty spectrum} --- a near-perfectly separable industrial testbed (Edge-IIoTset), a strong but realistic IoT benchmark (TON-IoT), and a harder general NIDS benchmark with a known official train/test distribution shift (UNSW-NB15) --- so that the same fixed pipeline is stress-tested rather than showcased on its best case. Single-thread CPU-only single-sample latency ranges from 0.84 ms to 2.04 ms across the three benchmarks, and the post-calibration test ECE is 0.0006 on TON-IoT and \(\approx 0\) on Edge-IIoTset. On UNSW-NB15, by contrast, isotonic regression worsens test ECE (0.0484 \(\to\) 0.0863) due to the known distribution shift between the official train and test files; we report this outcome as empirical evidence that calibration generalization is sensitive to distribution shift, supporting the case for local recalibration in operational settings. SHAP ranking subset stability \(\rho_{\text{mean}} > 0.85\) is consistent across all three datasets.
+
+The main contributions of this work are:
+
+(1) \textbf{A leakage-aware, deployment-oriented evaluation discipline for edge IDS}, applied uniformly across a three-benchmark difficulty spectrum. The discipline couples a strict forbidden-column policy (preventing topology and capture artifacts from entering the model) with single-thread CPU-only efficiency reporting, held-out probability-reliability checks, and the principle of reporting trade-offs and failure modes rather than only best-case scores. We argue this discipline, not a single accuracy figure, is the transferable contribution.
+
+(2) \textbf{An integrated, type-aware feature-compression pipeline} that (i) emits an explicit per-feature type registry and selects the redundancy metric per feature pair according to data type --- Pearson for numeric pairs (Spearman as a robustness option), bias-corrected Cramer's V for categorical pairs (Theil's U as an optional asymmetric alternative), and Correlation Ratio for mixed pairs --- explicitly avoiding the statistical pitfall of applying continuous correlation to integer-encoded categorical features, and (ii) uses a transparent SHAP-driven validation rule to trade detection F1 against single-thread latency when choosing \(k^{*}\). An equal-budget ablation across all three benchmarks shows, without overclaiming, that type-aware filtering is a statistical-correctness safeguard rather than an accuracy lever: at a fixed budget it is competitive with, but not consistently superior to, simpler criteria on these benchmarks. A controlled synthetic study (Section~\ref{sec:synth-h}) further shows that this safeguard converts into a measurable accuracy and selection advantage once the candidate space becomes categorical-rich, validating a falsifiable hypothesis about when the design matters.
+
+(3) \textbf{An explicit two-role isolation of SHAP}, separating SHAP-for-ranking (Preliminary model) from SHAP-for-explanation (independently re-tuned Final model) to avoid reusing a single fitted model for both feature selection and post-hoc interpretation. Ranking stability is validated by Spearman correlation across stratified training subsets on all three benchmarks, and on TON-IoT a full-pipeline multi-seed check further confirms an identical selected feature set across seeds.
+
+(4) \textbf{An honest multi-benchmark trade-off analysis} that, instead of a head-to-head accuracy claim against unverified prior numbers, surfaces three deployment-relevant findings the discipline exposes: a protocol-shortcut dependence behind the perfect Edge-IIoTset score (confirmed by a no-protocol-shortcut stress test), a documented calibration failure under distribution shift on UNSW-NB15, and a feature-reduction-versus-latency profile within verifiable lightweight constraints.
+
+\section{Related Work}
+
+\subsection{Intrusion Detection in IoT and IIoT Networks}
+
+The proliferation of IoT and Industrial IoT (IIoT) devices in edge environments has expanded the attack surface for network intrusions, motivating a substantial body of research on machine learning-based intrusion detection. Several surveys \cite{chaabouni2019network,abdelmoumin2022performance} have cataloged detection approaches ranging from signature-based and anomaly-based methods to deep learning architectures tailored to resource-constrained settings. Public benchmark datasets --- notably TON-IoT \cite{alsaedi2020toniot,moustafa2021ton}, Edge-IIoTset \cite{ferrag2022edgeiiotset}, and UNSW-NB15 \cite{moustafa2015unsw} --- have accelerated comparative evaluation by providing labeled traffic captures with diverse attack categories.
+
+Many recent IDS studies focus on single-dataset evaluation with high reported detection scores \cite{disha2022performance,ahmad2021network,tareq2022analysis}. However, the preprocessing protocols in these works are often under-documented: critical leakage-prone fields such as IP addresses, MAC addresses, timestamps, flow identifiers, or topology-specific attributes may or may not have been excluded \cite{arp2022dos}. When such fields remain in model inputs, reported detection performance may reflect dataset-specific topology rather than genuine attack detection capability, limiting the generalizability of published results \cite{kapoor2023leakage}. Furthermore, few studies evaluate their IDS pipeline across multiple benchmarks under consistent preprocessing and feature selection protocols \cite{ferrag2020deep}. LXE-IDS addresses these gaps by adopting a strict leakage-aware preprocessing protocol and instantiating the same fixed pipeline on three benchmarks chosen to span a difficulty spectrum (TON-IoT as primary IoT, Edge-IIoTset as secondary IoT/IIoT validation, UNSW-NB15 as auxiliary general NIDS benchmark), and --- rather than reporting only best-case scores --- by surfacing the resulting deployment trade-offs, including protocol-shortcut dependence and calibration failure under distribution shift.
+
+\subsection{Feature Selection and Lightweight IDS}
+
+Feature selection for lightweight intrusion detection has been approached through filter, wrapper, and embedded methods \cite{thakkar2021survey}. Filter methods such as mutual information (MI) \cite{ambusaidi2016building}, variance thresholding, and correlation analysis \cite{kasongo2020performance} are computationally efficient but generally treat features independently or rely on a single redundancy metric. The classical minimum Redundancy Maximum Relevance (mRMR) framework \cite{peng2005feature} explicitly balances relevance and redundancy and has been applied to IDS feature selection \cite{aljanabi2021intrusion}. However, most mRMR implementations compute redundancy via Pearson or Spearman correlation uniformly across all features, ignoring the heterogeneous data types (continuous numeric, categorical, ordinal) present in real network traffic \cite{thakkar2021survey}. Applying continuous-data correlation directly to integer-encoded categorical features can produce misleading redundancy scores. More recent work has employed SHAP-based feature importance for ranking \cite{marcilio2020feature,hancock2025problemagnostic}, but these approaches rarely validate ranking stability or combine SHAP with the upstream stages of MI filtering and redundancy removal.
+
+Wrapper and embedded methods \cite{maldonado2022review} search the feature subset space but impose substantial computational overhead, particularly in edge contexts where retraining latency matters. Ensemble feature-selection methods \cite{rashid2022metaheuristic} can improve subset quality but often lack interpretable rationale for the selected features.
+
+LXE-IDS contributes a three-stage feature reduction pipeline that addresses the heterogeneity gap: adaptive MI filtering (Stage 1), type-aware hybrid redundancy filtering using per-type-pair metrics (Pearson by default for numeric pairs with Spearman retained as a robustness option, bias-corrected Cramer's V for categorical pairs with Theil's U retained as an optional asymmetric robustness alternative, and Correlation Ratio for mixed pairs; Stage 2), and SHAP-guided feature ranking with validation-driven budget-aware $\kstar$ selection (Stage 3). The type-aware design avoids the statistical pitfall of computing Pearson correlation on encoded categorical values, while the budget-aware $\kstar$ mechanism trades detection performance against single-thread CPU-only latency under a formalized Score(k) criterion.
+
+\subsection{Explainable AI and Confidence Reliability for Cybersecurity}
+
+Post-hoc explanation methods --- most prominently SHAP \cite{lundberg2017unified} and LIME \cite{ribeiro2016lime} --- have been widely adopted in cybersecurity applications to provide interpretable decision evidence for security operators. SHAP-based explanations have been applied to network intrusion detection \cite{wang2020explainable,le2022classification}, botnet detection \cite{alani2023deeplearning}, and IoT attack classification \cite{younisse2022explaining,keshk2023explainable}, typically reporting global feature importance rankings or local decision explanations for individual alerts.
+
+However, several dimensions of explainability remain under-explored in the IDS literature. First, the distinction between SHAP for feature ranking and SHAP for final-model explanation is rarely formalized: using the same model for both purposes can conflate selection bias with post-hoc interpretability. LXE-IDS enforces a two-role isolation: Preliminary LightGBM computes SHAP rankings for feature selection, while the independently re-tuned Final LightGBM provides global and local explanations. Second, ranking stability --- whether the SHAP ranking remains consistent across training subsets --- is seldom validated \cite{krishna2022disagreement}. LXE-IDS validates subset ranking stability via Spearman correlation across multiple stratified training subsets (reporting both mean and minimum $\rho$). Third, probability calibration is often absent from explainable IDS pipelines \cite{minderer2021revisiting}, leaving security operators without a reliability check on model confidence. LXE-IDS integrates Platt scaling and isotonic regression with OOF-ECE-based method selection as a probability-reliability diagnostic alongside SHAP explanations.
+
+\subsection{Probability Calibration for Security-Oriented Machine Learning}
+
+Probability calibration maps model output scores to well-calibrated probabilities that reflect empirical class frequencies \cite{niculescu2005predicting,guo2017calibration}. Expected Calibration Error (ECE) and reliability diagrams are standard tools for assessing calibration quality \cite{naeini2015obtaining}, and Platt scaling \cite{platt1999probabilistic} and isotonic regression \cite{zadrozny2002transforming} remain the most widely used calibrators. In high-stakes security applications, poorly calibrated confidence can mislead operators about the reliability of an alert \cite{guo2017calibration}.
+
+Calibration has been applied to IDS and network security models \cite{ovadia2019can,minderer2021revisiting}, but rigorous protocols for calibrator selection are uncommon. Many studies either report calibration metrics without held-out selection, use the test set for both selection and evaluation, or omit calibration entirely. LXE-IDS adopts a strict protocol: internal 3-fold OOF-ECE on the val\_calib partition selects between Platt and isotonic; the chosen calibrator is refit on full val\_calib; and the test set is used once for final ECE, Brier score, and reliability diagram evaluation. Importantly, calibration is positioned as probability-reliability assessment and a distribution-shift diagnostic rather than an accuracy-improvement mechanism. Calibration can support thresholding and alert prioritization only when reliability improves; when ECE degrades, as on UNSW-NB15, the degradation itself is a warning signal that validation-time confidence estimates do not transfer cleanly.
+
+\section{Proposed LXE-IDS Framework}
+
+\subsection{Threat Model and Problem Formulation}
+
+LXE-IDS targets an IoT edge gateway scenario in which the system inspects record-level network-traffic features and must decide, in real time, whether each record is benign or malicious. Formally, given a feature vector \(\mathbf{x} \in \mathcal{X}\) extracted from a single traffic record, the detector \(f_\theta : \mathcal{X} \to \{0, 1\}\) parameterizes the binary decision
+
+\begin{equation}
+y = \begin{cases} 0, & \text{normal traffic} \\ 1, & \text{attack traffic (any category)} \end{cases}
+\end{equation}
+
+Heterogeneous attack subtypes (DDoS, scanning, password attacks, MITM, ransomware, backdoor, injection, XSS, and others) are merged into class 1. This binary scope mirrors first-stage gateway alerting in real operations; fine-grained multi-class attack-type classification is left for future work.
+
+\textbf{Adversary capabilities in scope.} The evaluated benchmarks together cover (i) volumetric flooding (DDoS, DoS), (ii) credential and brute-force attacks, (iii) service-layer exploitation (SQL injection, XSS, backdoor, ransomware), (iv) reconnaissance (port scanning, OS fingerprinting), and (v) communication manipulation (MITM, ARP spoofing). The detector is trained and evaluated against traffic generated by these adversary models in the public testbed datasets.
+
+\textbf{Adversary capabilities out of scope.} LXE-IDS does not defend against (i) training-data poisoning, (ii) adaptive evasion or adversarial-example attacks, (iii) deep-payload semantic inspection beyond statistical flow features, (iv) long-term concept-drift adversaries, and (v) attacks outside the empirical data distribution. These are not deficiencies of the framework but explicit boundaries of the empirical study; we discuss their implications in Section~\ref{sec:limitations}.
+
+\subsection{Framework Overview and Lightweight Definition}
+
+Figure~\ref{fig:framework} illustrates the full LXE-IDS pipeline. The framework integrates leakage-aware preprocessing, three-stage type-aware feature reduction, LightGBM-based binary detection, probability calibration, and SHAP-based explanation, evaluated under a single-thread CPU-only edge-oriented proxy protocol.
+
+\begin{figure}[!t]
+\centering
+\input{figure_framework}
+\caption{LXE-IDS framework. Leakage-aware preprocessing emits a per-feature type registry that is consumed by three-stage feature reduction: Stage~1 adaptive mutual-information filtering ($m^{*}$ features), Stage~2 type-aware hybrid redundancy filtering ($r^{*}$ features), and Stage~3 SHAP ranking on a Preliminary LightGBM trained on $r^{*}$ features. A budget-aware $k^{*}$ selection trades validation $F_1$ against single-thread inference latency. The Final LightGBM is independently retuned on the Top-$k^{*}$ features and produces calibrated probabilities (Platt or isotonic, selected by 3-fold OOF-ECE on \texttt{val\_calib}) and SHAP explanations.}
+\label{fig:framework}
+\end{figure}
+
+\textbf{Lightweight design constraints.} We adopt three operational targets: (C1) single-thread CPU-only inference latency \(L \leq 10\) ms per sample, (C2) serialized model size \(M \leq 5\) MB, and (C3) input feature dimensionality \(k^* \leq 40\). The feature-count constraint (C3) is a coarse upper bound inherited from the candidate budget set \(K\); the more informative lightweight evidence is the \emph{feature reduction ratio} \((d_{\text{orig}} - k^*)/d_{\text{orig}}\) achieved by the pipeline on each benchmark (71.4\%--84.4\% across the three datasets). All training and inference are constrained to a single thread (\texttt{n\_jobs=1}) to prevent multi-core parallelism from masking edge-relevant compute cost. Because dedicated edge hardware (Raspberry Pi, Jetson Nano) was unavailable for this study, the latency evaluation is positioned as an \emph{edge-oriented proxy} rather than a real-device deployment guarantee. Feature reduction ratio, single-sample latency \(L\), and serialized model size \(M\) are reported jointly as quantitative proxy evidence.
+
+\subsection{Data Preprocessing and Leakage Prevention}
+\label{sec:preprocessing}
+
+For every dataset, binary labels are mapped consistently: normal traffic to \(y = 0\) and all attack traffic to \(y = 1\). Specific attack categories are retained only for stratification reference and exploratory data analysis; they never enter the model input.
+
+\textbf{Forbidden-column policy.} To prevent shortcut learning from topology- or capture-specific artifacts, dataset-specific forbidden columns are excluded \emph{before} split generation. The exclusion list is derived from a uniform leakage-risk taxonomy: (i) target leakage (label, attack-category, class-answer columns); (ii) network-identity leakage (IP and MAC addresses, including ARP-protocol IPv4 fields); (iii) temporal leakage (timestamps, capture-time, ICMP transmit timestamps); (iv) session/topology leakage (flow IDs, record IDs, port fields when they encode controlled-experiment identity); (v) raw-payload leakage (HTTP URIs and bodies, TCP payload, MQTT raw messages, DNS query strings); and (vi) high-cardinality text leakage (e.g.\ \texttt{tcp.options} on Edge-IIoTset with 73{,}139 distinct values; SSL/HTTP fields on TON-IoT). The concrete per-dataset exclusion lists are summarized in Table~\ref{tbl:forbidden} (Section~\ref{sec:datasets}) and reproduced in full by the public artifact \texttt{src/preprocess.py}.
+
+\textbf{Numeric and categorical handling.} Infinite numeric values are replaced with NaN. Numeric NaNs are imputed using \emph{training-only} per-feature medians; categorical NaNs are filled with a reserved sentinel \texttt{\_\_MISSING\_\_}. Categorical features are encoded with an OrdinalEncoder fitted on the training split alone; the fitted encoder is then applied unchanged to all evaluation splits, with unseen categories mapped to a reserved index. No imputation, encoder fitting, scaling, or distributional statistic is allowed to consume any non-training partition.
+
+\textbf{Feature-type registry.} Each dataset's preprocess metadata JSON records a per-feature type registry
+
+\begin{equation}
+\begin{aligned}
+\mathcal{R} = \bigl\{ \langle &\text{feature}_j,\ \text{raw\_dtype}_j,\ \text{unique\_count}_j,\\
+&\text{final\_type}_j,\ \text{reason}_j \rangle \bigr\}_{j=1}^{d}.
+\end{aligned}
+\end{equation}
+
+with a registry version tag. The decision \(\text{final\_type}_j \in \{\text{numeric}, \text{categorical}\}\) is \emph{not} inferred from pandas \texttt{dtype} alone but combines (a) field semantics, (b) unique-value count, (c) leakage risk, and (d) placeholder dominance. For example, on TON-IoT four pre-numericized integer fields (\texttt{http\_status\_code}, \texttt{dns\_qclass}, \texttt{dns\_qtype}, \texttt{dns\_rcode}) are reclassified from numeric to categorical because their integer encoding represents protocol enumerations rather than continuous quantities. Stage~2 redundancy filtering consumes \(\mathcal{R}\) and rejects any feature whose final type is not explicitly recorded; this prevents implicit type drift between preprocessing and feature selection.
+
+\textbf{Four-way split.} TON-IoT and Edge-IIoTset follow the same 60\,/\,15\,/\,10\,/\,15 stratified four-way split: \texttt{train} (60\%) for MI filtering, redundancy filtering, hyperparameter search, SHAP ranking, and model fitting; \texttt{val\_select} (15\%) for budget-aware \(k^{*}\) selection; \texttt{val\_calib} (10\%) for calibration method selection and calibrator fitting; and \texttt{test} (15\%) for final reporting after all selection decisions are frozen. For UNSW-NB15 the official testing-set file is preserved as \texttt{test}; the official training-set file is internally repartitioned into \texttt{train}/\texttt{val\_select}/\texttt{val\_calib} with the same 60\,/\,15\,/\,10 relative budget. For Edge-IIoTset, composite attack-type stratification is applied; if any composite stratum contains fewer than 10 samples, the split falls back to binary-label stratification. All evaluation partitions are post-split verified to contain at least 50 attack samples to guarantee stable selection, calibration, and final evaluation. Class imbalance is handled platform-natively: LightGBM uses \texttt{is\_unbalance=True}; sklearn-family models use \texttt{class\_weight="balanced"}; XGBoost uses \texttt{scale\_pos\_weight}.
+
+The test split is \emph{never} used for feature selection, encoder fitting, numeric imputation, hyperparameter tuning, Top-\(k\) selection, calibration method selection, or calibrator fitting. It is accessed only after the pipeline is fixed, for final detection metrics, calibration assessment, and final-model explanation.
+
+\subsection{Three-Stage Feature Reduction and Automated Budget Selection}
+
+The feature reduction module reduces the original \(d\) input features to a compact Top-\(k^{*}\) set for edge-oriented deployment in three stages, each with a distinct statistical role: relevance (Stage~1), redundancy (Stage~2), and importance-vs-budget trade-off (Stage~3). Algorithm~\ref{alg:fs} summarizes the full procedure.
+
+\begin{algorithm}[!t]
+\small
+\caption{LXE-IDS three-stage type-aware feature reduction.}
+\label{alg:fs}
+\begin{algorithmic}[1]
+\Require Training matrix $X \in \mathbb{R}^{n \times d}$, label $y \in \{0,1\}^n$, type registry $\mathcal{R}$, redundancy threshold $\tau$, latency-vs-F1 weight $\alpha$, candidate budget set $K$
+\Ensure Top-$k^{*}$ feature index set $S^{*}$ with $|S^{*}| = k^{*}$
+
+\State \textbf{Stage 1 --- Adaptive MI filtering}
+\For{$j = 1, \ldots, d$}
+  \State $MI_j \gets \hat{I}(X_{\cdot,j}; y)$ \Comment{discrete mask from $\mathcal{R}$}
+\EndFor
+\State $\theta_{\text{MI}} \gets \frac{1}{d}\sum_{j} MI_j$
+\State $S_1 \gets \{ j : MI_j > \theta_{\text{MI}} \}$
+\If{$S_1 = \emptyset$}
+  \State $S_1 \gets$ top-$\min(5,d)$ features by MI \Comment{deterministic fallback}
+\EndIf
+\State $m^{*} \gets |S_1|$
+
+\State \textbf{Stage 2 --- Type-aware redundancy filtering}
+\State Sort $S_1$ in a deterministic feature-name order
+\State $S_2 \gets S_1$
+\For{each ordered pair $(i, j) \in S_1 \times S_1,\ i < j$}
+  \State $R_{ij} \gets$ \Call{TypeAwareMetric}{$X_{\cdot,i}, X_{\cdot,j}, \mathcal{R}$}
+  \If{$R_{ij} > \tau$ and $\{i, j\} \subseteq S_2$}
+    \State Drop $\arg\min(MI_i, MI_j)$ from $S_2$ \Comment{tie-break: drop later index}
+  \EndIf
+\EndFor
+\State $r^{*} \gets |S_2|$
+
+\State \textbf{Stage 3 --- SHAP ranking and budget-aware $k^{*}$ selection}
+\State Train Preliminary LightGBM $\hat{f}_p$ on $X_{\cdot, S_2}$ via 3-fold RandomizedSearchCV
+\State Compute mean$(|\text{SHAP}|)$ ranking $\pi$ over $S_2$
+\State $K_{\text{eff}} \gets \{ k \in K : k \leq r^{*} \} \cup \{r^{*}\}$
+\For{$k \in K_{\text{eff}}$}
+  \State $S_k \gets$ top $k$ features under $\pi$
+  \State Train LightGBM with fixed $\hat{f}_p$ best params on $X_{\cdot, S_k}$
+  \State Measure val\_select F1$(k)$ and single-thread latency $L(k)$
+\EndFor
+\State Compute Score$(k)$ via Eqs.~(\ref{eq:fnorm}--\ref{eq:score})
+\State $k^{*} \gets \arg\max_{k \in K_{\text{eff}}}\,\text{Score}(k)$
+\State $S^{*} \gets$ top $k^{*}$ features under $\pi$
+\State \Return $S^{*}$
+\end{algorithmic}
+\end{algorithm}
+
+\subsubsection{Stage 1 --- Adaptive Mutual Information Filtering}
+
+For each candidate feature \(X_j\), the marginal mutual information with the label \(\hat{I}(X_j; y)\) is estimated on the training set using the scikit-learn estimator with a discrete mask derived from the feature-type registry. The filter retains every feature whose mutual information exceeds the \emph{empirical mean} across all features:
+
+\begin{equation}
+\theta_{\text{MI}} = \frac{1}{d}\sum_{j=1}^{d} MI_j, \qquad S_{\text{MI}} = \{X_j : MI_j > \theta_{\text{MI}}\}.
+\end{equation}
+
+If the mean-threshold rule selects no feature (an edge case that does not occur on the three benchmarks used in this study but can arise on degenerate feature spaces), the top-\(\min(5,d)\) features by MI are retained as a deterministic fallback. This safeguard guarantees that Stage~1 always produces a nonempty candidate set.
+
+The mean threshold has three properties that make it preferable to a fixed cutoff or a top-\(K\) heuristic. (i) It is \emph{dataset-adaptive}: a benchmark with uniformly low MI (a noisy feature space) yields a low threshold and retains more features, while a benchmark with sharp-MI separators produces a high threshold and aggressive pruning. (ii) It does not require an externally supplied hyperparameter, making the stage hyperparameter-free up to the choice of MI estimator. (iii) Compared with the median, the mean is more sensitive to a small number of strongly informative features, which is the typical pattern in network traffic where a handful of fields concentrate most label information. The mean-threshold choice was confirmed empirically across the three benchmarks: \(\theta_{\text{MI}} = 0.1012\) on TON-IoT (\(m^{*} = 18\)), \(\theta_{\text{MI}} = 0.1801\) on UNSW-NB15 (\(m^{*} = 18\)), and \(\theta_{\text{MI}} = 0.0590\) on Edge-IIoTset (\(m^{*} = 12\)).
+
+\subsubsection{Stage 2 --- Type-Aware Hybrid Redundancy Filtering}
+
+Applying Pearson correlation uniformly to integer-encoded categorical features can produce statistically meaningless redundancy scores: a correlation of 0.8 between two ordinal-encoded protocol fields conveys nothing about their probabilistic dependence. Stage~2 therefore selects the redundancy metric \emph{per feature pair} by consulting the type registry \(\mathcal{R}\):
+
+\begin{equation}
+R(X_i, X_j) = \begin{cases}
+|\rho(X_i, X_j)| & \text{both numeric} \\
+\Phi(X_i, X_j) & \text{both categorical} \\
+\eta(X_i, X_j) & \text{mixed}
+\end{cases}
+\end{equation}
+
+where (i) \(\rho\) is the Pearson coefficient (Spearman is retained as a robustness option for skewed numeric features); (ii) \(\Phi\) is bias-corrected Cramer's V \cite{cramer1946,bergsma2013} for categorical--categorical pairs, with Theil's asymmetric uncertainty coefficient \cite{theil1970} implemented as an optional asymmetric robustness alternative; and (iii) \(\eta\) is the Correlation Ratio for one numeric and one categorical feature. The default experimental configuration reported in this paper uses Pearson, bias-corrected Cramer's V, and Correlation Ratio for the three pair types, respectively.
+
+Whenever \(R(X_i, X_j) > \tau\) (default \(\tau = 0.90\)), the pair is treated as redundant and the feature with lower \(MI\) is dropped; in case of tied \(MI\), a deterministic feature-name tie-break is used. Pair traversal is also performed in deterministic feature-name order, so the same inputs always yield the same Stage-2 set. All reported results use the single default \(\tau = 0.90\), chosen as a deliberately conservative redundancy budget that removes only pairs that are nearly indistinguishable in their type-appropriate metric. We treat \(\tau\) as a dataset-dependent hyperparameter rather than a universally optimal constant, and discuss its sensitivity qualitatively in Section~\ref{sec:redundancy-limit}.
+
+The proposed Stage~2 is a \emph{lightweight type-aware approximation} of relevance-redundancy selection. It is not equivalent to mRMR and does not capture nonlinear or higher-order redundancy structures beyond pairwise type-appropriate dependence. We discuss this limitation explicitly in Section~\ref{sec:limitations}. The output of Stage~2 is a feature set of size \(r^{*}\): TON-IoT \(r^{*} = 10\); UNSW-NB15 \(r^{*} = 15\); Edge-IIoTset \(r^{*} = 7\).
+
+\subsubsection{Stage 3 --- SHAP-Guided Ranking and Budget-Aware \texorpdfstring{$k^{*}$}{k*} Selection}
+\label{sec:stage3}
+
+A \emph{Preliminary} LightGBM \(\hat{f}_p\) is fitted on the \(r^{*}\) Stage-2 features via RandomizedSearchCV (\(n_{\text{iter}} = 20\), 3-fold CV, scoring = macro-F1, single thread, \texttt{is\_unbalance=True}). SHAP values are computed with TreeExplainer \cite{lundberg2017unified} on the Stage-2 training matrix; in the reported experiments this corresponds to the full training split after Stage~2 (\(114{,}283\), \(123{,}770\), and \(94{,}191\) samples for TON-IoT, UNSW-NB15, and Edge-IIoTset, respectively). Each feature is assigned the importance score \(I_j = \mathbb{E}[|\phi_j(\mathbf{x})|]\), where \(\phi_j\) is the SHAP attribution of feature \(j\). The features are ranked by descending \(I_j\) into the SHAP ranking \(\pi\).
+
+For each candidate budget \(k\) in the effective set
+\begin{equation}
+\begin{aligned}
+K_{\text{eff}} &= \{k \in K : k \leq r^{*}\} \cup \{r^{*}\},\\
+K &= \{5, 10, 15, 20, 25, 30, 35, 40\}.
+\end{aligned}
+\end{equation}
+the top-\(k\) features under \(\pi\) are selected and a LightGBM is retrained with the \emph{fixed} preliminary best parameters (no per-\(k\) re-tuning). On \texttt{val\_select} we measure macro-F1 \(F_1(k)\) and single-thread latency \(L(k)\), each averaged over \(\geq 10\) independent inference runs with the warm-up run discarded. Both quantities are min--max normalized across \(K_{\text{eff}}\):
+
+\begin{equation}
+\begin{aligned}
+F_1^{\text{norm}}(k) &= \frac{F_1(k) - \min F_1}{\max F_1 - \min F_1 + \varepsilon},\\
+L^{\text{norm}}(k) &= \frac{L(k) - \min L}{\max L - \min L + \varepsilon}.
+\end{aligned}
+\label{eq:fnorm}
+\end{equation}
+\begin{equation}
+\text{Score}(k) = \alpha \cdot F_1^{\text{norm}}(k) - (1 - \alpha) \cdot L^{\text{norm}}(k), \label{eq:score}
+\end{equation}
+
+with \(\varepsilon = 10^{-6}\) for numerical stability. The weight \(\alpha \in [0, 1]\) encodes the operator preference between detection accuracy and inference latency; we use \(\alpha = 0.6\) by default and report sensitivity across \(\alpha \in \{0.5, 0.6, 0.7\}\). The selected budget is \(k^{*} = \arg\max_{k \in K_{\text{eff}}}\,\text{Score}(k)\).
+
+\textbf{Latency-only fallback.} When \(\max F_1(k) - \min F_1(k) < 10^{-3}\) on \texttt{val\_select} --- i.e., all candidate budgets produce indistinguishable detection performance under the validation criterion --- the F1 normalization is degenerate. In this regime we select the candidate budget with the lowest measured single-thread latency, rather than forcing the smallest \(k\); this matters because measured single-sample latency can vary slightly with model structure as well as feature count. The rule is invoked deterministically and is reported in the \texttt{score\_mode} field of the output (\texttt{balanced\_score} versus \texttt{latency\_only}). In the reported experiments, TON-IoT and UNSW-NB15 use \texttt{balanced\_score}; Edge-IIoTset uses \texttt{latency\_only} because both \(k=5\) and \(k=7\) achieve validation Macro-F1 \(=1.0000\), and \(k=7\) has the lower measured latency.
+
+\textbf{Empirical \(k^{*}\) values.} TON-IoT \(K_{\text{eff}} = \{5, 10\}\), \(k^{*} = 10\) at \(\alpha = 0.6\); UNSW-NB15 \(K_{\text{eff}} = \{5, 10, 15\}\), \(k^{*} = 10\); Edge-IIoTset \(K_{\text{eff}} = \{5, 7\}\), \(k^{*} = 7\). Because Stage~2 leaves only two or three feasible budgets on these benchmarks, Score(\(k\)) should be interpreted as a lightweight validation rule for choosing among a small set of compact feature budgets, not as a broad feature-subset optimizer or an independent algorithmic contribution.
+
+\textbf{Computational complexity of feature reduction.} Stage~1 is \(\mathcal{O}(n d)\) in total for marginal MI estimation across \(d\) features. Stage~2 is \(\mathcal{O}(d^2)\) pairwise-metric evaluations on the Stage-1 survivors, each metric being \(\mathcal{O}(n)\); since \(d \leq 45\) on all benchmarks, this is negligible. Stage~3 RandomizedSearchCV at 20 iterations \(\times\) 3 folds dominates the total cost at \(\mathcal{O}(60 \cdot T_{\text{LGBM}}(n, r^{*}))\), where \(T_{\text{LGBM}}\) is the LightGBM fit time. Empirically, on the development hardware described in Section~\ref{sec:env}, the feature-reduction stages (MI, redundancy, SHAP ranking, and top-$k$ scan) complete within a practical single-run budget; a dedicated end-to-end timing artifact across all pipeline stages is deferred to future work.
+
+\subsection{Intrusion Detection, Calibration, and Explanations}
+\label{sec:final-model}
+
+Once \(k^{*}\) is fixed, a \emph{Final} LightGBM \(\hat{f}_F\) is independently re-tuned on the Top-\(k^{*}\) feature subspace via a fresh RandomizedSearchCV with the same protocol (\(n_{\text{iter}} = 20\), 3-fold, macro-F1, single thread, \texttt{is\_unbalance=True}). The \texttt{class\_weight} parameter is removed from the search space because of a documented stability interaction between sklearn-style class weighting and LightGBM's boosting objective \cite{ke2017lightgbm}; LightGBM's native \texttt{is\_unbalance=True} is used instead. We emphasize that the re-tuning is \emph{protocol}-independent of Stage~3: a separate stochastic search with its own random state explores the hyperparameter space restricted to the Top-\(k^{*}\) features. In the special case \(k^{*} = r^{*}\) the search runs over the same feature subspace as the Preliminary search and may converge to identical hyperparameters; this is expected and does not violate the protocol --- the search is independently executed, even when its outcome coincides with the Preliminary result.
+
+\textbf{Probability calibration.} After fitting \(\hat{f}_F\), Platt scaling \cite{platt1999probabilistic} and isotonic regression \cite{zadrozny2002transforming} are compared via 3-fold OOF-ECE on \texttt{val\_calib}. The method with lower OOF-ECE is selected and refit on the full \texttt{val\_calib} partition; no OOF-ECE tie occurs in the reported experiments. The held-out \texttt{test} partition is used only after method selection and calibrator fitting, for final ECE, Brier score, and reliability-diagram evaluation. Calibration is positioned explicitly as a \emph{probability-reliability assessment}: it cannot improve classification accuracy at a fixed decision threshold, it supports thresholding or alert prioritization only when reliability improves, and ECE degradation is itself a diagnostic signal of validation--test mismatch.
+
+\subsection{SHAP-Based Explanation, Stability, and Interaction Analysis}
+\label{sec:shap-method}
+
+SHAP explanations are computed on the \emph{Final} LightGBM detector using TreeExplainer, which is exact in polynomial time for tree ensembles. Global explanations (bar plot and beeswarm) are generated on a stratified test subset of 5{,}000 samples to keep computation within seconds while preserving the empirical class distribution. Local explanations (waterfall plots) are produced for representative TP, TN, FP, and FN samples selected from the full test set by the highest (TP, FP) or lowest (TN, FN) raw predicted attack probability, prior to calibration. Calibration is a post-hoc mapping from raw scores to calibrated probabilities; it does not alter the tree structure of \(\hat{f}_F\), so the SHAP attribution structure of the Final LightGBM is unchanged.
+
+\textbf{Two-role isolation.} The Preliminary LightGBM (Section~\ref{sec:stage3}) supplies the SHAP ranking used for feature selection, while the independently re-tuned Final LightGBM produces the explanation outputs reported in Section~\ref{sec:explainability}. This isolation avoids using the same fitted model for both SHAP-based ranking and final-model explanation, while the final explanations remain conditional on the selected Top-\(k^{*}\) feature subspace \cite{krishna2022disagreement}.
+
+\textbf{Subset-level ranking stability.} Ranking stability is validated via a sampling protocol: with the Preliminary best parameters fixed, the model is retrained on \(n = 5\) stratified training subsets (subset ratio 10\%, random seeds \(\{42, 123, 456, 789, 1024\}\)). For each subset the SHAP ranking is recomputed, and pairwise Spearman \(\rho\) is calculated across the five rankings. We report \(\rho_{\text{mean}}\) and \(\rho_{\min}\). This protocol validates the stability of the ranking against training-set sampling variation; it does \emph{not} claim full training stability across model architectures or random seed sweeps over the entire training pipeline (Section~\ref{sec:limitations}).
+
+SHAP interaction values \cite{lundberg2017unified} are not reported in this paper because TreeExplainer interaction-value computation is \(\mathcal{O}(d^2)\) and prohibitively expensive on the 5{,}000-sample explanation subset for \(d = r^{*} \leq 15\); we identify second-order interaction analysis as future work.
+
+\subsection{Edge-Deployment Efficiency Protocol}
+
+All inference latency is measured under strict single-thread CPU-only conditions (\texttt{n\_jobs=1}). Each model undergoes \(R \geq 10\) repetitions of a single-sample inference call on \texttt{val\_select}; the first repetition is dropped as warm-up, and the empirical mean and standard deviation across the remaining \(R - 1\) repetitions are reported as \(L \pm \sigma_L\). The mean \(L\) is the value used in Score(\(k\)). Serialized model size \(M\) is measured on disk after \texttt{joblib.dump} compression. The lightweight constraint set (C1--C3) is verified after Final LightGBM training. Following the edge-oriented proxy interpretation, we do not claim that the reported latency is representative of any particular real edge device; it is an empirical lower bound on what a single-thread CPU-only deployment must spend on inference alone (excluding feature extraction, network I/O, and operating-system overhead). This positioning is preserved consistently throughout the paper and revisited in \S{}\ref{sec:limitations}.
+
+\subsection{Reproducibility}
+
+All stochastic components are seeded deterministically: RandomizedSearchCV (Preliminary and Final) uses \texttt{random\_state=42}; LightGBM training uses \texttt{seed=42}; SHAP-stability subset sampling uses the seed list \(\{42, 123, 456, 789, 1024\}\); train/val/test splitting uses \texttt{random\_state=42} where stratification is applied. Detection metrics, calibration metrics, latency measurements, and SHAP rankings are reproducible to within numerical-noise tolerance under the software stack reported in Section~\ref{sec:env}. To support independent verification, the artifact package --- source code, configuration files, and per-dataset preprocess metadata JSONs (including the feature-type registries and forbidden-column records) --- is publicly available at \url{https://github.com/gongxiang-jx/lxe_ids}, enabling end-to-end re-execution of the pipeline on the public benchmark datasets.
+
+\section{Experimental Setup and Results}
+
+This section first specifies the experimental setup (datasets, splits, baselines, metrics, and environment) and then reports results following the evaluation discipline of Section~\ref{sec:datasets} rather than a single headline number. Sections~\ref{sec:results}--\ref{sec:calibration-results} establish the primary instantiation on TON-IoT (detection performance, an equal-budget feature-selection ablation, validation-based budget selection, and calibration). Section~\ref{sec:multibench-results} then walks the full difficulty spectrum, contrasting the near-perfect Edge-IIoTset case against the harder UNSW-NB15 case and reporting the trade-offs --- protocol-shortcut dependence and calibration failure under distribution shift --- that this leakage-aware protocol surfaces.
+
+\subsection{Datasets}
+\label{sec:datasets}
+
+We evaluate LXE-IDS on three public benchmarks chosen not for convenience but to span a deliberate \emph{difficulty spectrum} for the same fixed pipeline. TON-IoT is the primary experimental IoT dataset: a strong but realistic binary-detection task on which we develop and report the full pipeline. Edge-IIoTset is a secondary IoT/IIoT validation dataset whose protocol-rich, near-perfectly separable traffic represents the easy end of the spectrum and lets us probe shortcut dependence. UNSW-NB15 is an auxiliary general NIDS benchmark whose official train/test files carry a well-documented distribution shift, representing the hard end and stress-testing calibration and generalization. Because the three benchmarks differ in feature inventory, attack mix, and split protocol, we treat the multi-benchmark results as \emph{independent pipeline instantiation} rather than cross-dataset transfer, and we report per-dataset trade-offs rather than a single aggregate score. Table~\ref{tbl:datasets} summarizes the dataset statistics.
+\begin{table*}[!t]
+\centering
+\caption{Dataset Statistics.}
+\label{tbl:datasets}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lllllllllll}
+\toprule
+Dataset & Role & Raw & Dedup & Normal & Attack & Atk.\% & Feat. & N/C & Split & Strat. \\
+\midrule
+TON-IoT & primary experimental IoT & 211,043 & 190,474 & 42,040 & 148,434 & 77.93\% & 35 & 12/23 & 60/15/10/15 & binary label \\
+Edge-IIoTset & secondary IoT/IIoT validation & 157,800 & 156,986 & 24,301 & 132,685 & 84.52\% & 45 & 18/27 & 60/15/10/15 & composite\_attack\_type \\
+UNSW-NB15 & auxiliary general NIDS benchmark & 257,673 & 257,673 & 93,000 & 164,673 & 63.91\% & 42 & 39/3 & Official test held out; train split 60:15:10 & binary label \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+Normal and attack counts are summed across all four splits (train + val\_select + val\_calib + test). UNSW-NB15 uses the official training-set.csv (175,341 rows) and testing-set.csv (82,332 rows); the official test file is preserved as the final held-out test set, and the official training file is internally split into train/val\_select/val\_calib using normalized 60:15:10 relative budgets. All three datasets carry an explicit per-feature \texttt{feature\_type\_registry} (Section~\ref{sec:preprocessing}) recorded in the respective preprocess metadata JSON files.
+
+Table~\ref{tbl:forbidden} reports, per dataset, the leakage-risk categories that drive the forbidden-column policy of Section~\ref{sec:preprocessing} together with representative removed fields and the resulting input-feature count. The complete machine-readable exclusion lists (with the per-field reason and category recorded for every removed column) are stored in each dataset's preprocess metadata JSON and reproduced by \texttt{src/preprocess.py}.
+
+\begin{table*}[!t]
+\centering
+\caption{Forbidden-column policy by dataset. Each cell lists the representative fields \emph{removed} under that leakage-risk category, or states explicitly when no field is removed under it. The complete per-field exclusion records (with the reason and category for every removed column) are in the preprocess metadata JSONs.}
+\label{tbl:forbidden}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lp{3.6cm}p{3.7cm}p{4.0cm}p{3.4cm}}
+\toprule
+Leakage-risk category & TON-IoT & UNSW-NB15 & Edge-IIoTset & Rationale \\
+\midrule
+Target / answer & \texttt{label}, \texttt{type} & \texttt{label}, \texttt{attack\_cat} & \texttt{label}, \texttt{attack\_type} & Direct class answer \\
+Network identity (IP/MAC) & \texttt{src\_ip}, \texttt{dst\_ip} & none present & \texttt{ip.src\_host}, \texttt{ip.dst\_host}, ARP IPv4 fields & Topology shortcut \\
+Temporal & none present & none present & \texttt{frame.time}, \texttt{icmp.transmit\_timestamp} & Capture-time shortcut \\
+Flow/record ID & none present & \texttt{id} & none present & Record-order shortcut \\
+Port & not removed (kept as features)$^{\dagger}$ & not removed (kept as features)$^{\dagger}$ & \texttt{tcp.srcport}, \texttt{tcp.dstport}, \texttt{udp.port} removed & Scripted-config shortcut \\
+Raw payload / URI & none retained$^{\ddagger}$ & none present & \texttt{tcp.payload}, \texttt{http.file\_data}, \texttt{mqtt.msg}, \texttt{dns.qry.name}, HTTP URIs removed & Payload leakage \\
+High-cardinality text & \texttt{dns\_query}, \texttt{ssl\_subject}, \texttt{ssl\_issuer}, \texttt{http\_uri}, \texttt{http\_user\_agent} removed & none removed & \texttt{tcp.options} (73{,}139 unique) removed & Memorization risk \\
+\midrule
+\textbf{Model-input features kept} & \textbf{35} (of 44 raw) & \textbf{42} (of 45 raw) & \textbf{45} (of 63 raw) & --- \\
+\bottomrule
+\end{tabular}}
+
+\vspace{3pt}
+\begin{minipage}{\textwidth}
+\footnotesize
+\noindent$^{\dagger}$Port fields are deliberately kept as model inputs on TON-IoT and UNSW-NB15 (consistent with common practice on these benchmarks, where port numbers carry service-level behavioral signal) but removed on Edge-IIoTset, whose controlled testbed assigns ports in a way that can encode experiment identity; the resulting shortcut risk is stress-tested and discussed in Section~\ref{sec:shortcut-limit}.\par
+\smallskip
+\noindent$^{\ddagger}$No raw-payload field is present or retained as a TON-IoT model input; the URI/SSL string fields are removed under the high-cardinality-text category in the row below, not kept.
+\end{minipage}
+\end{table*}
+
+\subsection{Data Split}
+
+TON-IoT and Edge-IIoTset are partitioned using stratified four-way splitting: train (60\%), val\_select (15\%), val\_calib (10\%), and test (15\%). For UNSW-NB15, the official testing-set.csv is preserved as the held-out test set; the official training-set.csv is internally split into train, val\_select, and val\_calib using the same relative 60:15:10 budget (normalized ratios), so that the official test set is not re-split. Each dataset's val\_select, val\_calib, and test splits are verified to contain at least 50 attack samples for stable selection, calibration, and evaluation. Exact per-partition sizes and label distributions are reported in Table~\ref{tbl:splitsizes}. Notably, the UNSW-NB15 official test partition has a markedly lower attack ratio (55.06\%) than its internally split train/val partitions (68.06\%); this train--test prior gap is a direct manifestation of the known UNSW-NB15 distribution shift and is consistent with the calibration degradation reported in Section~\ref{sec:multibench-results}.
+
+\begin{table}[!t]
+\centering
+\caption{Split sizes and label distribution by partition. TON-IoT and Edge-IIoTset use stratified four-way splits (constant attack ratio across partitions); UNSW-NB15 preserves the official test file, whose attack ratio differs from the internally split training file.}
+\label{tbl:splitsizes}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llrrrr}
+\toprule
+Dataset & Partition & Rows & Normal & Attack & Attack\% \\
+\midrule
+\multirow{4}{*}{TON-IoT}
+ & train & 114{,}283 & 25{,}224 & 89{,}059 & 77.93 \\
+ & val\_select & 28{,}571 & 6{,}306 & 22{,}265 & 77.93 \\
+ & val\_calib & 19{,}048 & 4{,}204 & 14{,}844 & 77.93 \\
+ & test & 28{,}572 & 6{,}306 & 22{,}266 & 77.93 \\
+\midrule
+\multirow{4}{*}{UNSW-NB15}
+ & train & 123{,}770 & 39{,}529 & 84{,}241 & 68.06 \\
+ & val\_select & 30{,}942 & 9{,}882 & 21{,}060 & 68.06 \\
+ & val\_calib & 20{,}629 & 6{,}589 & 14{,}040 & 68.06 \\
+ & test (official) & 82{,}332 & 37{,}000 & 45{,}332 & 55.06 \\
+\midrule
+\multirow{4}{*}{Edge-IIoTset}
+ & train & 94{,}191 & 14{,}581 & 79{,}610 & 84.52 \\
+ & val\_select & 23{,}548 & 3{,}645 & 19{,}903 & 84.52 \\
+ & val\_calib & 15{,}699 & 2{,}430 & 13{,}269 & 84.52 \\
+ & test & 23{,}548 & 3{,}645 & 19{,}903 & 84.52 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Baseline Models}
+\label{sec:baselines}
+
+Six baseline models are compared: Logistic Regression, Decision Tree, Random Forest, XGBoost~\cite{chen2016xgboost}, Multi-Layer Perceptron (MLP), and a full-feature LightGBM~\cite{ke2017lightgbm} (LightGBM-full, all original input features). The proposed LXE-IDS configuration is the Final LightGBM trained on the Top-\(k^*\) features. All models are tuned via RandomizedSearchCV (n\_iter=20, 3-fold CV, scoring=macro-F1, single thread) on the training split only. Class imbalance is handled in a model-appropriate manner: LightGBM uses its native \texttt{is\_unbalance=True} parameter, avoiding a documented stability interaction between sklearn-style class weighting and the LightGBM boosting objective; Logistic Regression, Decision Tree, and Random Forest use \texttt{class\_weight="balanced"}; XGBoost uses \texttt{scale\_pos\_weight}; MLP uses default weighting. The six baselines provide coverage of linear, single-tree, bagging-ensemble, neural, and gradient-boosting detector families. The proposed LXE-IDS configuration is the Final LightGBM, which is independently re-tuned on the Top-\(k^*\) feature subspace (see Section~\ref{sec:final-model}).
+
+\subsection{Evaluation Metrics}
+
+Detection performance is evaluated with Accuracy, Precision, Recall, F1, Macro-F1, ROC-AUC, PR-AUC, Matthews Correlation Coefficient (MCC), and Attack Recall. For the imbalanced TON-IoT and Edge-IIoTset datasets, Macro-F1 (unweighted average of per-class F1 scores) and Attack Recall are prioritized to avoid inflated scores from the majority class. Confidence reliability is evaluated with Expected Calibration Error (ECE, 10 uniform bins), Brier score, and reliability diagrams. Lightweight metrics include selected feature count \(k^*\), feature reduction ratio \((\text{original} - k^*)/\text{original}\), single-thread CPU-only single-sample inference latency (mean $\pm$ std, ms), and serialized model size (MB).
+
+\subsection{Implementation Environment}
+\label{sec:env}
+
+All experiments are conducted on a single laptop in CPU-only mode under
+single-thread inference settings (\texttt{n\_jobs = 1}). The hardware is an Intel
+Core i5-8265U processor (4 physical cores, 8 logical cores) at a base
+frequency of 1.60 GHz with 7.8 GB of RAM. The operating system is Windows
+11 (build 10.0.26200, AMD64). All software is Python 3.12.2 (CPython) with
+the following libraries: numpy 2.1.2, pandas 2.2.3, scipy 1.17.1,
+scikit-learn 1.5.2, lightgbm 4.6.0, xgboost 3.2.0, shap 0.51.0, matplotlib
+3.10.9, joblib 1.5.3, hypothesis 6.152.7, and pytest 9.0.3. No GPU is used
+at any stage.
+
+\subsection{Main Detection Performance}
+\label{sec:results}
+
+
+\begin{table*}[!t]
+\centering
+\caption{Detection performance on TON-IoT. Panel A: Baseline models evaluated on the full 35-feature input space. Panel B: LXE-IDS evaluated on the selected Top-$\kstar$ features ($\kstar$\,=\,10).}
+\label{tbl:toniot-results}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lllllllll}
+\toprule
+\multicolumn{9}{l}{\textbf{Panel A --- Baselines (35 features)}} \\
+\midrule
+Model & Features & Macro-F1 & Recall(attack) & PR-AUC & MCC & Latency (ms) & Size (MB) & Reduction \\
+\midrule
+Logistic Regression & 35 & 0.7206 & 0.7499 & 0.9481 & 0.4900 & 1.10 $\pm$ 0.14 & 0.002 & --- \\
+Decision Tree & 35 & 0.9967 & 0.9985 & 0.9983 & 0.9935 & 0.85 $\pm$ 0.10 & 0.057 & --- \\
+Random Forest & 35 & 0.9979 & 0.9995 & 0.9998 & 0.9957 & 7.46 $\pm$ 0.31 & 11.776 & --- \\
+XGBoost & 35 & 0.9975 & 0.9987 & 1.0000 & 0.9949 & 2.14 $\pm$ 0.24 & 0.502 & --- \\
+MLP & 35 & 0.9616 & 0.9795 & 0.9943 & 0.9233 & 0.94 $\pm$ 0.05 & 0.117 & --- \\
+LightGBM-full & 35 & 0.9980 & 0.9991 & 1.0000 & 0.9960 & 1.00 $\pm$ 0.15 & 1.286 & --- \\
+\midrule
+\multicolumn{9}{l}{\textbf{Panel B --- LXE-IDS ($\kstar$\,=\,10)}} \\
+\midrule
+LXE-IDS & 10 & 0.9972 & 0.9988 & 1.0000 & 0.9943 & 1.97 $\pm$ 0.38 & 1.495 & 71.4\% \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+LightGBM-full achieves the highest Macro-F1 (0.9980) among baselines, closely followed by Random Forest (0.9979), XGBoost (0.9975), and Decision Tree (0.9967). XGBoost provides a compact gradient-boosting baseline, reaching Macro-F1 0.9975 with a 0.502~MB serialized model --- 23.5$\times$ smaller than Random Forest at comparable detection performance --- while Random Forest incurs the largest deployment cost (7.46 ms latency and 11.776~MB model size), exceeding the 5~MB lightweight budget. MLP and Logistic Regression produce lower Macro-F1.
+
+On this fixed held-out split, LXE-IDS achieves a Macro-F1 close to that of the full-feature LightGBM (0.9972 vs.\ 0.9980) while using only 28.6\% of the original feature set. We accordingly refrain from strong claims based on thousandth-place Macro-F1 gaps among the strong Panel~A baselines and LXE-IDS (e.g., 0.9972 vs.\ 0.9980): these sub-per-mille differences are practically negligible at deployment scale (and, as the paired test below shows, statistically detectable yet sparse rather than pure sampling noise). This interpretation is supported by our existing full-pipeline multi-seed stability check on TON-IoT, which yields held-out test Macro-F1 of $0.99715 \pm 0.0000005$ under three independent seeds (Section~\ref{sec:shap-stability-limit}). A paired McNemar test on the same held-out split --- re-training both detectors under the default Final-LightGBM protocol (reproduced LXE-IDS Macro-F1 $= 0.9972$) --- counts $b=6$ samples on which only LXE-IDS is correct and $c=23$ on which only LightGBM-full is correct ($p=0.0023$; two-sided exact test on discordant pairs). The sub-per-mille Macro-F1 gap is therefore not attributable to test-split sampling noise alone; the paired discordant errors are statistically significant, sparse ($b+c=29$ in $28{,}572$ test samples), and favor the full-feature detector rather than LXE-IDS, so we still refrain from claiming a detection-accuracy win for the compressed model on TON-IoT. Its 1.97 ms latency remains within the edge-oriented target and below the XGBoost baseline latency (2.14 ms), while its 1.495 MB serialized size is below the 5 MB lightweight constraint. We note explicitly that on TON-IoT LXE-IDS does \emph{not} dominate the full-feature LightGBM on latency (1.97 vs.\ 1.00 ms) or model size (1.495 vs.\ 1.286 MB): with a much smaller feature space, LightGBM's independent re-tuning selects a denser leaf structure that offsets the dimensionality saving. The lightweight evidence for LXE-IDS therefore rests on its \emph{feature reduction ratio} (71.4--84.4\% across datasets) and on satisfying the absolute lightweight constraints C1--C3, not on uniformly beating the full-feature detector's latency or size on every benchmark; on the more redundant UNSW-NB15 and Edge-IIoTset feature spaces, the compressed models are in fact both faster and smaller (Table~\ref{tbl:multibench}). The confusion matrix in Figure~\ref{fig:confusion-main} shows 29 false positives and 27 false negatives in 28,572 test samples, corresponding to a normal-class recall of 99.5\% and an attack-class recall of 99.9\%.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.82\columnwidth]{figures/figure2_confusion_matrix_lxe_ids_main.png}
+\caption{Confusion matrix of the final LXE-IDS detector on the TON-IoT held-out test split.}
+\label{fig:confusion-main}
+\end{figure}
+
+\subsection{Feature Selection Ablation under Equal Feature Budget}
+\label{sec:fs-ablation}
+
+Table~\ref{tbl:fs-ablation} reports an equal-budget (\(k = k^{*}\)) feature-selection ablation on all three benchmarks, comparing five strategies under each dataset's own \(k^{*}\) budget: MI-only (top-\(k^{*}\) by mutual information, no redundancy filtering), SHAP-only (top-\(k^{*}\) by Preliminary LightGBM SHAP over all original features), MI + forced Pearson (MI filtering followed by Pearson-style redundancy on all surviving pairs, including OrdinalEncoded categorical features as a deliberately naive baseline), classical mRMR (the type-agnostic minimum-Redundancy-Maximum-Relevance MID criterion of \citet{peng2005feature}, which scores relevance and pairwise redundancy with a single mutual-information measure regardless of feature type, operating on the \emph{same} Stage-1 MI-filtered candidate set as LXE-IDS so that only the redundancy/ranking criterion differs), and the full LXE-IDS pipeline (MI + type-aware redundancy + SHAP ranking). All variants share the same split, seed (42), Final LightGBM training protocol, and held-out test set, so the comparison isolates the effect of the feature-selection criterion at a fixed feature count.
+
+\begin{table}[!t]
+\centering
+\caption{Equal-budget feature-selection ablation across the three benchmarks (each at its own \(k = k^{*}\): TON-IoT 10, UNSW-NB15 10, Edge-IIoTset 7). All variants use the same split, seed, Final LightGBM training protocol, and held-out test set. mRMR is the type-agnostic minimum-Redundancy-Maximum-Relevance MID baseline. Best Macro-F1 per dataset is in bold.}
+\label{tbl:fs-ablation}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llcccc}
+\toprule
+Dataset & Method & Macro-F1 & MCC & Latency (ms) & Size (MB) \\
+\midrule
+\multirow{5}{*}{TON-IoT ($k$=10)}
+ & MI-only & 0.9968 & 0.9936 & 1.20 & 1.457 \\
+ & SHAP-only & 0.9971 & 0.9942 & 1.09 & 0.947 \\
+ & MI + forced Pearson & 0.9969 & 0.9939 & 1.51 & 1.471 \\
+ & mRMR (MID) & 0.9955 & 0.9910 & 1.04 & 1.309 \\
+ & \textbf{LXE-IDS (full)} & \textbf{0.9972} & \textbf{0.9943} & 1.97 & 1.495 \\
+\midrule
+\multirow{5}{*}{UNSW-NB15 ($k$=10)}
+ & \textbf{MI-only} & \textbf{0.9026} & \textbf{0.8072} & 1.10 & 1.268 \\
+ & SHAP-only & 0.8905 & 0.7851 & 1.02 & 1.309 \\
+ & MI + forced Pearson & 0.8996 & 0.8024 & 1.02 & 0.882 \\
+ & mRMR (MID) & 0.8829 & 0.7719 & 1.05 & 1.288 \\
+ & LXE-IDS (full) & 0.8996 & 0.8024 & 0.84 & 0.882 \\
+\midrule
+\multirow{5}{*}{Edge-IIoTset ($k$=7)}
+ & MI-only & 1.0000 & 1.0000 & 1.09 & 0.137 \\
+ & SHAP-only & 1.0000 & 1.0000 & 1.13 & 0.155 \\
+ & MI + forced Pearson & 1.0000 & 1.0000 & 1.07 & 0.155 \\
+ & mRMR (MID) & 1.0000 & 1.0000 & 0.95 & 0.128 \\
+ & LXE-IDS (full) & 1.0000 & 1.0000 & 2.04 & 0.136 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+The three-benchmark ablation yields a clear and deliberately under-claimed conclusion: \emph{at a fixed feature budget, the choice of feature-selection criterion does not produce a consistent detection-accuracy advantage for any single strategy, including the full LXE-IDS pipeline}. On TON-IoT all five strategies fall within 0.0017 Macro-F1 of one another, reflecting the dataset's high class separability; LXE-IDS is nominally best (0.9972) but the margin over MI-only (0.9968) and mRMR (0.9955) is within noise. On Edge-IIoTset all five strategies reach Macro-F1 = 1.0000, so the criterion is entirely undifferentiated under the 7-feature budget. On UNSW-NB15 --- the least separable benchmark --- the simplest strategy (MI-only) is in fact marginally \emph{best} (0.9026), 0.0030 above the full LXE-IDS pipeline (0.8996), while classical mRMR is lowest (0.8829). We report this honestly rather than selecting a benchmark on which LXE-IDS appears strongest.
+
+Two observations follow. First, LXE-IDS (full) and MI + forced Pearson produce \emph{identical} results on UNSW-NB15 (Macro-F1 = 0.8996, MCC = 0.8024, identical 10-feature set). This is expected: UNSW-NB15's feature space is numeric-dominant (39 numeric / 3 categorical), so nearly every candidate pair is numeric--numeric and both the type-aware scheduler and the forced-Pearson baseline route through Pearson, converging to the same redundancy decisions. The forced-Pearson pitfall only manifests when categorical pairs are present and abundant. Second, because detection accuracy does not separate the strategies, the contribution of type-aware redundancy filtering is \emph{not} a performance gain but a \emph{statistical-correctness guarantee}: it selects the dependence measure appropriate to each feature-pair type (Pearson for numeric--numeric, Cramer's V for categorical--categorical, Correlation Ratio for mixed), so the redundancy scores are computed under valid distributional assumptions rather than by applying continuous correlation to integer-encoded categories. The forced-Pearson variant illustrates the unsound alternative; that it happens to match LXE-IDS on a numeric-dominant benchmark does not make Pearson-on-categories valid in general. We therefore position type-aware filtering as a defensible-by-construction component of a leakage-aware pipeline, validated across a difficulty spectrum, rather than as a detection-metric optimizer.
+
+The classical mRMR (MID) baseline reinforces this reading. Run under the identical leakage-aware split, preprocessing, Stage-1 candidate set, budget, and Final-LightGBM protocol, its type-agnostic relevance--redundancy criterion never exceeds LXE-IDS on any benchmark: it matches LXE-IDS on Edge-IIoTset (1.0000), trails by 0.0017 on TON-IoT (0.9955 vs 0.9972), and trails by 0.0167 on UNSW-NB15 (0.8829 vs 0.8996). Notably, even on the numeric-dominant UNSW-NB15 --- where one might expect mRMR's single mutual-information redundancy measure to approximate type-aware filtering --- the SHAP-guided ranking inside LXE-IDS still selects a more discriminative 10-feature subset. The mRMR and LXE-IDS feature sets in fact differ substantially on every benchmark: the Jaccard overlap is only 0.25 on TON-IoT, 0.25 on UNSW-NB15, and 0.40 on Edge-IIoTset. The Edge-IIoTset case is itself informative --- two largely different 7-feature subsets (overlap 0.40) both reach a perfect score, consistent with that benchmark's strong protocol-field separability discussed in Section~\ref{sec:shortcut-limit}. Overall, the two criteria express genuinely different feature preferences while arriving at comparable detection accuracy, consistent with our thesis that, at a fixed budget on these benchmarks, the criterion choice is a matter of statistical defensibility rather than of accuracy.
+
+A natural objection is that, since MI-only slightly outperforms the full pipeline on UNSW-NB15, type-aware filtering carries no value. We emphasize that this is precisely the expected behavior of a correct type-aware design rather than a weakness. UNSW-NB15 is numeric-dominant (39 numeric / 3 categorical), so almost every candidate pair is numeric--numeric and the type-aware scheduler routes through Pearson by construction --- it \emph{degenerates} to forced-Pearson exactly where Pearson is the statistically appropriate measure, and it does so without ever applying continuous correlation to encoded categorical codes (which would manufacture spurious redundancy scores). The regime in which type-aware filtering and forced-Pearson genuinely diverge is a \emph{categorical-rich} feature space with many categorical--categorical and mixed pairs; neither TON-IoT nor UNSW-NB15 sits in that regime. We make this boundary explicit as a falsifiable hypothesis (H): on a post-Stage-1 candidate space in which categorical--categorical and mixed pairs become increasingly prevalent, type-aware redundancy filtering will (i) select a feature subset whose Jaccard overlap with the forced-Pearson subset falls well below 1, and (ii) be at least as discriminative as forced-Pearson at the same budget, with the selection divergence growing monotonically as the categorical-pair fraction increases. The complementary prediction is the convergence we already observe: on numeric-dominant spaces the two schemes coincide. Hypothesis~H is directly testable, and our positioning would be falsified if a categorical-rich benchmark exhibited neither subset divergence nor any accuracy or statistical-validity advantage for type-aware filtering. Because the three IDS benchmarks studied here do not occupy this regime, we test Hypothesis~H directly on controlled synthetic data in Section~\ref{sec:synth-h}; sourcing real categorical-rich IDS benchmarks remains future work.
+
+\subsection{Controlled Validation of Hypothesis H on Synthetic Categorical-Rich Data}
+\label{sec:synth-h}
+
+To test Hypothesis~H directly --- and to convert the boundary statement above from a claim into evidence --- we run a controlled synthetic experiment whose single swept variable is the categorical-pair fraction of the candidate space. We fix the candidate space at $16$ features organized as $G=8$ independent signal groups, each contributing an additive term to the label logit together with one redundant copy, and only vary how many groups are categorical ($n_{\text{cat}} \in \{0,2,4,6,8\}$) versus numeric. A numeric group's copy is the original plus small Gaussian noise (so $|\text{Pearson}|\approx 1$ and \emph{both} schemes drop it); a categorical group's copy is a fixed \emph{non-monotone} bijection (relabeling) of the original, for which Cramer's V$\,\approx 1$ (a permutation contingency table is perfectly associated) while Pearson on the integer codes is $\approx 0$. Both schemes share the same equal-budget protocol: rank survivors by Stage-1 mutual information and take the top-$G$. Each $n_{\text{cat}}$ setting is repeated over five independent seeds ($\{42, 123, 456, 789, 1024\}$) with fresh synthetic draws and stratified train/test splits; Table~\ref{tbl:synth-h} and Figure~\ref{fig:synth-h} report seed-averaged means with standard deviations. Truncation uses MI-deterministic top-$k$ selection to isolate redundancy-criterion effects from SHAP-ranking variance; this is a deliberate variant of the equal-budget protocol in Section~\ref{sec:fs-ablation}, which ranks by SHAP, but both are fixed, documented budget rules rather than test-set tuning. Crucially, the redundancy filters and the Final LightGBM protocol are the \emph{same} implementations used throughout LXE-IDS (\texttt{type\_aware\_redundancy\_filter} and the forced-Pearson baseline of Section~\ref{sec:fs-ablation}); nothing is reimplemented.
+
+\begin{table}[!t]
+\centering
+\caption{Controlled synthetic validation of Hypothesis~H (five seeds; mean\,$\pm$\,std). As the categorical-pair fraction of the candidate space grows, the forced-Pearson baseline retains an increasing number of redundant non-monotone categorical copies (``FP kept''), so under an equal budget ($k=G=8$) it covers fewer of the $8$ true signal groups. Selection divergence ($1-$Jaccard between the two top-$k$ sets) and the Macro-F1 advantage of type-aware filtering both increase monotonically; at fraction $0$ (all-numeric) the two schemes coincide exactly.}
+\label{tbl:synth-h}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{cccccc}
+\toprule
+Cat.\ pair & FP kept / & Groups covered & Selection & Macro-F1 & Macro-F1 \\
+fraction & TA kept & (TA / FP) & divergence & (TA / FP) & gap \\
+\midrule
+0.00 & 8 / 8  & $8.0 \pm 0.0$ / $8.0 \pm 0.0$ & $0.00 \pm 0.00$ & $0.7811 \pm 0.0091$ / $0.7811 \pm 0.0091$ & $+0.0000 \pm 0.0000$ \\
+0.45 & 10 / 8 & $8.0 \pm 0.0$ / $7.0 \pm 0.0$ & $0.22 \pm 0.00$ & $0.7821 \pm 0.0072$ / $0.7638 \pm 0.0110$ & $+0.0184 \pm 0.0126$ \\
+0.77 & 12 / 8 & $8.0 \pm 0.0$ / $6.0 \pm 0.0$ & $0.40 \pm 0.00$ & $0.7852 \pm 0.0077$ / $0.7511 \pm 0.0128$ & $+0.0342 \pm 0.0078$ \\
+0.95 & 14 / 8 & $8.0 \pm 0.0$ / $4.8 \pm 0.4$ & $0.57 \pm 0.05$ & $0.7866 \pm 0.0054$ / $0.7239 \pm 0.0192$ & $+0.0627 \pm 0.0191$ \\
+1.00 & 16 / 8 & $8.0 \pm 0.0$ / $4.0 \pm 0.0$ & $0.67 \pm 0.00$ & $0.7841 \pm 0.0097$ / $0.7000 \pm 0.0034$ & $+0.0842 \pm 0.0088$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.95\columnwidth]{figures/figure_synth_hypothesis_h.png}
+\caption{Hypothesis~H on controlled synthetic data (five seeds; shaded bands = $\pm 1$ std): both the selection divergence ($1-$Jaccard, left axis) and the Macro-F1 advantage of type-aware over forced-Pearson filtering (right axis) increase monotonically with the categorical-pair fraction of the candidate space, and vanish in the all-numeric regime.}
+\label{fig:synth-h}
+\end{figure}
+
+Table~\ref{tbl:synth-h} and Figure~\ref{fig:synth-h} confirm both predictions of Hypothesis~H across five seeds. (i) The two top-$k$ selections diverge increasingly as the categorical-pair fraction grows (mean selection divergence $0.00 \pm 0.00 \to 0.67 \pm 0.00$), because forced-Pearson cannot detect the non-monotone categorical redundancies and therefore spends budget on duplicate copies (``FP kept'' rising from $8$ to $16$), covering only $4.0 \pm 0.0$ of the $8$ true groups at the extreme. (ii) Type-aware filtering is at least as discriminative throughout, with a strictly widening mean Macro-F1 advantage ($+0.0000 \pm 0.0000 \to +0.0842 \pm 0.0088$) once categorical pairs appear; seed-level standard deviations are small relative to the between-setting trend and do not reverse the monotonic pattern. At a categorical-pair fraction of $0$ the two schemes are identical --- exactly the degeneracy we observe on the numeric-dominant UNSW-NB15 benchmark. This is direct, falsifiable evidence that type-aware redundancy filtering is not merely a statistical-correctness formality but yields measurable selection and detection advantages precisely in the categorical-rich regime that the three studied IDS benchmarks do not occupy; locating real IDS benchmarks in that regime remains future work.
+
+\subsection{Validation-Based Top-k Budget Selection}
+\label{sec:topk}
+
+
+\begin{table*}[!t]
+\centering
+\caption{Validation-only Top-\(k\) selection summary on TON-IoT.}
+\label{tbl:topk-toniot}
+\small
+\begin{tabular}{lllllll}
+\toprule
+k & val\_select Macro-F1 & Latency (ms) & F1\_norm & L\_norm & Score($\alpha$=0.6) & Selected \\
+\midrule
+5 & 0.9944 & 1.28 $\pm$ 0.07 & 0.000 & 0.000 & 0.000 &  \\
+\textbf{10} & \textbf{0.9976} & \textbf{2.15 $\pm$ 0.38} & \textbf{1.000} & \textbf{1.000} & \textbf{0.200} & \textbf{selected} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+The effective candidate budget \(K_{\text{eff}} = \{5, 10\}\) is bounded by \(k \leq r^* = 10\). Latency in Table~\ref{tbl:topk-toniot} is measured on \texttt{val\_select}, whereas Table~\ref{tbl:toniot-results} reports test-split latency, so the slight numerical difference is expected rather than contradictory. At \(\alpha = 0.6\), \(k^* = 10\) is selected (\texttt{score\_mode}: \texttt{balanced\_score}). Because only two budgets remain after Stage~2 on TON-IoT, the Score(\(k\)) table is interpreted as a pragmatic validation-only selection summary rather than a rich model-selection curve. The \(\alpha\) sensitivity sweep reveals a near-balanced decision: at \(\alpha = 0.5\), Score(5) \(= 0.0000\) marginally exceeds Score(10) \(= -0.0002\), so \(k^*=5\) wins by the equal-weight latency penalty; at \(\alpha \in \{0.6, 0.7\}\) the F1 term dominates and \(k^*=10\) is selected. The two \(\alpha=0.5\) scores are thus numerically close but not tied; the rule resolves the comparison deterministically by the higher Score value (favoring the lower-latency budget when the F1 gain does not justify the extra cost). Table~\ref{tbl:alpha-sens} summarizes the selection outcome under each \(\alpha\). Figure~\ref{fig:topk-main} visualizes the F1-latency trade-off and Score(\(k\)) curves across \(\alpha\) values. The redundancy threshold \(\tau\) is held at its default value of 0.90 for all reported results; its sensitivity is quantified in Table~\ref{tbl:tau-sens} below and its role as a dataset-dependent hyperparameter is discussed in Section~\ref{sec:redundancy-limit}.
+
+\begin{table}[!t]
+\centering
+\caption{\(\alpha\) sensitivity of the budget selection on TON-IoT (\(K_{\text{eff}} = \{5, 10\}\)). The \(\alpha=0.5\) decision is near-balanced (Score(5)$=0.0000$ vs.\ Score(10)$=-0.0002$) but resolved deterministically by the higher score.}
+\label{tbl:alpha-sens}
+\small
+\begin{tabular}{ccl}
+\toprule
+\(\alpha\) & Selected \(k^{*}\) & Preference \\
+\midrule
+0.5 & 5 & latency-weighted \\
+0.6 & 10 & balanced (default) \\
+0.7 & 10 & F1-weighted \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{$\tau$ sensitivity.} The redundancy threshold $\tau$ is a Stage-2 parameter whose default value of 0.90 was fixed \emph{before} any final test evaluation and was never selected using test performance; the sweep below is a \emph{post-hoc robustness diagnostic}, not a tuning procedure. To characterize the pipeline's sensitivity to this threshold, we re-ran the full TON-IoT pipeline (Stage~1 MI filtering through Final LightGBM, using the identical preprocessing-encoding path that produced the main results) for \(\tau \in \{0.70, 0.80, 0.90, 0.95\}\); the \(\tau = 0.90\) run reproduces the canonical \(r^{*} = 10\), \(k^{*} = 10\), and test Macro-F1 \(= 0.9972\) exactly, serving as a regression anchor. Table~\ref{tbl:tau-sens} reports the result. As expected, the Stage-2 survivor count \(r^{*}\) increases monotonically with \(\tau\) (4, 7, 10, 16), and \(k^{*}\) tracks \(r^{*}\). Crucially, the held-out test Macro-F1 varies by only 0.0038 across the entire range (0.9939 at \(\tau=0.70\), where only 4 features survive, to 0.9977 at \(\tau=0.95\) with 16). The pipeline is therefore robust to \(\tau\) over a wide band: even aggressive pruning to 4 features retains Macro-F1 \(>0.99\). We report these test figures only to demonstrate end-to-end robustness; the default \(\tau = 0.90\) was not chosen to maximize them. It represents a deliberately conservative middle setting that achieves a 37.5\% additional feature compression relative to \(\tau=0.95\) (reducing from 16 to 10 features, \(6/16 = 0.375\)) at a test Macro-F1 difference of only 0.0005.
+
+\begin{table}[!t]
+\centering
+\caption{Redundancy-threshold (\(\tau\)) sensitivity on TON-IoT (post-hoc robustness diagnostic; \(\tau=0.90\) is the pre-fixed default, not tuned on test). The full pipeline is re-run per \(\tau\) on the same preprocessing-encoding path; \(\tau=0.90\) reproduces the canonical result exactly. Test Macro-F1 varies by only 0.0038 across the range.}
+\label{tbl:tau-sens}
+\small
+\begin{tabular}{ccccc}
+\toprule
+\(\tau\) & \(m^{*}\) & \(r^{*}\) & \(k^{*}\) & Test Macro-F1 \\
+\midrule
+0.70 & 18 & 4 & 4 & 0.9939 \\
+0.80 & 18 & 7 & 7 & 0.9961 \\
+\textbf{0.90} & 18 & \textbf{10} & \textbf{10} & \textbf{0.9972} \\
+0.95 & 18 & 16 & 16 & 0.9977 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/figure5_topk_selection_main.png}
+\caption{Top-\(k\) budget selection on TON-IoT. The upper panel reports validation Macro-F1 and single-thread latency; the lower panel reports Score(\(k\)) under \(\alpha \in \{0.5,0.6,0.7\}\). Test-set metrics are not used in this selection step. Only \(k \in \{5,10\}\) are evaluated because the candidate budgets \(k > r^{*}=10\) (shaded region) are infeasible: Stage-2 redundancy filtering leaves only \(r^{*}=10\) non-redundant features on TON-IoT, so the larger candidates \(\{15,20,\dots,40\}\) have no additional features to select, and the selected \(k^{*}=10\) already uses all of them. Score(\(k\)) is min--max normalized within \(K_{\text{eff}}\); the lowest-budget point \(k=5\) maps to \(0\) by construction (it has both the lowest validation Macro-F1 and the lowest latency) and does not indicate zero detection performance---its val\_select Macro-F1 is \(0.9944\).}
+\label{fig:topk-main}
+\end{figure*}
+
+\subsection{Calibration and Reliability Diagnostics}
+\label{sec:calibration-results}
+
+
+\begin{table*}[!t]
+\centering
+\caption{Calibration evaluation on TON-IoT (see Table~\ref{tbl:multibench} for multi-benchmark ECE).}
+\label{tbl:calibration-toniot}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lllllll}
+\toprule
+Method & OOF-ECE (val\_calib) & Selected & Test ECE before & Test ECE after & Test Brier before & Test Brier after \\
+\midrule
+Platt & 0.002109 &  & --- & --- & --- & --- \\
+\textbf{Isotonic} & \textbf{0.000434} & \textbf{Selected} & \textbf{0.001462} & \textbf{0.000636} & \textbf{0.001686} & \textbf{0.001523} \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+Table~\ref{tbl:calibration-toniot} reports the calibration evaluation on TON-IoT. Isotonic regression is selected over Platt scaling via lower 3-fold OOF-ECE on \texttt{val\_calib}. On the held-out test set, isotonic calibration reduces ECE from 0.00146 to 0.00064 (a 56\% relative reduction) and Brier score from 0.00169 to 0.00152. The absolute improvement is small because the raw LightGBM detector is already well-calibrated on TON-IoT (raw test ECE \(<\) 0.002). The reliability diagram in Figure~\ref{fig:reliability-main} shows both pre- and post-calibration curves close to the diagonal.
+
+Figure~\ref{fig:ece-before-after} presents the ECE before and after isotonic calibration for all three datasets, highlighting the contrasting calibration outcomes: a modest improvement on TON-IoT, negligible change on Edge-IIoTset (raw ECE already near zero), and a marked degradation on UNSW-NB15. Full multi-benchmark calibration results --- including the UNSW-NB15 case where isotonic calibration worsens test ECE due to distribution shift --- are discussed in Sections~\ref{sec:multibench-results} and~\ref{sec:calibration-shift-limit}.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.95\columnwidth]{figures/figure4_reliability_diagram_main.png}
+\caption{Reliability diagram before and after isotonic calibration on the TON-IoT held-out test split. Calibration is selected on \texttt{val\_calib}; the test split is used only for final reliability assessment. The bottom panel reports the per-bin sample count (log scale) and the top-panel marker size is proportional to the same count, using the uniform bins that define the reported ECE. Because TON-IoT is near-separable, predictions concentrate in the two extreme bins, which together hold essentially all of the 28{,}572 test samples ($\approx$6{,}300 in $[0,0.1]$ and $\approx$22{,}200 in $[0.9,1.0]$, mirroring the 22\,\% / 78\,\% normal/attack split), whereas each mid-range bin holds only single-digit-to-low-tens samples. The resulting wiggle of the mid-range points around the diagonal---including points that fall slightly below it---is therefore high-variance sampling noise from sparsely populated bins, not systematic over-confidence: ECE is sample-count weighted and is dominated by the densely populated extreme bins, giving a test ECE of $0.0006$ after isotonic regression. Isotonic regression preserves rank order while smoothing these binning artifacts \cite{minderer2021revisiting,ovadia2019can}.}
+\label{fig:reliability-main}
+\end{figure}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.95\columnwidth]{figures/fig_ece_before_after.png}
+\caption{ECE before and after isotonic calibration across the three benchmarks. TON-IoT shows a modest relative improvement (56\%); Edge-IIoTset is already near-zero ECE; UNSW-NB15 exhibits a 78\% relative degradation (0.0484 $\to$ 0.0863), providing empirical evidence that calibration generalization is sensitive to distribution shift between \texttt{val\_calib} and the official test split.}
+\label{fig:ece-before-after}
+\end{figure}
+
+\subsection{Independent Pipeline Instantiation on Multiple Benchmarks}
+\label{sec:multibench-results}
+
+Having established the primary instantiation on TON-IoT, we now walk the full difficulty spectrum introduced in Section~\ref{sec:datasets}. The full LXE-IDS pipeline was independently instantiated on all three datasets. We deliberately frame this as \textbf{independent pipeline instantiation on multiple benchmarks} rather than cross-dataset generalization: each dataset uses its own MI threshold, type-aware redundancy filtering, \(k^{*}\) selection, and independently re-tuned Final LightGBM, and no model transfer or feature-space alignment is performed across datasets. The aim is not to post a uniform high score but to observe how a single fixed protocol behaves from the easy end (Edge-IIoTset) to the hard end (UNSW-NB15), and what trade-offs that exposes. Table~\ref{tbl:multibench} summarizes the multi-benchmark results.
+
+\begin{table*}[!t]
+\centering
+\caption{Multi-benchmark LXE-IDS detection performance, feature reduction, false-positive rate, and post-calibration summary. FPR is computed from the held-out test confusion matrix as $\text{FP} / (\text{FP} + \text{TN})$. Each dataset uses an independently instantiated pipeline under the strict leakage-aware preprocessing protocol of Section~\ref{sec:preprocessing}.}
+\label{tbl:multibench}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lllllllllllllll}
+\toprule
+Dataset & Orig. & $\rstar$ & $\kstar$ & Red. & Macro-F1 & Atk. Recall & FPR & MCC & ROC-AUC & PR-AUC & ECE & Lat. (ms) & Size (MB) \\
+\midrule
+TON-IoT & 35 & 10 & 10 & 71.4\% & 0.9972 & 0.9988 & 0.0046 & 0.9943 & 0.9999 & 0.9999 & 0.0006 & 1.97 $\pm$ 0.38 & 1.495 \\
+UNSW-NB15 & 42 & 15 & 10 & 76.2\% & 0.8996 & 0.9475 & 0.1545 & 0.8024 & 0.9796 & 0.9850 & 0.0863 & \textbf{0.84 $\pm$ 0.01} & 0.882 \\
+Edge-IIoTset & 45 & 7 & 7 & \textbf{84.4\%} & \textbf{1.0000} & \textbf{1.0000} & \textbf{0.0000} & \textbf{1.0000} & \textbf{1.0000} & \textbf{1.0000} & \textbf{$\approx$0} & 2.04 $\pm$ 0.19 & \textbf{0.136} \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig_multibench_overview.png}
+\caption{Multi-benchmark performance and lightweight overview across the three datasets. Bars report test Macro-F1, feature reduction ratio, single-thread CPU-only latency, serialized model size, and post-calibration ECE. All values are drawn from the independently instantiated pipeline runs summarized in Table~\ref{tbl:multibench}.}
+\label{fig:multibench-overview}
+\end{figure*}
+
+\textbf{TON-IoT} (primary experimental IoT dataset) achieves strong detection performance (test Macro-F1 = 0.9972, MCC = 0.9943) with 10 of 35 original features. SHAP ranking subset stability \(\rho_{\text{mean}} = 0.867\) confirms consistent feature importance across stratified training subsamples. Isotonic calibration improves test ECE from 0.0015 to 0.0006 (56\% relative reduction). The absolute calibration gain is small because the raw LightGBM detector is already well-calibrated; the relative reduction is reported alongside the small absolute values to avoid overclaiming.
+
+\textbf{UNSW-NB15} (auxiliary general NIDS benchmark) is the most challenging instantiation of the three. Final-LightGBM cross-validated macro-F1 on the official training file is 0.9313, while test Macro-F1 on the official testing file is 0.8996, a 3.2-percentage-point CV-to-test gap that is well-documented in the UNSW-NB15 literature \cite{moustafa2015unsw} and consistent with known distribution shift between the official train and test splits. Per the leakage-aware protocol, the official test file is preserved as the held-out test set and the official training file is internally split for \texttt{train}/\texttt{val\_select}/\texttt{val\_calib}; we deliberately did not re-split to close the gap, because doing so would compromise the reproducibility advantage of using the standard official split. Isotonic calibration \emph{worsens} test ECE (0.0484 \(\to\) 0.0863) despite an OOF-ECE of 0.0019 on \texttt{val\_calib} --- a 25\(\times\) gap between the calibration validation distribution and the test distribution. This is a clean empirical demonstration that calibration fitted on a non-stationary validation partition cannot be assumed to transfer to a shifted test distribution, and it directly supports the case for \emph{local} recalibration or prior-shift adjustment in real edge deployments. The calibration-failure interpretation is detailed in Section~\ref{sec:calibration-shift-limit}.
+
+\textbf{Edge-IIoTset} (secondary IoT/IIoT validation dataset) achieves zero observed errors on the held-out split (test Macro-F1 = 1.0000, all confusion-matrix off-diagonals zero) with 7 of the 45 original features. Isotonic regression is selected via lower 3-fold OOF-ECE on \texttt{val\_calib} ($0.0$ vs.\ $0.0022$ for Platt), and held-out test ECE remains $\approx 0$. However, this result is dominated by protocol-level fields: the three MQTT-specific features alone (\feat{mqtt.protoname}, \feat{mqtt.conack.flags}, \feat{mqtt.topic}) account for 96.1\% of the total SHAP attribution, and the surviving 7-feature set consists entirely of MQTT and TCP metadata fields (Section~\ref{sec:shap-global}). These protocol fields carry strong structural signatures of the controlled testbed traffic generation --- MQTT protocol identifiers, TCP handshake flags, and sequence numbers that may reflect controlled-testbed regularities or scripted traffic-generation patterns rather than universally generalizable attack indicators. We preserve and report this result rather than masking it, but we are explicit that a Macro-F1 of 1.0000 on a single controlled testbed is a controlled separability observation rather than deployment generalization evidence: the captured traffic was generated in a laboratory testbed with a fixed attack-tool palette, the binary task aggregates the original 14 attack categories into a single positive class, the held-out test split shares the same generation environment as training, and the 84.5\% attack prior over-represents malicious traffic relative to operational deployments. A no-protocol-shortcut ablation (Section~\ref{sec:shortcut-limit}) was conducted to stress-test this result: removing \feat{mqtt.protoname}, \feat{mqtt.conack.flags}, and \feat{mqtt.topic} (96.1\% of original SHAP attribution) and re-running the full pipeline, the remaining 6 TCP-only features achieve test Macro-F1 = 0.9137, Attack Recall = 0.9635, and MCC = 0.8286 --- a substantial but not catastrophic degradation that confirms the MQTT protocol fields are load-bearing for the original zero-error split result. This stress-test result places the original Macro-F1 = 1.0000 in context: it reflects the strong protocol-level signal available in this controlled testbed, not a claim of zero-error real-world detection. We pair this finding with the contrasting UNSW-NB15 result above as evidence that the observed outcomes vary across an empirical \emph{difficulty spectrum}: the pipeline converges on highly separable IoT-protocol-rich data and still produces well-defined results when official-split distribution shift makes the task harder.
+
+The false-positive rate (FPR) across benchmarks reveals a deployment-relevant difficulty gradient. TON-IoT shows a low FPR of 0.0046 (FP=29, TN=6,277), consistent with the dataset's strong class separability under the selected 10 features. UNSW-NB15 shows a substantially higher FPR of 0.1545 (FP=5,718, TN=31,282): approximately 15.5\% of normal traffic is misclassified as attack, reflecting the known distribution shift between the official training and test splits. Edge-IIoTset shows FPR=0.0000 under this controlled split, which should be interpreted as zero observed false positives within the specific test set rather than a guarantee of no false positives in deployment. The FPR variation across datasets underscores that deployment-time false-positive rates are sensitive to the target environment's traffic distribution; the UNSW-NB15 result in particular supports the case for local recalibration or threshold tuning after deployment, as discussed in Section~\ref{sec:calibration-shift-limit}.
+
+Across all three datasets, SHAP ranking subset stability (\(\rho_{\text{mean}} > 0.85\)) and single-thread CPU-only single-sample latency (0.84--2.04 ms) satisfy the CPU-only lightweight proxy targets, supporting the interpretation that LXE-IDS provides stable detection and explanation outputs under independent pipeline instantiation on these benchmarks.
+
+Figure~\ref{fig:multibench-overview} provides a visual summary of the key performance and lightweight metrics side by side. To complement the per-dataset discussion above, Table~\ref{tbl:multibench} consolidates detection performance, feature reduction, calibration outcomes, and lightweight properties across all three benchmarks.
+
+\subsection{Positioning Relative to Prior Work}
+\label{sec:priorwork}
+
+A direct, like-for-like numerical comparison against the large body of prior IDS work on these three benchmarks is not strictly valid, because prior studies differ in dataset version, preprocessing, leakage handling, split protocol, metric definition, and task formulation (binary vs.\ multi-class). Rather than omit a comparison entirely, Table~\ref{tbl:priorwork} positions LXE-IDS against representative recent studies along the axes that matter for our thesis: documented exclusion of leakage-prone fields, multi-benchmark evaluation, explicit feature reduction, and probability-reliability assessment. Reported single-dataset accuracies are included only where we could verify them from the source, and are explicitly flagged when the study does not document leakage-field exclusion.
+
+\begin{table*}[!t]
+\centering
+\caption{Positioning of LXE-IDS relative to representative recent IDS studies on the same three benchmarks, along reliability-relevant axes. ``Leakage-aware'' denotes documented exclusion of IP/MAC/timestamp/flow-ID/topology fields; ``Multi-bench'' denotes evaluation on more than one of the three datasets; ``Reduction'' denotes an explicit feature-count reduction; ``Calib./reliab.'' denotes reported calibration or confidence-reliability assessment. We deliberately compare along these reliability axes rather than as a raw accuracy ranking, because the prior protocols differ from ours in split, metric, and leakage handling; prior accuracy figures are mentioned only in the Notes column where we could verify them from the source table and are \emph{not} directly comparable to our leakage-controlled Macro-F1.}
+\label{tbl:priorwork}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lp{2.7cm}cccp{1.6cm}p{4.4cm}}
+\toprule
+Study & Datasets & Leakage-aware & Multi-bench & Reduction & Calib./ reliab. & Notes \\
+\midrule
+Kasongo \& Sun~\cite{kasongo2020performance} & UNSW-NB15 & not stated$^{\dagger}$ & no & yes (filter FS) & no & Filter feature selection; official split; \texttt{id} handling not stated \\
+Disha \& Waheed~\cite{disha2022performance} & UNSW-NB15, TON-IoT & not stated$^{\dagger}$ & yes (2) & yes (GIWRF) & no & Threshold-tuned RF/DT; 20 (UNSW)/10 (TON-IoT) selected features \\
+Tareq et al.~\cite{tareq2022analysis} & TON-IoT, UNSW-NB15, Edge-IIoTset & not stated$^{\dagger}$ & yes (3) & no (deep features) & no & InceptionTime/deep models; reported accuracy 98.4\% (UNSW-NB15), 94.94\% (Edge-IIoTset) \\
+\midrule
+\textbf{LXE-IDS (this work)} & TON-IoT, UNSW-NB15, Edge-IIoTset & \textbf{yes (documented)} & \textbf{yes (3)} & \textbf{yes (71.4--84.4\%)} & \textbf{yes (ECE/Brier)} & Strict leakage-aware; Macro-F1 0.8996--1.0000$^{\ddagger}$; honest failure-mode reporting \\
+\bottomrule
+\end{tabular}}
+
+\vspace{3pt}
+\begin{minipage}{\textwidth}
+\footnotesize
+\noindent$^{\dagger}$The published protocols of these studies do not state whether leakage-prone fields such as IP/MAC addresses, timestamps, or flow identifiers were excluded, so their leakage handling cannot be independently verified from the paper; under protocols that retain such fields, high reported accuracy may partly reflect dataset-specific topology rather than transferable detection capability \cite{arp2022dos,kapoor2023leakage}. We therefore do not treat their headline accuracies as a fair upper bound on LXE-IDS, and do not claim that these studies necessarily leaked information.\par
+\smallskip
+\noindent$^{\ddagger}$LXE-IDS Macro-F1 under strict leakage-aware preprocessing; not directly comparable to the accuracy figures above because the protocols differ.
+\end{minipage}
+\end{table*}
+
+The table makes the intended point without a misleading head-to-head: LXE-IDS is, to our knowledge, distinctive in combining documented leakage-aware preprocessing, three-benchmark instantiation, explicit feature reduction, and probability-reliability assessment in a single pipeline. Where prior studies report higher single-dataset accuracy (e.g.\ UNSW-NB15 above 0.98), the comparison in the reliability columns --- not the accuracy column --- is where LXE-IDS is designed to be stronger. The next paragraph addresses the specific question a reader familiar with these benchmarks will ask about our UNSW-NB15 number.
+
+\subsubsection{Interpreting the UNSW-NB15 Macro-F1}
+Many UNSW-NB15 studies report binary accuracy above 0.95--0.98 \cite{kasongo2020performance,disha2022performance,tareq2022analysis}. Our test Macro-F1 of 0.8996 is lower for three protocol reasons, none of which indicate a weaker detector. First, we report \emph{Macro-F1} (the unweighted mean of per-class F1), which is far more sensitive to minority-class errors than the accuracy figures most prior works headline; on the same predictions our accuracy is in fact higher (test accuracy 0.9017 vs.\ Macro-F1 0.8996). Second, we evaluate strictly on the \emph{official held-out test file}, which is well-documented to carry a train$\to$test distribution shift (its 55.06\% attack ratio differs from the 68.06\% training ratio, Table~\ref{tbl:splitsizes}); studies that re-shuffle the combined data into a random train/test split do not incur this gap and report correspondingly higher numbers. Third, we exclude the record-index field \texttt{id} and apply the same leakage-aware policy as the other datasets. We deliberately retain the harder, more realistic official-split protocol because it is the setting in which a deployed detector's generalization is actually tested; the resulting 3.2-percentage-point CV-to-test gap and the calibration degradation reported below are, in our framing, informative findings rather than deficiencies.
+
+\subsection{Explainability Analysis}
+\label{sec:explainability}
+
+\subsubsection{SHAP Global Explanation}
+\label{sec:shap-global}
+
+We distinguish two distinct roles of SHAP in the LXE-IDS pipeline. \textbf{SHAP for feature ranking} (Stage~3, Section~\ref{sec:stage3}) is computed from the Preliminary LightGBM trained on the $r^{*}$ Stage-2 features; its sole purpose is to produce the feature importance ordering $\pi$ that drives the budget-aware $k^{*}$ scan. \textbf{SHAP for final-model explanation} (this section) is computed from the independently re-tuned Final LightGBM on the Top-$k^{*}$ feature subspace, using a stratified test subset. This two-role isolation avoids using the same fitted model for both SHAP-based ranking and final-model explanation, while the final explanations remain conditional on the selected Top-$k^{*}$ feature subspace. The Spearman $\rho$ column in Table~\ref{tbl:shap-topfeatures} reports the correlation between the two rankings as a consistency check; values of 0.988 (TON-IoT), 0.939 (UNSW-NB15), and 1.000 (Edge-IIoTset) confirm that the SHAP ranking is highly stable across the Preliminary-to-Final transition.
+
+Figure~\ref{fig:shap-global-main} presents the SHAP global explanation for the Final LightGBM on a stratified test subset (5,000 samples). The top-5 features by mean(|SHAP|) on TON-IoT are: \texttt{src\_ip\_bytes} (2.449), \texttt{dst\_port} (2.146), \texttt{dns\_qtype} (1.790), \texttt{dst\_ip\_bytes} (1.727), and \texttt{conn\_state} (1.625). The beeswarm panel reveals that high \texttt{src\_ip\_bytes} and \texttt{dst\_port} values consistently push predictions toward the attack class, consistent with volumetric and port-scanning attack patterns in the TON-IoT benchmark. Ranks 6--10 complete the 10-feature set: \texttt{src\_pkts}, \texttt{duration}, \texttt{src\_port}, \texttt{dst\_bytes}, \texttt{src\_bytes}.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.94\textwidth]{figures/figure3_shap_global_main.png}
+\caption{SHAP global explanation of the final LXE-IDS detector on a stratified TON-IoT test subset. The bar panel reports mean absolute SHAP importance, while the beeswarm panel shows attribution direction and dispersion across samples.}
+\label{fig:shap-global-main}
+\end{figure*}
+
+Multi-benchmark SHAP global rankings are reported in Table~\ref{tbl:shap-topfeatures}. On UNSW-NB15 ($\kstar$=10), the top features are \texttt{sttl} (5.343), \texttt{sbytes} (1.568), \texttt{smean} (0.888), \feat{ct\_state\_ttl} (0.539), and \texttt{dload} (0.423). On Edge-IIoTset ($\kstar$=7), \feat{mqtt.protoname} (8.556) dominates by a large margin, followed by \feat{mqtt.conack.flags} (0.552), \feat{mqtt.topic} (0.494), \feat{tcp.flags} (0.305), and \feat{tcp.seq} (0.038). The Spearman $\rho$ between Final LightGBM (test subset) and Preliminary LightGBM (training set) SHAP rankings is 0.988 on TON-IoT, confirming that the global feature ranking is highly consistent across training and test distributions.
+
+\begin{table*}[!t]
+\centering
+\caption{Top-5 Final-Model SHAP Global Features Across Independent Dataset Instantiations.}
+\label{tbl:shap-topfeatures}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llll}
+\toprule
+Dataset & $\kstar$ & Top-5 features by mean absolute SHAP value & Spearman $\rho$ vs Preliminary ranking \\
+\midrule
+TON-IoT & 10 & \texttt{src\_ip\_bytes} (2.449); \texttt{dst\_port} (2.146); \texttt{dns\_qtype} (1.790); \texttt{dst\_ip\_bytes} (1.727); \texttt{conn\_state} (1.625) & 0.988 \\
+UNSW-NB15 & 10 & \texttt{sttl} (5.343); \texttt{sbytes} (1.568); \texttt{smean} (0.888); \feat{ct\_state\_ttl} (0.539); \texttt{dload} (0.423) & 0.939 \\
+Edge-IIoTset & 7 & \feat{mqtt.protoname} (8.556); \feat{mqtt.conack.flags} (0.552); \feat{mqtt.topic} (0.494); \feat{tcp.flags} (0.305); \feat{tcp.seq} (0.038) & 1.000 \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+We note that several top-ranked features across datasets --- \texttt{dst\_port}, \texttt{src\_port} on TON-IoT and \feat{mqtt.protoname}, \feat{mqtt.topic}, \feat{tcp.flags}, \feat{tcp.seq} on Edge-IIoTset --- are port or protocol-level fields. These fields can carry valid behavioral information in network traffic (e.g., port-based service identification, MQTT protocol semantics, TCP flag patterns). However, in controlled testbed benchmarks, port assignments and protocol message patterns may also reflect scripted attack configurations or testbed-specific topology rather than generalizable attack indicators. The TON-IoT no-port sensitivity test in Section~\ref{sec:shortcut-limit} suggests that port features are largely substitutable in this benchmark, whereas the completed Edge-IIoTset no-protocol-shortcut ablation shows that the MQTT protocol fields are load-bearing for its zero-error split result. We discuss related validity caveats further in Section~\ref{sec:limitations}.
+
+\subsubsection{SHAP Local Explanation}
+
+Local SHAP waterfall plots are generated for four representative test-set samples on TON-IoT. The true positive (attack probability = 1.0000) is driven primarily by \texttt{dst\_ip\_bytes}, \texttt{dst\_bytes}, and \texttt{src\_port}. The true negative (attack probability = 0.0000) is dominated by \texttt{dns\_qtype}, \texttt{src\_pkts}, and \texttt{src\_port}. The false positive (a normal sample misclassified as attack with probability 0.9995) shares the same top contributors as the TP case (\texttt{dst\_ip\_bytes}, \texttt{dst\_bytes}, \texttt{src\_port}), suggesting that the model's decision boundary in this region of feature space is not separable by SHAP-visible linear contributions alone. The false negative (an attack sample assigned probability 0.0005) shows negative contributions from \texttt{src\_ip\_bytes} and \texttt{duration}.
+
+On Edge-IIoTset, the model produces zero observed errors on the held-out split (FP=0, FN=0), so FP and FN local samples are not available. This is consistent with the dataset's high discriminability under the 7 selected features in this controlled benchmark split.
+
+\subsection{SHAP Ranking Stability}
+
+Subset-level SHAP ranking stability is validated across all three datasets using the protocol described in Section~\ref{sec:shap-method}. Results are summarized in Table~\ref{tbl:shap-stability}.
+
+
+\begin{table}[!t]
+\centering
+\caption{SHAP Ranking Stability Across Three Datasets.}
+\label{tbl:shap-stability}
+\small
+\begin{tabular}{lccccc}
+\toprule
+Dataset & $\rho_{\text{mean}}$ & $\rho_{\min}$ & $\rho_{\max}$ & Subset & Runs \\
+\midrule
+TON-IoT & 0.867 & 0.770 & 0.952 & 10\% & 5 \\
+UNSW-NB15 & 0.907 & 0.839 & 0.943 & 10\% & 5 \\
+Edge-IIoTset & 0.871 & 0.750 & 0.964 & 10\% & 5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All three datasets achieve \(\rho_{\text{mean}} > 0.85\), satisfying the stability target. UNSW-NB15's higher \(\rho_{\text{mean}}\) (0.907) is consistent with its numeric-feature-dominant feature space (39 numeric features), where SHAP TreeExplainer is most numerically robust. As noted in Section~\ref{sec:shap-stability-limit}, this protocol validates subset ranking stability --- the consistency of SHAP rankings across different training data subsamples with fixed hyperparameters --- and does not constitute full training stability or model-architecture-level stability.
+
+\subsection{Calibration as Reliability Assessment and Shift Diagnostic}
+
+The calibration results reported in Section~\ref{sec:calibration-results} and the full multi-benchmark comparison in Table~\ref{tbl:multibench} provide a probability-reliability assessment that complements the explanation analysis. On TON-IoT, where ECE improves modestly after isotonic calibration, calibrated scores may support thresholding and alert prioritization under the experimental distribution. On UNSW-NB15, the distribution-shift-induced calibration degradation (test ECE 0.0484 \(\to\) 0.0863, Section~\ref{sec:multibench-results}) should be read as a diagnostic warning: local SHAP explanations can still describe the model's feature-attribution structure, but the absolute confidence scores may be unreliable without local recalibration or threshold revalidation.
+
+\section{Limitations}
+\label{sec:limitations}
+
+\subsection{Binary Classification Scope}
+
+This study focuses on binary intrusion detection, where all attack types are merged into a single attack class. This formulation is closer to first-stage security alerting in real operations, but it does not distinguish between attack categories. Fine-grained multi-class attack-type classification is left for future work.
+
+\subsection{Controlled Testbed Class-Prior Assumption}
+
+TON-IoT, Edge-IIoTset, and UNSW-NB15 are controlled testbed datasets generated in laboratory or emulated network environments. TON-IoT and Edge-IIoTset exhibit attack-dominated class priors (approximately 78\% and 85\% attack, respectively), which differ substantially from real edge deployments where attack traffic is typically a small fraction of total traffic. Real deployment settings may therefore exhibit different precision and false-positive rates than the reported test-set metrics. A completed TON-IoT prior-shift resampling artifact estimates that, at a 1\% attack prior and fixed 0.5 threshold, attack precision drops to 0.658 while attack recall remains 1.000. A separate static Bayes-adjusted prior-shift artifact extends the calculation across all three benchmarks: at a 1\% attack prior, adjusted attack precision is 0.687 on TON-IoT, 0.058 on UNSW-NB15, and 1.000 on Edge-IIoTset. The Edge value should be interpreted only as a consequence of the zero observed FPR in this controlled split, not as a deployment guarantee. These results illustrate how even moderate FPR values can create a substantial alert burden under low-base-rate operation. The calibrated probabilities reported here should be interpreted with respect to the experimental distribution; real deployment may require prior-shift adjustment or local recalibration.
+
+\subsection{Calibration Robustness Under Distribution Shift}
+\label{sec:calibration-shift-limit}
+
+Probability calibration is selected via 3-fold OOF-ECE on \texttt{val\_calib} and refit on the full \texttt{val\_calib} partition. On TON-IoT and Edge-IIoTset, isotonic calibration yields small or negligible ECE improvements because the raw LightGBM detector is already well-calibrated. On UNSW-NB15, isotonic calibration \emph{worsens} test ECE (0.0484 \(\to\) 0.0863) despite OOF-ECE = 0.0019 on \texttt{val\_calib}, because the official train and test splits differ in distribution. This is not a defect of the calibration step but an empirical illustration that calibration generalization is bounded by validation--test distributional similarity. Practical mitigations identified for future work include (i) incremental local recalibration on a small held-out window of recent traffic at deployment time, (ii) prior-shift correction \cite{guo2017calibration} when only the class prior differs between training and deployment, and (iii) calibration uncertainty quantification (e.g.\ confidence intervals on ECE) to flag cases in which calibrator transfer is unreliable.
+
+\subsection{Single-Thread CPU-Only Edge-Oriented Proxy}
+
+Because dedicated edge hardware (e.g.\ Raspberry Pi, Jetson Nano) is not available in this study, latency measurements are performed under strict single-thread CPU-only conditions (\texttt{n\_jobs=1}) on a laptop-class CPU. The reported latency is positioned consistently throughout the paper as an \emph{edge-oriented proxy} rather than a real-device deployment guarantee. Real edge deployment introduces additional latency sources (network I/O, feature extraction from raw packets, OS scheduling overhead, thermal throttling on passively cooled devices) that are not captured by the current protocol; we identify on-device benchmarking as essential future work.
+
+\subsection{No Temporal Split or Concept Drift Evaluation}
+
+The four-way split is a stratified random split, not a temporal split. The pipeline does not evaluate concept drift, traffic evolution, or model aging. Future work should incorporate temporal splits and streaming evaluation \cite{gama2014survey} to assess LXE-IDS robustness under time-varying edge network conditions.
+
+\subsection{Independent Pipeline Instantiation, Not Cross-Dataset Transfer}
+
+The three dataset instantiations are independent: each uses its own MI threshold, type-aware redundancy filtering, \(k^{*}\) selection, and hyperparameter re-tuning. No model transfer, domain adaptation, or feature space alignment is attempted. The feature spaces of TON-IoT (35 features, 12 numeric / 23 categorical), Edge-IIoTset (45 features, 18N / 27C), and UNSW-NB15 (42 features, 39N / 3C) are substantially different. The multi-benchmark results demonstrate that the LXE-IDS pipeline \emph{architecture} can be independently instantiated across diverse benchmarks; they do not constitute cross-dataset generalization or transfer learning.
+
+\subsection{SHAP Ranking Stability is Subset-Level}
+\label{sec:shap-stability-limit}
+
+The SHAP ranking stability protocol validates subset ranking stability: the same Preliminary LightGBM hyperparameters are used across stratified training subsets, and Spearman \(\rho\) measures the consistency of SHAP rankings across those subsets. The reported \(\rho\) values reflect the robustness of the SHAP ranking to training-data sampling variation, not the robustness of the LightGBM training process itself. To probe a stronger notion of stability, we additionally re-executed the \emph{entire} TON-IoT pipeline --- Stage~1 MI filtering, Stage~2 type-aware redundancy filtering, Stage~3 SHAP ranking and budget-aware \(k^{*}\) selection, and Final LightGBM training --- under three independent random seeds (\(\{42, 2025, 2026\}\)). The selected dimensionality is invariant across seeds (\(m^{*} = 18\), \(r^{*} = 10\), \(k^{*} = 10\) in all three runs), the Top-\(k^{*}\) feature set is \emph{identical} across seeds (pairwise Jaccard \(= 1.0\); only the internal SHAP ordering of two features differs in one run), and the held-out test Macro-F1 is \(0.99715 \pm 0.0000005\). This indicates that, on TON-IoT, the feature-selection decisions of the full pipeline --- not merely the final model fit --- are stable to the seed. We note two remaining scope limits: this full-pipeline check was conducted on TON-IoT only (the most separable benchmark), and model-architecture-level stability (e.g.\ replacing LightGBM with a different learner) remains future work.
+
+\subsection{Cross-Study Comparison Caveats}
+
+Direct numerical comparison of LXE-IDS detection metrics against prior IDS studies on TON-IoT, Edge-IIoTset, or UNSW-NB15 should be interpreted with caution. Prior studies differ from LXE-IDS in dataset version, preprocessing protocol, feature set, train/test split strategy, evaluation metric definition, and task formulation (binary vs multi-class). In particular, when prior studies do not document the exclusion of leakage-prone fields (IP addresses, MAC addresses, timestamps, flow identifiers, or topology-specific attributes), reported scores may reflect dataset-specific topology rather than genuine attack-detection capability, and a head-to-head comparison against such results would be misleading \cite{arp2022dos,kapoor2023leakage}. For this reason, the prior-work positioning in Table~\ref{tbl:priorwork} (Section~\ref{sec:priorwork}) deliberately compares along reliability-relevant axes (documented leakage handling, multi-benchmark scope, feature reduction, calibration reporting) rather than as a raw accuracy ranking, and includes prior accuracy figures only where verifiable and explicitly flagged as protocol-incomparable.
+
+\subsection{Benchmark Shortcut and Protocol-Feature Dominance}
+\label{sec:shortcut-limit}
+
+Several top-ranked features across datasets --- \texttt{dst\_port}, \texttt{src\_port} on TON-IoT and \feat{mqtt.protoname}, \feat{mqtt.topic}, \feat{tcp.flags}, \feat{tcp.seq} on Edge-IIoTset --- are port or protocol-level fields. These can carry valid behavioral information, but in controlled testbeds they may also reflect scripted attack configurations or testbed-specific topology rather than generalizable attack indicators. To assess sensitivity, we conducted a no-port ablation on TON-IoT: removing \texttt{src\_port} and \texttt{dst\_port}, the pipeline selects $k^{*}=8$ features and achieves test Macro-F1 = 0.9950 (versus 0.9972 baseline; \(\Delta \approx -0.0021\)), with post-calibration ECE of 0.0007 (versus 0.0006 baseline). This result, summarized in Figure~\ref{fig:shortcut-robustness}, confirms that the TON-IoT port features are largely substitutable: the remaining 8 features recover 99.8\% of the baseline Macro-F1.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.90\textwidth]{figures/fig_shortcut_robustness.png}
+\caption{Shortcut robustness stress tests. \textbf{Top row} --- TON-IoT no-port ablation: removing \texttt{src\_port} and \texttt{dst\_port} yields $k^{*}=8$ with Macro-F1 = 0.9950 (baseline 0.9972), confirming that the port features are largely substitutable. \textbf{Bottom row} --- Edge-IIoTset no-protocol-shortcut ablation: removing the three MQTT-dominated features yields $k^{*}=6$ with Macro-F1 = 0.9137 (baseline 1.0000), confirming that the MQTT protocol fields are load-bearing for the controlled zero-error split result. Each row reports Macro-F1, post-calibration ECE, and selected feature count.}
+\label{fig:shortcut-robustness}
+\end{figure*}
+
+For Edge-IIoTset, a no-protocol-shortcut ablation removing the three MQTT-dominated features (\feat{mqtt.protoname}, \feat{mqtt.conack.flags}, \feat{mqtt.topic}; 96.1\% of original SHAP attribution) and re-running the full pipeline was completed. The remaining 6 TCP-only features achieve test Macro-F1 = 0.9137, Attack Recall = 0.9635, and MCC = 0.8286. This is a substantial degradation from the baseline Macro-F1 of 1.0000 (delta \(\approx -0.086\)), confirming that the MQTT protocol fields are load-bearing for the observed zero-error split result. The TCP-only result (Macro-F1 = 0.9137) nonetheless demonstrates that the pipeline retains meaningful detection capability without protocol-shortcut features. The no-port ablation on TON-IoT (port features largely substitutable) and the no-protocol ablation on Edge-IIoTset (MQTT features load-bearing) together illustrate that shortcut sensitivity is dataset- and feature-dependent, and that reporting such ablations alongside primary results provides a more complete picture of detection robustness than reporting primary scores alone.
+
+\subsection{Type-Aware Redundancy as Pairwise Lightweight Approximation}
+\label{sec:redundancy-limit}
+
+The proposed Stage~2 redundancy filter shares the relevance-redundancy intuition with mRMR \cite{peng2005feature} but is not intended to reproduce mRMR. It is a computationally lightweight, type-aware \emph{pairwise} approximation: it does not capture nonlinear or higher-order redundancy structures, nor does it model conditional independence or causal structure among features. The redundancy threshold \(\tau = 0.90\) is an empirical, deliberately conservative choice held fixed across all reported results. We quantified its effect with a TON-IoT \(\tau\)-sensitivity sweep over \(\{0.70, 0.80, 0.90, 0.95\}\) (Table~\ref{tbl:tau-sens}, Section~\ref{sec:topk}): in this experiment \(r^{*}\) increased monotonically with \(\tau\) (4, 7, 10, 16) while test Macro-F1 varied by only 0.0038, indicating low sensitivity over a wide band. We note that this observed monotonicity is empirical rather than guaranteed: because the filter is greedy and order-dependent --- the feature dropped from one redundant pair can change which later pairs remain eligible --- \(r^{*}\) is not provably monotone in \(\tau\) for arbitrary data, and the sweep is currently limited to TON-IoT. A registry-consistent \(\tau\)-sensitivity analysis on the other benchmarks remains future work, and the choice of \(\tau\) is dataset-dependent and should not be treated as universally optimal.
+
+\subsection{Baseline Scope and Version Dependence}
+\label{sec:baseline-scope}
+
+The baseline suite covers linear (Logistic Regression), single-tree (Decision Tree), bagging-ensemble (Random Forest), neural (MLP), and gradient-boosting families (XGBoost and LightGBM-full). XGBoost is evaluated with version 3.2.0 under the same single-thread CPU-only protocol and \texttt{scale\_pos\_weight} imbalance handling. We do not include every possible tabular learner (e.g.\ CatBoost or deep sequence models), and small latency differences may vary across library versions and CPU environments. LightGBM-full \cite{ke2017lightgbm} remains the closest same-library full-feature comparison to the Final LightGBM used by LXE-IDS, while XGBoost provides an independent gradient-boosting comparator on the original 35-feature TON-IoT input space. On the feature-selection axis, the equal-budget ablation of Section~\ref{sec:fs-ablation} additionally includes a same-protocol classical mRMR (MID) baseline \cite{peng2005feature} --- a widely used IDS feature-selection method --- reimplemented under the identical leakage-aware split, preprocessing, budget, and Final-LightGBM protocol; it does not exceed LXE-IDS on any of the three benchmarks. We nonetheless note that the comparison remains restricted to leakage-controlled filter/embedded feature-selection criteria; reimplementing a complete published IDS \emph{system} (its own preprocessing, architecture, and training recipe) under our protocol is a broader undertaking that we leave to future work before making any system-level comparison claim.
+
+\section{Conclusion}
+
+This paper introduced LXE-IDS, a lightweight and explainable framework for first-stage binary intrusion alerting in IoT/IIoT edge networks. Its central thesis is that, for edge IDS, the transferable contribution is a \emph{reproducible, leakage-aware evaluation discipline} rather than another single-dataset accuracy record: we couple an integrated type-aware feature-compression pipeline with strict forbidden-column handling, single-thread CPU-only efficiency reporting, held-out probability-reliability checks, and a commitment to reporting trade-offs and failure modes. As the technical vehicle for this discipline, the pipeline contributes (i) an \emph{adaptive} mutual-information filter with a hyperparameter-free dataset-mean threshold, (ii) a \emph{type-aware} hybrid redundancy filter that uses Pearson for numeric pairs, bias-corrected Cramer's V for categorical pairs, and Correlation Ratio for mixed pairs (Spearman and Theil's U as robustness options), explicitly avoiding the statistical pitfall of Pearson correlation on encoded categorical features, and (iii) a pragmatic \(k^{*}\) validation rule driven by SHAP ranking and a transparent F1-vs-latency Score function with a deterministic latency-only fallback. SHAP is split into two isolated roles --- a Preliminary model for ranking and an independently re-tuned Final model for explanation --- with ranking stability validated across stratified subsets on all three benchmarks and a full-pipeline multi-seed check confirming a seed-invariant selected feature set on TON-IoT.
+
+We evaluated the fixed pipeline across a deliberate difficulty spectrum and report what the discipline exposes rather than only its best case. On the favorable end, LXE-IDS reached Macro-F1 = 0.9972 on TON-IoT (10 of 35 features) and 1.0000 on Edge-IIoTset (7 of 45 features), the latter shown by a no-protocol-shortcut stress test to rest on MQTT/TCP protocol fields. On the demanding end, UNSW-NB15 yielded Macro-F1 = 0.8996 under a known official train/test distribution shift, and isotonic calibration there \emph{worsened} test ECE (0.0484 $\to$ 0.0863) even as it improved TON-IoT ECE (0.0015 $\to$ 0.0006) --- a concrete, honestly-reported demonstration that calibration generalization is bounded by validation--test similarity. Single-thread CPU-only latency stayed within 0.84--2.04 ms (the $\leq 10$ ms proxy target), feature reduction reached 71.4--84.4\%, and an equal-budget ablation confirmed that type-aware filtering acts as a statistical-correctness safeguard rather than an accuracy lever on these numeric-dominant benchmarks --- while a controlled synthetic study (Section~\ref{sec:synth-h}) shows it becomes a measurable accuracy lever once the candidate space is categorical-rich, validating the falsifiable hypothesis~H. Taken together, these results substantiate the discipline's value: it produces trustworthy, deployment-relevant evidence --- including its own limits --- across heterogeneous intrusion-detection scenarios. We stress that we do not claim LXE-IDS to be an ultimate or complete IDS; the contribution is a reproducible, leakage-aware pipeline for \emph{first-stage} binary alerting that couples compact, explainable detection with a calibration-reliability diagnostic, and that reports its own failure modes rather than a single best-case score.
+
+Future work includes (1) extending the framework to multi-class attack-type classification with class-imbalance-aware calibration; (2) evaluating performance on real edge gateway hardware (Raspberry Pi, Jetson Nano, embedded ARM SoCs) with end-to-end latency budgets including feature extraction; (3) incorporating temporal splits, online recalibration, and concept-drift monitoring; (4) broadening shortcut stress tests to additional protocol or topology fields and sourcing \emph{real} categorical-rich IDS benchmarks to extend the controlled synthetic validation of hypothesis~H (Section~\ref{sec:synth-h}), which already shows type-aware redundancy filtering diverging measurably from naive correlation filtering as the categorical-pair fraction grows, to operational network-traffic data; (5) reimplementing complete published IDS \emph{systems} under the same leakage-aware protocol (beyond the same-protocol mRMR feature-selection baseline already reported here); (6) extending Stage~2 with nonlinear, conditional-independence, or causal redundancy criteria while preserving the lightweight constraint; (7) investigating adversarial robustness of both the detector and the SHAP explanations to evasion attacks; and (8) extending the full-pipeline multi-seed stability check (already verified on TON-IoT, where the selected feature set is seed-invariant) to UNSW-NB15 and Edge-IIoTset and to alternative learner architectures.

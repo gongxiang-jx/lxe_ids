@@ -1,0 +1,122 @@
+{
+  "dataset_key": "main",
+  "comparison": "LXE-IDS (top-k*) vs LightGBM-full",
+  "random_state": 42,
+  "n_test_samples": 28572,
+  "selected_features": [
+    "src_ip_bytes",
+    "dst_port",
+    "dns_qtype",
+    "dst_ip_bytes",
+    "conn_state",
+    "src_pkts",
+    "src_port",
+    "duration",
+    "dst_bytes",
+    "src_bytes"
+  ],
+  "n_features_lxe": 10,
+  "n_features_full": 35,
+  "canonical_lxe_macro_f1_from_main_final_evaluation": 0.9972,
+  "reproduced_macro_f1": {
+    "lxe_ids": 0.9972,
+    "lightgbm_full": 0.998,
+    "gap_lxe_minus_full": -0.0008
+  },
+  "mcnemar_contingency": {
+    "both_correct": 28510,
+    "only_lxe_correct": 6,
+    "only_full_correct": 23,
+    "both_wrong": 33
+  },
+  "mcnemar": {
+    "b_only_lxe_correct": 6,
+    "c_only_full_correct": 23,
+    "statistic": 9.965517,
+    "p_value": 0.002316,
+    "method": "scipy.stats.binomtest (two-sided, exact)",
+    "alpha": 0.05,
+    "significant_at_0_05": true
+  },
+  "training_summary": {
+    "lxe_ids": {
+      "best_params": {
+        "num_leaves": 63,
+        "n_estimators": 300,
+        "max_depth": 6,
+        "learning_rate": 0.2
+      },
+      "best_cv_score": 0.997506845781066,
+      "training_time_sec": 94.27,
+      "n_iter": 20,
+      "cv": 3,
+      "scoring": "f1_macro",
+      "n_features": 10,
+      "n_samples": 114283,
+      "feature_columns": [
+        "src_ip_bytes",
+        "dst_port",
+        "dns_qtype",
+        "dst_ip_bytes",
+        "conn_state",
+        "src_pkts",
+        "src_port",
+        "duration",
+        "dst_bytes",
+        "src_bytes"
+      ]
+    },
+    "lightgbm_full": {
+      "best_params": {
+        "num_leaves": 63,
+        "n_estimators": 300,
+        "max_depth": 6,
+        "learning_rate": 0.2
+      },
+      "best_cv_score": 0.99790088255319,
+      "training_time_sec": 105.03,
+      "n_iter": 20,
+      "cv": 3,
+      "scoring": "f1_macro",
+      "n_features": 35,
+      "n_samples": 114283,
+      "feature_columns": [
+        "src_port",
+        "dst_port",
+        "proto",
+        "service",
+        "duration",
+        "src_bytes",
+        "dst_bytes",
+        "conn_state",
+        "missed_bytes",
+        "src_pkts",
+        "src_ip_bytes",
+        "dst_pkts",
+        "dst_ip_bytes",
+        "dns_qclass",
+        "dns_qtype",
+        "dns_rcode",
+        "dns_AA",
+        "dns_RD",
+        "dns_RA",
+        "dns_rejected",
+        "ssl_version",
+        "ssl_cipher",
+        "ssl_resumed",
+        "ssl_established",
+        "http_trans_depth",
+        "http_method",
+        "http_version",
+        "http_request_body_len",
+        "http_response_body_len",
+        "http_status_code",
+        "http_orig_mime_types",
+        "http_resp_mime_types",
+        "weird_name",
+        "weird_addl",
+        "weird_notice"
+      ]
+    }
+  }
+}
