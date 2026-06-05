@@ -175,7 +175,7 @@ Notebook status:
 
 ## Code availability
 
-Anonymous review copy: https://anonymous.4open.science/r/lxe-ids-ANON
+Public repository: https://github.com/gongxiang-jx/lxe_ids
 
 ## Environment
 
