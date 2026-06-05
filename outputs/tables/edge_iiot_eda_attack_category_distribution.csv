@@ -1,0 +1,16 @@
+split_source,attack_type,count,percentage
+all,Normal,24301,15.3999
+all,DDoS_UDP,14498,9.1876
+all,DDoS_ICMP,14090,8.929
+all,Ransomware,10925,6.9233
+all,DDoS_HTTP,10561,6.6926
+all,SQL_injection,10311,6.5342
+all,Uploading,10269,6.5076
+all,DDoS_TCP,10247,6.4937
+all,Backdoor,10195,6.4607
+all,Vulnerability_scanner,10076,6.3853
+all,Port_Scanning,10071,6.3821
+all,XSS,10052,6.3701
+all,Password,9989,6.3302
+all,MITM,1214,0.7693
+all,Fingerprinting,1001,0.6343

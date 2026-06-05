@@ -1,0 +1,150 @@
+{
+  "n_repeats": 5,
+  "subset_ratio": 0.1,
+  "feature_columns": [
+    "dur",
+    "sbytes",
+    "dbytes",
+    "rate",
+    "sttl",
+    "dttl",
+    "sload",
+    "dload",
+    "sinpkt",
+    "dinpkt",
+    "sjit",
+    "tcprtt",
+    "smean",
+    "dmean",
+    "ct_state_ttl"
+  ],
+  "rho_values": [
+    0.9285714285714284,
+    0.8392857142857142,
+    0.914285714285714,
+    0.8785714285714284,
+    0.8571428571428571,
+    0.9428571428571427,
+    0.9214285714285713,
+    0.9178571428571428,
+    0.9285714285714284,
+    0.9428571428571427
+  ],
+  "rho_mean": 0.9071428571428571,
+  "rho_min": 0.8392857142857142,
+  "rho_max": 0.9428571428571427,
+  "rho_std": 0.034293153954736554,
+  "n_pairs": 10,
+  "per_repeat": [
+    {
+      "repeat_id": 0,
+      "random_state": 42,
+      "n_samples": 12377,
+      "ranked_features": [
+        "sttl",
+        "sbytes",
+        "ct_state_ttl",
+        "smean",
+        "dload",
+        "tcprtt",
+        "sload",
+        "dur",
+        "dbytes",
+        "rate",
+        "dmean",
+        "dinpkt",
+        "sinpkt",
+        "sjit",
+        "dttl"
+      ]
+    },
+    {
+      "repeat_id": 1,
+      "random_state": 123,
+      "n_samples": 12377,
+      "ranked_features": [
+        "sttl",
+        "ct_state_ttl",
+        "sbytes",
+        "smean",
+        "dload",
+        "sload",
+        "dbytes",
+        "tcprtt",
+        "dur",
+        "dmean",
+        "sjit",
+        "sinpkt",
+        "dinpkt",
+        "rate",
+        "dttl"
+      ]
+    },
+    {
+      "repeat_id": 2,
+      "random_state": 456,
+      "n_samples": 12377,
+      "ranked_features": [
+        "sttl",
+        "ct_state_ttl",
+        "sbytes",
+        "smean",
+        "tcprtt",
+        "dbytes",
+        "dur",
+        "dload",
+        "dmean",
+        "sjit",
+        "sinpkt",
+        "rate",
+        "sload",
+        "dinpkt",
+        "dttl"
+      ]
+    },
+    {
+      "repeat_id": 3,
+      "random_state": 789,
+      "n_samples": 12377,
+      "ranked_features": [
+        "sttl",
+        "sbytes",
+        "ct_state_ttl",
+        "smean",
+        "dbytes",
+        "dload",
+        "tcprtt",
+        "dmean",
+        "sload",
+        "dur",
+        "sinpkt",
+        "rate",
+        "sjit",
+        "dinpkt",
+        "dttl"
+      ]
+    },
+    {
+      "repeat_id": 4,
+      "random_state": 1024,
+      "n_samples": 12377,
+      "ranked_features": [
+        "sttl",
+        "sbytes",
+        "smean",
+        "ct_state_ttl",
+        "dbytes",
+        "dload",
+        "tcprtt",
+        "dur",
+        "sinpkt",
+        "sload",
+        "sjit",
+        "dmean",
+        "rate",
+        "dinpkt",
+        "dttl"
+      ]
+    }
+  ]
+}

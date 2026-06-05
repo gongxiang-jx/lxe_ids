@@ -1,0 +1,43 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+outputs/models/
+outputs/logs/
+outputs/reports/
+
+data/raw/
+data/processed/
+data/splits/
+
+.venv/
+venv/
+
+.DS_Store
+
+# IDE / agent tooling
+.kiro/
+.claude/
+.cursor/
+.pytest_cache/
+.hypothesis/
+
+# Internal review / audit artifacts (not part of the code release)
+revision_report.md
+teacher_review*.md
+audit_report.md
+review_response_matrix.md
+agent-transcripts/
+edge_iiotset_preprocess_final_report.md
+paper/
+
+# LaTeX build artifacts
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.bbl
+paper/*.blg
+paper/*.pdf
+paper/*_buildcheck.*
+paper/_*.log
+paper/.verification_report.json

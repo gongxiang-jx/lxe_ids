@@ -1,0 +1,4 @@
+seed,m_star,r_star,k_star,score_mode,test_macro_f1,test_mcc,test_recall_attack,latency_ms_mean,model_size_mb
+42,18,10,10,balanced_score,0.997151,0.994302,0.998787,1.203289,1.495100
+2025,18,10,10,balanced_score,0.997150,0.994301,0.998877,0.825911,0.987600
+2026,18,10,10,balanced_score,0.997151,0.994302,0.998787,1.172833,1.495100

@@ -1,0 +1,11 @@
+Rank,TON-IoT_feature,TON-IoT_mean_abs_shap,UNSW-NB15_feature,UNSW-NB15_mean_abs_shap,Edge-IIoTset_feature,Edge-IIoTset_mean_abs_shap
+1,src_ip_bytes,2.449195,sttl,5.343366,mqtt.protoname,8.555564
+2,dst_port,2.145691,sbytes,1.567929,mqtt.conack.flags,0.551911
+3,dns_qtype,1.789595,smean,0.888253,mqtt.topic,0.494115
+4,dst_ip_bytes,1.727311,ct_state_ttl,0.538541,tcp.flags,0.304558
+5,conn_state,1.625298,dload,0.423239,tcp.seq,0.038095
+6,src_pkts,1.429544,dbytes,0.417837,tcp.len,0.025534
+7,duration,1.118669,tcprtt,0.417336,tcp.ack,0.020023
+8,src_port,1.063014,sload,0.331180,,
+9,dst_bytes,0.875494,dmean,0.307328,,
+10,src_bytes,0.430313,sinpkt,0.268749,,

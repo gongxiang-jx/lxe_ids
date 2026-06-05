@@ -1,0 +1,178 @@
+{
+  "ablation": "equal_budget_feature_selection",
+  "dataset": "aux",
+  "k": 10,
+  "random_state": 42,
+  "variants": [
+    {
+      "variant": "mi_only",
+      "k": 10,
+      "features": [
+        "sbytes",
+        "sttl",
+        "dbytes",
+        "ct_state_ttl",
+        "dttl",
+        "rate",
+        "sload",
+        "dur",
+        "smean",
+        "dmean"
+      ],
+      "macro_f1": 0.9026,
+      "recall_attack": 0.9432,
+      "precision_attack": 0.8897,
+      "pr_auc": 0.9852,
+      "roc_auc": 0.9799,
+      "mcc": 0.8072,
+      "latency_ms_mean": 1.097,
+      "latency_ms_std": 0.261,
+      "model_size_mb": 1.2678,
+      "training_time_sec": 89.61,
+      "best_params": {
+        "num_leaves": 63,
+        "n_estimators": 200,
+        "max_depth": 8,
+        "learning_rate": 0.1
+      },
+      "model_path": "outputs\\models\\day16_equal_budget_aux_mi_only.joblib"
+    },
+    {
+      "variant": "shap_only",
+      "k": 10,
+      "features": [
+        "sttl",
+        "ct_dst_sport_ltm",
+        "proto",
+        "sbytes",
+        "ct_state_ttl",
+        "service",
+        "ackdat",
+        "dload",
+        "smean",
+        "ct_srv_src"
+      ],
+      "macro_f1": 0.8905,
+      "recall_attack": 0.9451,
+      "precision_attack": 0.8713,
+      "pr_auc": 0.9842,
+      "roc_auc": 0.9779,
+      "mcc": 0.7851,
+      "latency_ms_mean": 1.018,
+      "latency_ms_std": 0.214,
+      "model_size_mb": 1.3086,
+      "training_time_sec": 94.44,
+      "best_params": {
+        "num_leaves": 63,
+        "n_estimators": 300,
+        "max_depth": 6,
+        "learning_rate": 0.2
+      },
+      "model_path": "outputs\\models\\day16_equal_budget_aux_shap_only.joblib"
+    },
+    {
+      "variant": "mi_pearson",
+      "k": 10,
+      "features": [
+        "sttl",
+        "sbytes",
+        "smean",
+        "ct_state_ttl",
+        "dload",
+        "dbytes",
+        "dmean",
+        "tcprtt",
+        "sinpkt",
+        "sload"
+      ],
+      "macro_f1": 0.8996,
+      "recall_attack": 0.9475,
+      "precision_attack": 0.8825,
+      "pr_auc": 0.985,
+      "roc_auc": 0.9796,
+      "mcc": 0.8024,
+      "latency_ms_mean": 1.023,
+      "latency_ms_std": 0.179,
+      "model_size_mb": 0.8816,
+      "training_time_sec": 91.29,
+      "best_params": {
+        "num_leaves": 63,
+        "n_estimators": 200,
+        "max_depth": 6,
+        "learning_rate": 0.2
+      },
+      "model_path": "outputs\\models\\day16_equal_budget_aux_mi_pearson.joblib"
+    },
+    {
+      "variant": "lxe_ids_full",
+      "k": 10,
+      "features": [
+        "sttl",
+        "sbytes",
+        "smean",
+        "ct_state_ttl",
+        "dload",
+        "dbytes",
+        "dmean",
+        "tcprtt",
+        "sinpkt",
+        "sload"
+      ],
+      "macro_f1": 0.8996,
+      "recall_attack": 0.9475,
+      "precision_attack": 0.8825,
+      "pr_auc": 0.985,
+      "roc_auc": 0.9796,
+      "mcc": 0.8024,
+      "latency_ms_mean": 0.839,
+      "latency_ms_std": 0.009,
+      "model_size_mb": 0.8816,
+      "training_time_sec": 113.81,
+      "best_params": {
+        "num_leaves": 63,
+        "n_estimators": 200,
+        "max_depth": 6,
+        "learning_rate": 0.2
+      },
+      "model_path": "outputs\\models\\final_lgbm_aux.joblib",
+      "source": "outputs/tables/aux_final_evaluation.json"
+    }
+  ],
+  "aux_info": {
+    "shap_only": {
+      "preliminary_best_params": {
+        "num_leaves": 63,
+        "n_estimators": 300,
+        "max_depth": 6,
+        "learning_rate": 0.2
+      },
+      "preliminary_time_sec": 253.43
+    },
+    "mi_pearson": {
+      "selection_time_sec": 224.1,
+      "post_pearson_survivors": [
+        "ct_state_ttl",
+        "dbytes",
+        "dinpkt",
+        "dload",
+        "dmean",
+        "dttl",
+        "dur",
+        "rate",
+        "sbytes",
+        "sinpkt",
+        "sjit",
+        "sload",
+        "smean",
+        "sttl",
+        "tcprtt"
+      ]
+    }
+  },
+  "winner": "mi_only",
+  "runner_up": "mi_pearson",
+  "max_macro_f1": 0.9026,
+  "min_latency_ms": 0.839,
+  "f1_gap_winner_vs_lxe": 0.003,
+  "test_used_once": true
+}

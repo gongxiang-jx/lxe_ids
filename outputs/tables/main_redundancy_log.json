@@ -1,0 +1,2757 @@
+[
+  {
+    "pair": [
+      "conn_state",
+      "dns_AA"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "categorical",
+    "type_pair": "categorical_categorical",
+    "metric_name": "cramers_v",
+    "metric_value": 0.311856,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "conn_state": 0.21809879804468407,
+      "dns_AA": 0.12506671416179457
+    }
+  },
+  {
+    "pair": [
+      "conn_state",
+      "dns_RA"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "categorical",
+    "type_pair": "categorical_categorical",
+    "metric_name": "cramers_v",
+    "metric_value": 0.355331,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "conn_state": 0.21809879804468407,
+      "dns_RA": 0.14137471668144103
+    }
+  },
+  {
+    "pair": [
+      "conn_state",
+      "dns_RD"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "categorical",
+    "type_pair": "categorical_categorical",
+    "metric_name": "cramers_v",
+    "metric_value": 0.32257,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "conn_state": 0.21809879804468407,
+      "dns_RD": 0.13392342131547946
+    }
+  },
+  {
+    "pair": [
+      "conn_state",
+      "dns_qclass"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "categorical",
+    "type_pair": "categorical_categorical",
+    "metric_name": "cramers_v",
+    "metric_value": 0.322917,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "conn_state": 0.21809879804468407,
+      "dns_qclass": 0.12579594713854828
+    }
+  },
+  {
+    "pair": [
+      "conn_state",
+      "dns_qtype"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "categorical",
+    "type_pair": "categorical_categorical",
+    "metric_name": "cramers_v",
+    "metric_value": 0.161652,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "conn_state": 0.21809879804468407,
+      "dns_qtype": 0.14554880867151776
+    }
+  },
+  {
+    "pair": [
+      "conn_state",
+      "dns_rejected"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "categorical",
+    "type_pair": "categorical_categorical",
+    "metric_name": "cramers_v",
+    "metric_value": 0.372273,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "conn_state": 0.21809879804468407,
+      "dns_rejected": 0.16924908433369462
+    }
+  },
+  {
+    "pair": [
+      "conn_state",
+      "dst_bytes"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.70593,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "conn_state": 0.21809879804468407,
+      "dst_bytes": 0.13695599186297924
+    }
+  },
+  {
+    "pair": [
+      "conn_state",
+      "dst_ip_bytes"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.864958,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "conn_state": 0.21809879804468407,
+      "dst_ip_bytes": 0.2627784323539559
+    }
+  },
+  {
+    "pair": [
+      "conn_state",
+      "dst_pkts"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.638558,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "conn_state": 0.21809879804468407,
+      "dst_pkts": 0.1196914912126037
+    }
+  },
+  {
+    "pair": [
+      "conn_state",
+      "dst_port"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.72687,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "conn_state": 0.21809879804468407,
+      "dst_port": 0.3874086286726386
+    }
+  },
+  {
+    "pair": [
+      "conn_state",
+      "duration"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.757717,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "conn_state": 0.21809879804468407,
+      "duration": 0.1689970720258802
+    }
+  },
+  {
+    "pair": [
+      "conn_state",
+      "proto"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "categorical",
+    "type_pair": "categorical_categorical",
+    "metric_name": "cramers_v",
+    "metric_value": 0.363608,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "conn_state": 0.21809879804468407,
+      "proto": 0.1951531186136845
+    }
+  },
+  {
+    "pair": [
+      "conn_state",
+      "service"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "categorical",
+    "type_pair": "categorical_categorical",
+    "metric_name": "cramers_v",
+    "metric_value": 0.361072,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "conn_state": 0.21809879804468407,
+      "service": 0.1791156712391417
+    }
+  },
+  {
+    "pair": [
+      "conn_state",
+      "src_bytes"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.629534,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "conn_state": 0.21809879804468407,
+      "src_bytes": 0.2061929606972619
+    }
+  },
+  {
+    "pair": [
+      "conn_state",
+      "src_ip_bytes"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.823424,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "conn_state": 0.21809879804468407,
+      "src_ip_bytes": 0.41051375844682747
+    }
+  },
+  {
+    "pair": [
+      "conn_state",
+      "src_pkts"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.537253,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "conn_state": 0.21809879804468407,
+      "src_pkts": 0.16514426160888918
+    }
+  },
+  {
+    "pair": [
+      "conn_state",
+      "src_port"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.819649,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "conn_state": 0.21809879804468407,
+      "src_port": 0.21561192584876232
+    }
+  },
+  {
+    "pair": [
+      "dns_AA",
+      "dns_RA"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "categorical",
+    "type_pair": "categorical_categorical",
+    "metric_name": "cramers_v",
+    "metric_value": 0.709097,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_AA": 0.12506671416179457,
+      "dns_RA": 0.14137471668144103
+    }
+  },
+  {
+    "pair": [
+      "dns_AA",
+      "dns_RD"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "categorical",
+    "type_pair": "categorical_categorical",
+    "metric_name": "cramers_v",
+    "metric_value": 0.76215,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_AA": 0.12506671416179457,
+      "dns_RD": 0.13392342131547946
+    }
+  },
+  {
+    "pair": [
+      "dns_AA",
+      "dns_qclass"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "categorical",
+    "type_pair": "categorical_categorical",
+    "metric_name": "cramers_v",
+    "metric_value": 0.704425,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_AA": 0.12506671416179457,
+      "dns_qclass": 0.12579594713854828
+    }
+  },
+  {
+    "pair": [
+      "dns_AA",
+      "dns_qtype"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "categorical",
+    "type_pair": "categorical_categorical",
+    "metric_name": "cramers_v",
+    "metric_value": 0.760301,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_AA": 0.12506671416179457,
+      "dns_qtype": 0.14554880867151776
+    }
+  },
+  {
+    "pair": [
+      "dns_AA",
+      "dns_rejected"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "categorical",
+    "type_pair": "categorical_categorical",
+    "metric_name": "cramers_v",
+    "metric_value": 0.710389,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_AA": 0.12506671416179457,
+      "dns_rejected": 0.16924908433369462
+    }
+  },
+  {
+    "pair": [
+      "dns_AA",
+      "dst_bytes"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.655232,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_AA": 0.12506671416179457,
+      "dst_bytes": 0.13695599186297924
+    }
+  },
+  {
+    "pair": [
+      "dns_AA",
+      "dst_ip_bytes"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.703688,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_AA": 0.12506671416179457,
+      "dst_ip_bytes": 0.2627784323539559
+    }
+  },
+  {
+    "pair": [
+      "dns_AA",
+      "dst_pkts"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.269715,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_AA": 0.12506671416179457,
+      "dst_pkts": 0.1196914912126037
+    }
+  },
+  {
+    "pair": [
+      "dns_AA",
+      "dst_port"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.903465,
+    "tau": 0.9,
+    "decision": "dropped",
+    "dropped_feature": "dns_AA",
+    "kept_feature": "dst_port",
+    "mi_scores": {
+      "dns_AA": 0.12506671416179457,
+      "dst_port": 0.3874086286726386
+    }
+  },
+  {
+    "pair": [
+      "dns_AA",
+      "duration"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.756655,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_AA": 0.12506671416179457,
+      "duration": 0.1689970720258802
+    }
+  },
+  {
+    "pair": [
+      "dns_AA",
+      "proto"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "categorical",
+    "type_pair": "categorical_categorical",
+    "metric_name": "cramers_v",
+    "metric_value": 0.629951,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_AA": 0.12506671416179457,
+      "proto": 0.1951531186136845
+    }
+  },
+  {
+    "pair": [
+      "dns_AA",
+      "service"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "categorical",
+    "type_pair": "categorical_categorical",
+    "metric_name": "cramers_v",
+    "metric_value": 0.655952,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_AA": 0.12506671416179457,
+      "service": 0.1791156712391417
+    }
+  },
+  {
+    "pair": [
+      "dns_AA",
+      "src_bytes"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.915615,
+    "tau": 0.9,
+    "decision": "dropped",
+    "dropped_feature": "dns_AA",
+    "kept_feature": "src_bytes",
+    "mi_scores": {
+      "dns_AA": 0.12506671416179457,
+      "src_bytes": 0.2061929606972619
+    }
+  },
+  {
+    "pair": [
+      "dns_AA",
+      "src_ip_bytes"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.911484,
+    "tau": 0.9,
+    "decision": "dropped",
+    "dropped_feature": "dns_AA",
+    "kept_feature": "src_ip_bytes",
+    "mi_scores": {
+      "dns_AA": 0.12506671416179457,
+      "src_ip_bytes": 0.41051375844682747
+    }
+  },
+  {
+    "pair": [
+      "dns_AA",
+      "src_pkts"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.457463,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_AA": 0.12506671416179457,
+      "src_pkts": 0.16514426160888918
+    }
+  },
+  {
+    "pair": [
+      "dns_AA",
+      "src_port"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.779032,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_AA": 0.12506671416179457,
+      "src_port": 0.21561192584876232
+    }
+  },
+  {
+    "pair": [
+      "dns_RA",
+      "dns_RD"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "categorical",
+    "type_pair": "categorical_categorical",
+    "metric_name": "cramers_v",
+    "metric_value": 0.719809,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_RA": 0.14137471668144103,
+      "dns_RD": 0.13392342131547946
+    }
+  },
+  {
+    "pair": [
+      "dns_RA",
+      "dns_qclass"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "categorical",
+    "type_pair": "categorical_categorical",
+    "metric_name": "cramers_v",
+    "metric_value": 0.706506,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_RA": 0.14137471668144103,
+      "dns_qclass": 0.12579594713854828
+    }
+  },
+  {
+    "pair": [
+      "dns_RA",
+      "dns_qtype"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "categorical",
+    "type_pair": "categorical_categorical",
+    "metric_name": "cramers_v",
+    "metric_value": 0.726171,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_RA": 0.14137471668144103,
+      "dns_qtype": 0.14554880867151776
+    }
+  },
+  {
+    "pair": [
+      "dns_RA",
+      "dns_rejected"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "categorical",
+    "type_pair": "categorical_categorical",
+    "metric_name": "cramers_v",
+    "metric_value": 0.718542,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_RA": 0.14137471668144103,
+      "dns_rejected": 0.16924908433369462
+    }
+  },
+  {
+    "pair": [
+      "dns_RA",
+      "dst_bytes"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.752428,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_RA": 0.14137471668144103,
+      "dst_bytes": 0.13695599186297924
+    }
+  },
+  {
+    "pair": [
+      "dns_RA",
+      "dst_ip_bytes"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.782823,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_RA": 0.14137471668144103,
+      "dst_ip_bytes": 0.2627784323539559
+    }
+  },
+  {
+    "pair": [
+      "dns_RA",
+      "dst_pkts"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.283815,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_RA": 0.14137471668144103,
+      "dst_pkts": 0.1196914912126037
+    }
+  },
+  {
+    "pair": [
+      "dns_RA",
+      "dst_port"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.873,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_RA": 0.14137471668144103,
+      "dst_port": 0.3874086286726386
+    }
+  },
+  {
+    "pair": [
+      "dns_RA",
+      "duration"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.75521,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_RA": 0.14137471668144103,
+      "duration": 0.1689970720258802
+    }
+  },
+  {
+    "pair": [
+      "dns_RA",
+      "proto"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "categorical",
+    "type_pair": "categorical_categorical",
+    "metric_name": "cramers_v",
+    "metric_value": 0.629951,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_RA": 0.14137471668144103,
+      "proto": 0.1951531186136845
+    }
+  },
+  {
+    "pair": [
+      "dns_RA",
+      "service"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "categorical",
+    "type_pair": "categorical_categorical",
+    "metric_name": "cramers_v",
+    "metric_value": 0.655952,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_RA": 0.14137471668144103,
+      "service": 0.1791156712391417
+    }
+  },
+  {
+    "pair": [
+      "dns_RA",
+      "src_bytes"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.91854,
+    "tau": 0.9,
+    "decision": "dropped",
+    "dropped_feature": "dns_RA",
+    "kept_feature": "src_bytes",
+    "mi_scores": {
+      "dns_RA": 0.14137471668144103,
+      "src_bytes": 0.2061929606972619
+    }
+  },
+  {
+    "pair": [
+      "dns_RA",
+      "src_ip_bytes"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.911169,
+    "tau": 0.9,
+    "decision": "dropped",
+    "dropped_feature": "dns_RA",
+    "kept_feature": "src_ip_bytes",
+    "mi_scores": {
+      "dns_RA": 0.14137471668144103,
+      "src_ip_bytes": 0.41051375844682747
+    }
+  },
+  {
+    "pair": [
+      "dns_RA",
+      "src_pkts"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.463284,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_RA": 0.14137471668144103,
+      "src_pkts": 0.16514426160888918
+    }
+  },
+  {
+    "pair": [
+      "dns_RA",
+      "src_port"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.751608,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_RA": 0.14137471668144103,
+      "src_port": 0.21561192584876232
+    }
+  },
+  {
+    "pair": [
+      "dns_RD",
+      "dns_qclass"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "categorical",
+    "type_pair": "categorical_categorical",
+    "metric_name": "cramers_v",
+    "metric_value": 0.765066,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_RD": 0.13392342131547946,
+      "dns_qclass": 0.12579594713854828
+    }
+  },
+  {
+    "pair": [
+      "dns_RD",
+      "dns_qtype"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "categorical",
+    "type_pair": "categorical_categorical",
+    "metric_name": "cramers_v",
+    "metric_value": 0.90137,
+    "tau": 0.9,
+    "decision": "dropped",
+    "dropped_feature": "dns_RD",
+    "kept_feature": "dns_qtype",
+    "mi_scores": {
+      "dns_RD": 0.13392342131547946,
+      "dns_qtype": 0.14554880867151776
+    }
+  },
+  {
+    "pair": [
+      "dns_RD",
+      "dns_rejected"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "categorical",
+    "type_pair": "categorical_categorical",
+    "metric_name": "cramers_v",
+    "metric_value": 0.722727,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_RD": 0.13392342131547946,
+      "dns_rejected": 0.16924908433369462
+    }
+  },
+  {
+    "pair": [
+      "dns_RD",
+      "dst_bytes"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.67285,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_RD": 0.13392342131547946,
+      "dst_bytes": 0.13695599186297924
+    }
+  },
+  {
+    "pair": [
+      "dns_RD",
+      "dst_ip_bytes"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.713933,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_RD": 0.13392342131547946,
+      "dst_ip_bytes": 0.2627784323539559
+    }
+  },
+  {
+    "pair": [
+      "dns_RD",
+      "dst_pkts"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.270707,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_RD": 0.13392342131547946,
+      "dst_pkts": 0.1196914912126037
+    }
+  },
+  {
+    "pair": [
+      "dns_RD",
+      "dst_port"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.900434,
+    "tau": 0.9,
+    "decision": "dropped",
+    "dropped_feature": "dns_RD",
+    "kept_feature": "dst_port",
+    "mi_scores": {
+      "dns_RD": 0.13392342131547946,
+      "dst_port": 0.3874086286726386
+    }
+  },
+  {
+    "pair": [
+      "dns_RD",
+      "duration"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.722223,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_RD": 0.13392342131547946,
+      "duration": 0.1689970720258802
+    }
+  },
+  {
+    "pair": [
+      "dns_RD",
+      "proto"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "categorical",
+    "type_pair": "categorical_categorical",
+    "metric_name": "cramers_v",
+    "metric_value": 0.629951,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_RD": 0.13392342131547946,
+      "proto": 0.1951531186136845
+    }
+  },
+  {
+    "pair": [
+      "dns_RD",
+      "service"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "categorical",
+    "type_pair": "categorical_categorical",
+    "metric_name": "cramers_v",
+    "metric_value": 0.655952,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_RD": 0.13392342131547946,
+      "service": 0.1791156712391417
+    }
+  },
+  {
+    "pair": [
+      "dns_RD",
+      "src_bytes"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.936344,
+    "tau": 0.9,
+    "decision": "dropped",
+    "dropped_feature": "dns_RD",
+    "kept_feature": "src_bytes",
+    "mi_scores": {
+      "dns_RD": 0.13392342131547946,
+      "src_bytes": 0.2061929606972619
+    }
+  },
+  {
+    "pair": [
+      "dns_RD",
+      "src_ip_bytes"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.941305,
+    "tau": 0.9,
+    "decision": "dropped",
+    "dropped_feature": "dns_RD",
+    "kept_feature": "src_ip_bytes",
+    "mi_scores": {
+      "dns_RD": 0.13392342131547946,
+      "src_ip_bytes": 0.41051375844682747
+    }
+  },
+  {
+    "pair": [
+      "dns_RD",
+      "src_pkts"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.494766,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_RD": 0.13392342131547946,
+      "src_pkts": 0.16514426160888918
+    }
+  },
+  {
+    "pair": [
+      "dns_RD",
+      "src_port"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.739575,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_RD": 0.13392342131547946,
+      "src_port": 0.21561192584876232
+    }
+  },
+  {
+    "pair": [
+      "dns_qclass",
+      "dns_qtype"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "categorical",
+    "type_pair": "categorical_categorical",
+    "metric_name": "cramers_v",
+    "metric_value": 0.906465,
+    "tau": 0.9,
+    "decision": "dropped",
+    "dropped_feature": "dns_qclass",
+    "kept_feature": "dns_qtype",
+    "mi_scores": {
+      "dns_qclass": 0.12579594713854828,
+      "dns_qtype": 0.14554880867151776
+    }
+  },
+  {
+    "pair": [
+      "dns_qclass",
+      "dns_rejected"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "categorical",
+    "type_pair": "categorical_categorical",
+    "metric_name": "cramers_v",
+    "metric_value": 0.707504,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_qclass": 0.12579594713854828,
+      "dns_rejected": 0.16924908433369462
+    }
+  },
+  {
+    "pair": [
+      "dns_qclass",
+      "dst_bytes"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.600593,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_qclass": 0.12579594713854828,
+      "dst_bytes": 0.13695599186297924
+    }
+  },
+  {
+    "pair": [
+      "dns_qclass",
+      "dst_ip_bytes"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.656353,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_qclass": 0.12579594713854828,
+      "dst_ip_bytes": 0.2627784323539559
+    }
+  },
+  {
+    "pair": [
+      "dns_qclass",
+      "dst_pkts"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.283807,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_qclass": 0.12579594713854828,
+      "dst_pkts": 0.1196914912126037
+    }
+  },
+  {
+    "pair": [
+      "dns_qclass",
+      "dst_port"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.917125,
+    "tau": 0.9,
+    "decision": "dropped",
+    "dropped_feature": "dns_qclass",
+    "kept_feature": "dst_port",
+    "mi_scores": {
+      "dns_qclass": 0.12579594713854828,
+      "dst_port": 0.3874086286726386
+    }
+  },
+  {
+    "pair": [
+      "dns_qclass",
+      "duration"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.776519,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_qclass": 0.12579594713854828,
+      "duration": 0.1689970720258802
+    }
+  },
+  {
+    "pair": [
+      "dns_qclass",
+      "proto"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "categorical",
+    "type_pair": "categorical_categorical",
+    "metric_name": "cramers_v",
+    "metric_value": 0.627246,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_qclass": 0.12579594713854828,
+      "proto": 0.1951531186136845
+    }
+  },
+  {
+    "pair": [
+      "dns_qclass",
+      "service"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "categorical",
+    "type_pair": "categorical_categorical",
+    "metric_name": "cramers_v",
+    "metric_value": 0.653134,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_qclass": 0.12579594713854828,
+      "service": 0.1791156712391417
+    }
+  },
+  {
+    "pair": [
+      "dns_qclass",
+      "src_bytes"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.909938,
+    "tau": 0.9,
+    "decision": "dropped",
+    "dropped_feature": "dns_qclass",
+    "kept_feature": "src_bytes",
+    "mi_scores": {
+      "dns_qclass": 0.12579594713854828,
+      "src_bytes": 0.2061929606972619
+    }
+  },
+  {
+    "pair": [
+      "dns_qclass",
+      "src_ip_bytes"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.901639,
+    "tau": 0.9,
+    "decision": "dropped",
+    "dropped_feature": "dns_qclass",
+    "kept_feature": "src_ip_bytes",
+    "mi_scores": {
+      "dns_qclass": 0.12579594713854828,
+      "src_ip_bytes": 0.41051375844682747
+    }
+  },
+  {
+    "pair": [
+      "dns_qclass",
+      "src_pkts"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.451709,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_qclass": 0.12579594713854828,
+      "src_pkts": 0.16514426160888918
+    }
+  },
+  {
+    "pair": [
+      "dns_qclass",
+      "src_port"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.787907,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_qclass": 0.12579594713854828,
+      "src_port": 0.21561192584876232
+    }
+  },
+  {
+    "pair": [
+      "dns_qtype",
+      "dns_rejected"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "categorical",
+    "type_pair": "categorical_categorical",
+    "metric_name": "cramers_v",
+    "metric_value": 0.735754,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_qtype": 0.14554880867151776,
+      "dns_rejected": 0.16924908433369462
+    }
+  },
+  {
+    "pair": [
+      "dns_qtype",
+      "dst_bytes"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.407736,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_qtype": 0.14554880867151776,
+      "dst_bytes": 0.13695599186297924
+    }
+  },
+  {
+    "pair": [
+      "dns_qtype",
+      "dst_ip_bytes"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.485819,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_qtype": 0.14554880867151776,
+      "dst_ip_bytes": 0.2627784323539559
+    }
+  },
+  {
+    "pair": [
+      "dns_qtype",
+      "dst_pkts"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.277524,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_qtype": 0.14554880867151776,
+      "dst_pkts": 0.1196914912126037
+    }
+  },
+  {
+    "pair": [
+      "dns_qtype",
+      "dst_port"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.680571,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_qtype": 0.14554880867151776,
+      "dst_port": 0.3874086286726386
+    }
+  },
+  {
+    "pair": [
+      "dns_qtype",
+      "duration"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.687858,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_qtype": 0.14554880867151776,
+      "duration": 0.1689970720258802
+    }
+  },
+  {
+    "pair": [
+      "dns_qtype",
+      "proto"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "categorical",
+    "type_pair": "categorical_categorical",
+    "metric_name": "cramers_v",
+    "metric_value": 0.627183,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_qtype": 0.14554880867151776,
+      "proto": 0.1951531186136845
+    }
+  },
+  {
+    "pair": [
+      "dns_qtype",
+      "service"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "categorical",
+    "type_pair": "categorical_categorical",
+    "metric_name": "cramers_v",
+    "metric_value": 0.326455,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_qtype": 0.14554880867151776,
+      "service": 0.1791156712391417
+    }
+  },
+  {
+    "pair": [
+      "dns_qtype",
+      "src_bytes"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.735087,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_qtype": 0.14554880867151776,
+      "src_bytes": 0.2061929606972619
+    }
+  },
+  {
+    "pair": [
+      "dns_qtype",
+      "src_ip_bytes"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.787802,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_qtype": 0.14554880867151776,
+      "src_ip_bytes": 0.41051375844682747
+    }
+  },
+  {
+    "pair": [
+      "dns_qtype",
+      "src_pkts"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.422652,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_qtype": 0.14554880867151776,
+      "src_pkts": 0.16514426160888918
+    }
+  },
+  {
+    "pair": [
+      "dns_qtype",
+      "src_port"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.738174,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_qtype": 0.14554880867151776,
+      "src_port": 0.21561192584876232
+    }
+  },
+  {
+    "pair": [
+      "dns_rejected",
+      "dst_bytes"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.774587,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_rejected": 0.16924908433369462,
+      "dst_bytes": 0.13695599186297924
+    }
+  },
+  {
+    "pair": [
+      "dns_rejected",
+      "dst_ip_bytes"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.791399,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_rejected": 0.16924908433369462,
+      "dst_ip_bytes": 0.2627784323539559
+    }
+  },
+  {
+    "pair": [
+      "dns_rejected",
+      "dst_pkts"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.245274,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_rejected": 0.16924908433369462,
+      "dst_pkts": 0.1196914912126037
+    }
+  },
+  {
+    "pair": [
+      "dns_rejected",
+      "dst_port"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.865173,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_rejected": 0.16924908433369462,
+      "dst_port": 0.3874086286726386
+    }
+  },
+  {
+    "pair": [
+      "dns_rejected",
+      "duration"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.698012,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_rejected": 0.16924908433369462,
+      "duration": 0.1689970720258802
+    }
+  },
+  {
+    "pair": [
+      "dns_rejected",
+      "proto"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "categorical",
+    "type_pair": "categorical_categorical",
+    "metric_name": "cramers_v",
+    "metric_value": 0.629951,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_rejected": 0.16924908433369462,
+      "proto": 0.1951531186136845
+    }
+  },
+  {
+    "pair": [
+      "dns_rejected",
+      "service"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "categorical",
+    "type_pair": "categorical_categorical",
+    "metric_name": "cramers_v",
+    "metric_value": 0.655952,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_rejected": 0.16924908433369462,
+      "service": 0.1791156712391417
+    }
+  },
+  {
+    "pair": [
+      "dns_rejected",
+      "src_bytes"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.925511,
+    "tau": 0.9,
+    "decision": "dropped",
+    "dropped_feature": "dns_rejected",
+    "kept_feature": "src_bytes",
+    "mi_scores": {
+      "dns_rejected": 0.16924908433369462,
+      "src_bytes": 0.2061929606972619
+    }
+  },
+  {
+    "pair": [
+      "dns_rejected",
+      "src_ip_bytes"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.894713,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_rejected": 0.16924908433369462,
+      "src_ip_bytes": 0.41051375844682747
+    }
+  },
+  {
+    "pair": [
+      "dns_rejected",
+      "src_pkts"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.408194,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_rejected": 0.16924908433369462,
+      "src_pkts": 0.16514426160888918
+    }
+  },
+  {
+    "pair": [
+      "dns_rejected",
+      "src_port"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.744853,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dns_rejected": 0.16924908433369462,
+      "src_port": 0.21561192584876232
+    }
+  },
+  {
+    "pair": [
+      "dst_bytes",
+      "dst_ip_bytes"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.015382,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dst_bytes": 0.13695599186297924,
+      "dst_ip_bytes": 0.2627784323539559
+    }
+  },
+  {
+    "pair": [
+      "dst_bytes",
+      "dst_pkts"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.014955,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dst_bytes": 0.13695599186297924,
+      "dst_pkts": 0.1196914912126037
+    }
+  },
+  {
+    "pair": [
+      "dst_bytes",
+      "dst_port"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.003919,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dst_bytes": 0.13695599186297924,
+      "dst_port": 0.3874086286726386
+    }
+  },
+  {
+    "pair": [
+      "dst_bytes",
+      "duration"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.00926,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dst_bytes": 0.13695599186297924,
+      "duration": 0.1689970720258802
+    }
+  },
+  {
+    "pair": [
+      "dst_bytes",
+      "proto"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "categorical",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.008144,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dst_bytes": 0.13695599186297924,
+      "proto": 0.1951531186136845
+    }
+  },
+  {
+    "pair": [
+      "dst_bytes",
+      "service"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "categorical",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.02262,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dst_bytes": 0.13695599186297924,
+      "service": 0.1791156712391417
+    }
+  },
+  {
+    "pair": [
+      "dst_bytes",
+      "src_bytes"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.780429,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dst_bytes": 0.13695599186297924,
+      "src_bytes": 0.2061929606972619
+    }
+  },
+  {
+    "pair": [
+      "dst_bytes",
+      "src_ip_bytes"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.002309,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dst_bytes": 0.13695599186297924,
+      "src_ip_bytes": 0.41051375844682747
+    }
+  },
+  {
+    "pair": [
+      "dst_bytes",
+      "src_pkts"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.008973,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dst_bytes": 0.13695599186297924,
+      "src_pkts": 0.16514426160888918
+    }
+  },
+  {
+    "pair": [
+      "dst_bytes",
+      "src_port"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.00201,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dst_bytes": 0.13695599186297924,
+      "src_port": 0.21561192584876232
+    }
+  },
+  {
+    "pair": [
+      "dst_ip_bytes",
+      "dst_pkts"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.957731,
+    "tau": 0.9,
+    "decision": "dropped",
+    "dropped_feature": "dst_pkts",
+    "kept_feature": "dst_ip_bytes",
+    "mi_scores": {
+      "dst_ip_bytes": 0.2627784323539559,
+      "dst_pkts": 0.1196914912126037
+    }
+  },
+  {
+    "pair": [
+      "dst_ip_bytes",
+      "dst_port"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.000628,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dst_ip_bytes": 0.2627784323539559,
+      "dst_port": 0.3874086286726386
+    }
+  },
+  {
+    "pair": [
+      "dst_ip_bytes",
+      "duration"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.023196,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dst_ip_bytes": 0.2627784323539559,
+      "duration": 0.1689970720258802
+    }
+  },
+  {
+    "pair": [
+      "dst_ip_bytes",
+      "proto"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "categorical",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.003841,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dst_ip_bytes": 0.2627784323539559,
+      "proto": 0.1951531186136845
+    }
+  },
+  {
+    "pair": [
+      "dst_ip_bytes",
+      "service"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "categorical",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.013738,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dst_ip_bytes": 0.2627784323539559,
+      "service": 0.1791156712391417
+    }
+  },
+  {
+    "pair": [
+      "dst_ip_bytes",
+      "src_bytes"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 4.2e-05,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dst_ip_bytes": 0.2627784323539559,
+      "src_bytes": 0.2061929606972619
+    }
+  },
+  {
+    "pair": [
+      "dst_ip_bytes",
+      "src_ip_bytes"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.099382,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dst_ip_bytes": 0.2627784323539559,
+      "src_ip_bytes": 0.41051375844682747
+    }
+  },
+  {
+    "pair": [
+      "dst_ip_bytes",
+      "src_pkts"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.388885,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dst_ip_bytes": 0.2627784323539559,
+      "src_pkts": 0.16514426160888918
+    }
+  },
+  {
+    "pair": [
+      "dst_ip_bytes",
+      "src_port"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.00477,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dst_ip_bytes": 0.2627784323539559,
+      "src_port": 0.21561192584876232
+    }
+  },
+  {
+    "pair": [
+      "dst_port",
+      "duration"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.004098,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dst_port": 0.3874086286726386,
+      "duration": 0.1689970720258802
+    }
+  },
+  {
+    "pair": [
+      "dst_port",
+      "proto"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "categorical",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.046715,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dst_port": 0.3874086286726386,
+      "proto": 0.1951531186136845
+    }
+  },
+  {
+    "pair": [
+      "dst_port",
+      "service"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "categorical",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.183384,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dst_port": 0.3874086286726386,
+      "service": 0.1791156712391417
+    }
+  },
+  {
+    "pair": [
+      "dst_port",
+      "src_bytes"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.00422,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dst_port": 0.3874086286726386,
+      "src_bytes": 0.2061929606972619
+    }
+  },
+  {
+    "pair": [
+      "dst_port",
+      "src_ip_bytes"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.002928,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dst_port": 0.3874086286726386,
+      "src_ip_bytes": 0.41051375844682747
+    }
+  },
+  {
+    "pair": [
+      "dst_port",
+      "src_pkts"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.006717,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dst_port": 0.3874086286726386,
+      "src_pkts": 0.16514426160888918
+    }
+  },
+  {
+    "pair": [
+      "dst_port",
+      "src_port"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.043873,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dst_port": 0.3874086286726386,
+      "src_port": 0.21561192584876232
+    }
+  },
+  {
+    "pair": [
+      "duration",
+      "proto"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "categorical",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.006571,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "duration": 0.1689970720258802,
+      "proto": 0.1951531186136845
+    }
+  },
+  {
+    "pair": [
+      "duration",
+      "service"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "categorical",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.011469,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "duration": 0.1689970720258802,
+      "service": 0.1791156712391417
+    }
+  },
+  {
+    "pair": [
+      "duration",
+      "src_bytes"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.009903,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "duration": 0.1689970720258802,
+      "src_bytes": 0.2061929606972619
+    }
+  },
+  {
+    "pair": [
+      "duration",
+      "src_ip_bytes"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.10499,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "duration": 0.1689970720258802,
+      "src_ip_bytes": 0.41051375844682747
+    }
+  },
+  {
+    "pair": [
+      "duration",
+      "src_pkts"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.115103,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "duration": 0.1689970720258802,
+      "src_pkts": 0.16514426160888918
+    }
+  },
+  {
+    "pair": [
+      "duration",
+      "src_port"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.005136,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "duration": 0.1689970720258802,
+      "src_port": 0.21561192584876232
+    }
+  },
+  {
+    "pair": [
+      "proto",
+      "service"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "categorical",
+    "type_pair": "categorical_categorical",
+    "metric_name": "cramers_v",
+    "metric_value": 0.67924,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "proto": 0.1951531186136845,
+      "service": 0.1791156712391417
+    }
+  },
+  {
+    "pair": [
+      "proto",
+      "src_bytes"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.831081,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "proto": 0.1951531186136845,
+      "src_bytes": 0.2061929606972619
+    }
+  },
+  {
+    "pair": [
+      "proto",
+      "src_ip_bytes"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.904197,
+    "tau": 0.9,
+    "decision": "dropped",
+    "dropped_feature": "proto",
+    "kept_feature": "src_ip_bytes",
+    "mi_scores": {
+      "proto": 0.1951531186136845,
+      "src_ip_bytes": 0.41051375844682747
+    }
+  },
+  {
+    "pair": [
+      "proto",
+      "src_pkts"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.467462,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "proto": 0.1951531186136845,
+      "src_pkts": 0.16514426160888918
+    }
+  },
+  {
+    "pair": [
+      "proto",
+      "src_port"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.790558,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "proto": 0.1951531186136845,
+      "src_port": 0.21561192584876232
+    }
+  },
+  {
+    "pair": [
+      "service",
+      "src_bytes"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.946886,
+    "tau": 0.9,
+    "decision": "dropped",
+    "dropped_feature": "service",
+    "kept_feature": "src_bytes",
+    "mi_scores": {
+      "service": 0.1791156712391417,
+      "src_bytes": 0.2061929606972619
+    }
+  },
+  {
+    "pair": [
+      "service",
+      "src_ip_bytes"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.959078,
+    "tau": 0.9,
+    "decision": "dropped",
+    "dropped_feature": "service",
+    "kept_feature": "src_ip_bytes",
+    "mi_scores": {
+      "service": 0.1791156712391417,
+      "src_ip_bytes": 0.41051375844682747
+    }
+  },
+  {
+    "pair": [
+      "service",
+      "src_pkts"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.878217,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "service": 0.1791156712391417,
+      "src_pkts": 0.16514426160888918
+    }
+  },
+  {
+    "pair": [
+      "service",
+      "src_port"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.704846,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "service": 0.1791156712391417,
+      "src_port": 0.21561192584876232
+    }
+  },
+  {
+    "pair": [
+      "src_bytes",
+      "src_ip_bytes"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.001263,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "src_bytes": 0.2061929606972619,
+      "src_ip_bytes": 0.41051375844682747
+    }
+  },
+  {
+    "pair": [
+      "src_bytes",
+      "src_pkts"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.000368,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "src_bytes": 0.2061929606972619,
+      "src_pkts": 0.16514426160888918
+    }
+  },
+  {
+    "pair": [
+      "src_bytes",
+      "src_port"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 6e-05,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "src_bytes": 0.2061929606972619,
+      "src_port": 0.21561192584876232
+    }
+  },
+  {
+    "pair": [
+      "src_ip_bytes",
+      "src_pkts"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.882685,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "src_ip_bytes": 0.41051375844682747,
+      "src_pkts": 0.16514426160888918
+    }
+  },
+  {
+    "pair": [
+      "src_ip_bytes",
+      "src_port"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.025587,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "src_ip_bytes": 0.41051375844682747,
+      "src_port": 0.21561192584876232
+    }
+  },
+  {
+    "pair": [
+      "src_pkts",
+      "src_port"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.132224,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "src_pkts": 0.16514426160888918,
+      "src_port": 0.21561192584876232
+    }
+  }
+]

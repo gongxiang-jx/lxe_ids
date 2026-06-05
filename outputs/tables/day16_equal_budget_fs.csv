@@ -1,0 +1,5 @@
+variant,k,features,macro_f1,recall_attack,pr_auc,mcc,latency_ms_mean,model_size_mb,training_time_sec
+mi_only,10,"[""src_ip_bytes"", ""dst_port"", ""dst_ip_bytes"", ""conn_state"", ""src_port"", ""src_bytes"", ""proto"", ""service"", ""dns_rejected"", ""duration""]",0.9968,0.9985,1.0000,0.9936,1.2030,1.4569,120.3700
+shap_only,10,"[""proto"", ""dst_port"", ""src_ip_bytes"", ""duration"", ""dst_pkts"", ""src_pkts"", ""src_port"", ""dns_qtype"", ""dst_ip_bytes"", ""dns_rejected""]",0.9971,0.9987,1.0000,0.9942,1.0920,0.9465,108.3000
+mi_pearson,10,"[""proto"", ""dst_port"", ""src_ip_bytes"", ""duration"", ""dst_ip_bytes"", ""src_pkts"", ""dns_qtype"", ""src_port"", ""service"", ""src_bytes""]",0.9969,0.9988,1.0000,0.9939,1.5050,1.4710,114.9700
+lxe_ids_full,10,"[""src_ip_bytes"", ""dst_port"", ""dns_qtype"", ""dst_ip_bytes"", ""conn_state"", ""src_pkts"", ""src_port"", ""duration"", ""dst_bytes"", ""src_bytes""]",0.9972,0.9988,1.0000,0.9943,1.9700,1.4951,142.8800

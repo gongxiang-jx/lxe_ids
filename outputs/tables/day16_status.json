@@ -1,0 +1,25 @@
+{
+  "tau_sensitivity_main": {
+    "completed_taus": [
+      0.7,
+      0.8,
+      0.9,
+      0.95
+    ],
+    "total_taus": 4,
+    "regression_anchor_passed": true,
+    "method": "used canonical pairwise scores + 8 missing dst_pkts pairs"
+  },
+  "mrmr_baseline_main": {
+    "status": "success",
+    "f1_gap_vs_lxe": -0.0017
+  },
+  "mrmr_baseline_aux": {
+    "status": "success",
+    "f1_gap_vs_lxe": -0.0167
+  },
+  "mrmr_baseline_edge": {
+    "status": "success",
+    "f1_gap_vs_lxe": 0.0
+  }
+}

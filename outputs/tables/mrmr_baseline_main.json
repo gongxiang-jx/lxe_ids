@@ -1,0 +1,119 @@
+{
+  "dataset": "main",
+  "k": 10,
+  "seed": 42,
+  "mrmr_selected_features": [
+    "src_ip_bytes",
+    "proto",
+    "dns_rejected",
+    "src_port",
+    "dns_RA",
+    "dst_pkts",
+    "dns_AA",
+    "dns_qclass",
+    "dns_qtype",
+    "conn_state"
+  ],
+  "mrmr_selection_diagnostics": {
+    "k": 10,
+    "n_candidates": 18,
+    "n_steps": 10,
+    "per_step": [
+      {
+        "step": 0,
+        "selected": "src_ip_bytes",
+        "relevance": 0.41051375844682747
+      },
+      {
+        "step": 1,
+        "selected": "proto",
+        "relevance": 0.1951531186136845,
+        "score": -0.225714339679783
+      },
+      {
+        "step": 2,
+        "selected": "dns_rejected",
+        "relevance": 0.16924908433369462,
+        "score": -0.24519205145575357
+      },
+      {
+        "step": 3,
+        "selected": "src_port",
+        "relevance": 0.21561192584876232,
+        "score": -0.2792387588970971
+      },
+      {
+        "step": 4,
+        "selected": "dns_RA",
+        "relevance": 0.14137471668144103,
+        "score": -0.21550125571247886
+      },
+      {
+        "step": 5,
+        "selected": "dst_pkts",
+        "relevance": 0.1196914912126037,
+        "score": -0.24372627589474438
+      },
+      {
+        "step": 6,
+        "selected": "dns_AA",
+        "relevance": 0.12506671416179457,
+        "score": -0.19620417318795172
+      },
+      {
+        "step": 7,
+        "selected": "dns_qclass",
+        "relevance": 0.12579594713854828,
+        "score": -0.21687881193484213
+      },
+      {
+        "step": 8,
+        "selected": "dns_qtype",
+        "relevance": 0.14554880867151776,
+        "score": -0.23356703521555888
+      },
+      {
+        "step": 9,
+        "selected": "conn_state",
+        "relevance": 0.21809879804468407,
+        "score": -0.2148017606936527
+      }
+    ],
+    "selection_time_sec": 559.08
+  },
+  "macro_f1": 0.9955,
+  "recall_attack": 0.9981,
+  "precision_attack": 0.998,
+  "pr_auc": 0.9999,
+  "roc_auc": 0.9998,
+  "mcc": 0.991,
+  "latency_ms_mean": 1.038,
+  "latency_ms_std": 0.102,
+  "model_size_mb": 1.3092,
+  "best_params": {
+    "num_leaves": 63,
+    "n_estimators": 300,
+    "max_depth": 6,
+    "learning_rate": 0.2
+  },
+  "lxe_ids_full": {
+    "macro_f1": 0.9972,
+    "mcc": 0.9943,
+    "latency_ms_mean": 1.97,
+    "k_star": 10,
+    "features": [
+      "src_ip_bytes",
+      "dst_port",
+      "dns_qtype",
+      "dst_ip_bytes",
+      "conn_state",
+      "src_pkts",
+      "src_port",
+      "duration",
+      "dst_bytes",
+      "src_bytes"
+    ]
+  },
+  "f1_gap_mrmr_vs_lxe": -0.0017,
+  "jaccard_overlap_with_lxe": 0.25
+}

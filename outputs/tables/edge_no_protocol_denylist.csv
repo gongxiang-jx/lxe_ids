@@ -1,0 +1,6 @@
+feature,reason,source,removed_before_stage
+mqtt.protoname,MQTT protocol identifier — carries 88%+ of total SHAP attribution in original model and encodes controlled-testbed traffic generation pattern,"outputs/tables/edge_shap_global_explanation.json (mean_abs_shap=8.556)",stage_0
+mqtt.conack.flags,MQTT CONACK flags — protocol-layer field that reflects scripted testbed connection setup,"outputs/tables/edge_shap_global_explanation.json (mean_abs_shap=0.552)",stage_0
+mqtt.topic,MQTT topic string — encodes testbed message routing topology,"outputs/tables/edge_shap_global_explanation.json (mean_abs_shap=0.494)",stage_0
+tcp.flags,TCP flags — protocol-layer field that may reflect scripted testbed TCP handshake patterns,"outputs/tables/edge_shap_global_explanation.json (mean_abs_shap=0.305)",stage_0
+tcp.seq,TCP sequence number — may reflect controlled-testbed regularities in traffic generation,"outputs/tables/edge_shap_global_explanation.json (mean_abs_shap=0.038)",stage_0

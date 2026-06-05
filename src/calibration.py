@@ -1,0 +1,436 @@
+"""Probability calibration for LXE-IDS v3.1.
+
+Day 11 of the v3.1 pipeline.
+- Internal 3-fold OOF-ECE selection between Platt Scaling and Isotonic
+  Regression on val_calib.
+- Refit selected calibrator on full val_calib.
+- Evaluate ECE/Brier on test set BEFORE and AFTER calibration.
+- Generate Figure 4 reliability diagram.
+
+CRITICAL: test set used for ECE/Brier evaluation ONLY, not for method
+selection or fitting.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+import joblib
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from sklearn.isotonic import IsotonicRegression
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import brier_score_loss
+from sklearn.model_selection import StratifiedKFold
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import config
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from final_model import load_top_k_star_features
+
+N_ECE_BINS = 10
+ECE_STRATEGY = "uniform"
+
+
+def compute_ece(
+    y_true: np.ndarray,
+    y_proba: np.ndarray,
+    n_bins: int = N_ECE_BINS,
+    strategy: str = ECE_STRATEGY,
+) -> float:
+    y_true = np.asarray(y_true, dtype=int)
+    y_proba = np.asarray(y_proba, dtype=float)
+
+    if strategy == "uniform":
+        bin_edges = np.linspace(0, 1, n_bins + 1)
+    elif strategy == "quantile":
+        bin_edges = np.quantile(y_proba, np.linspace(0, 1, n_bins + 1))
+        bin_edges[0] = 0.0
+        bin_edges[-1] = 1.0
+    else:
+        raise ValueError(f"Unknown strategy: {strategy}")
+
+    bin_indices = np.digitize(y_proba, bin_edges[1:-1])
+    n = len(y_true)
+    ece = 0.0
+    for b in range(n_bins):
+        mask = bin_indices == b
+        if mask.sum() == 0:
+            continue
+        bin_acc = float(np.mean(y_true[mask]))
+        bin_conf = float(np.mean(y_proba[mask]))
+        ece += (mask.sum() / n) * abs(bin_acc - bin_conf)
+    return float(ece)
+
+
+class PlattCalibrator:
+    def __init__(self):
+        self.lr = LogisticRegression()
+
+    def fit(self, proba: np.ndarray, y: np.ndarray):
+        p = np.asarray(proba, dtype=float).reshape(-1, 1)
+        self.lr.fit(p, y)
+        return self
+
+    def predict_proba(self, proba: np.ndarray) -> np.ndarray:
+        p = np.asarray(proba, dtype=float).reshape(-1, 1)
+        return self.lr.predict_proba(p)[:, 1]
+
+
+class IsotonicCalibrator:
+    def __init__(self):
+        self.iso = IsotonicRegression(
+            out_of_bounds="clip", y_min=0.0, y_max=1.0,
+        )
+
+    def fit(self, proba: np.ndarray, y: np.ndarray):
+        p = np.asarray(proba, dtype=float)
+        self.iso.fit(p, y)
+        return self
+
+    def predict_proba(self, proba: np.ndarray) -> np.ndarray:
+        p = np.asarray(proba, dtype=float)
+        return self.iso.transform(p)
+
+
+def make_calibrator(method: str):
+    if method == "platt":
+        return PlattCalibrator()
+    if method == "isotonic":
+        return IsotonicCalibrator()
+    raise ValueError(f"Unknown method: {method}")
+
+
+def select_calibration_method(
+    raw_proba: np.ndarray,
+    y_calib: np.ndarray,
+    n_folds: int | None = None,
+    methods: list[str] | None = None,
+) -> dict:
+    n_folds = n_folds or config.CALIBRATION_INTERNAL_FOLDS
+    methods = methods or config.CALIBRATION_CANDIDATES
+
+    raw_proba = np.asarray(raw_proba, dtype=float)
+    y_calib = np.asarray(y_calib, dtype=int)
+
+    skf = StratifiedKFold(n_splits=n_folds, shuffle=True, random_state=42)
+
+    oof_results = {}
+    for method in methods:
+        oof_proba = np.full_like(raw_proba, fill_value=np.nan, dtype=float)
+        for tr_idx, va_idx in skf.split(raw_proba, y_calib):
+            cal = make_calibrator(method)
+            cal.fit(raw_proba[tr_idx], y_calib[tr_idx])
+            oof_proba[va_idx] = cal.predict_proba(raw_proba[va_idx])
+
+        ece = compute_ece(y_calib, oof_proba)
+        brier = float(brier_score_loss(y_calib, oof_proba))
+        oof_results[method] = {
+            "oof_ece": ece,
+            "oof_brier": brier,
+            "n_folds": n_folds,
+        }
+
+    selected = min(oof_results, key=lambda m: oof_results[m]["oof_ece"])
+
+    return {
+        "selected_method": selected,
+        "oof_results": oof_results,
+        "n_folds": n_folds,
+    }
+
+
+def fit_final_calibrator(
+    method: str,
+    raw_proba: np.ndarray,
+    y_calib: np.ndarray,
+):
+    cal = make_calibrator(method)
+    cal.fit(np.asarray(raw_proba), np.asarray(y_calib))
+    return cal
+
+
+def _reliability_bin_stats(
+    y_true: np.ndarray,
+    proba: np.ndarray,
+    n_bins: int,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Per-bin (mean_pred, frac_pos, count) using the SAME uniform bins as
+    ``compute_ece`` so the diagram, the count histogram, and the reported ECE
+    are mutually consistent. Empty bins are skipped for the curve."""
+    y_true = np.asarray(y_true, dtype=int)
+    proba = np.asarray(proba, dtype=float)
+    edges = np.linspace(0.0, 1.0, n_bins + 1)
+    ids = np.digitize(proba, edges[1:-1])
+    mean_pred, frac_pos, counts = [], [], []
+    for b in range(n_bins):
+        mask = ids == b
+        c = int(mask.sum())
+        if c == 0:
+            continue
+        mean_pred.append(float(proba[mask].mean()))
+        frac_pos.append(float(y_true[mask].mean()))
+        counts.append(c)
+    return np.array(mean_pred), np.array(frac_pos), np.array(counts)
+
+
+def _marker_sizes(counts: np.ndarray, smin: float = 22.0,
+                  smax: float = 190.0) -> np.ndarray:
+    """Map bin counts to marker areas via sqrt scaling so densely populated
+    bins read as large markers and sparse (noisy) bins as small markers."""
+    if counts.size == 0:
+        return counts
+    s = np.sqrt(counts.astype(float))
+    if s.max() <= s.min():
+        return np.full_like(s, (smin + smax) / 2.0)
+    s = (s - s.min()) / (s.max() - s.min())
+    return smin + s * (smax - smin)
+
+
+def plot_reliability_diagram(
+    y_true: np.ndarray,
+    raw_proba: np.ndarray,
+    calibrated_proba: np.ndarray,
+    ece_before: float,
+    ece_after: float,
+    method: str,
+    output_path: Path,
+    n_bins: int = N_ECE_BINS,
+) -> None:
+    """Reliability diagram augmented with a per-bin sample-count histogram.
+
+    On near-separable benchmarks the predictions concentrate near 0 and 1, so
+    the mid-range probability bins hold very few samples and their fraction-of-
+    positives estimate is high-variance. Encoding bin population both as marker
+    size (top panel) and as an explicit count histogram (bottom panel) makes
+    clear that any wiggle around the diagonal in sparse bins is sampling noise,
+    not systematic miscalibration; ECE is sample-count weighted and therefore
+    dominated by the densely populated extreme bins.
+    """
+    edges = np.linspace(0.0, 1.0, n_bins + 1)
+    centers = (edges[:-1] + edges[1:]) / 2.0
+    width = edges[1] - edges[0]
+
+    mp_b, fp_b, cnt_b = _reliability_bin_stats(y_true, raw_proba, n_bins)
+    mp_a, fp_a, cnt_a = _reliability_bin_stats(y_true, calibrated_proba, n_bins)
+
+    counts_before_all = np.histogram(raw_proba, bins=edges)[0]
+    counts_after_all = np.histogram(calibrated_proba, bins=edges)[0]
+
+    fig, (ax, axh) = plt.subplots(
+        2, 1, figsize=(6, 6.3), sharex=True,
+        gridspec_kw={"height_ratios": [3.0, 1.0], "hspace": 0.08},
+    )
+
+    # ---- Top panel: reliability curves (marker size proportional to count) --
+    ax.plot([0, 1], [0, 1], "k:", label="Perfectly calibrated", alpha=0.7)
+
+    ax.plot(mp_b, fp_b, "-", color="darkorange", linewidth=1.2, alpha=0.8,
+            zorder=2)
+    ax.scatter(mp_b, fp_b, s=_marker_sizes(cnt_b), color="darkorange",
+               edgecolor="white", linewidth=0.5, zorder=3,
+               label=f"Before calibration (ECE={ece_before:.4f})")
+
+    ax.plot(mp_a, fp_a, "-", color="steelblue", linewidth=1.2, alpha=0.8,
+            zorder=2)
+    ax.scatter(mp_a, fp_a, s=_marker_sizes(cnt_a), color="steelblue",
+               marker="s", edgecolor="white", linewidth=0.5, zorder=3,
+               label=f"After {method} (ECE={ece_after:.4f})")
+
+    ax.set_ylabel("Fraction of positives")
+    ax.set_title(f"Reliability Diagram: {method.title()} Calibration")
+    ax.legend(loc="upper left", fontsize=8.5)
+    ax.grid(alpha=0.3)
+    ax.set_xlim(0, 1)
+    ax.set_ylim(-0.02, 1.02)
+    ax.text(0.98, 0.03, r"marker size $\propto$ samples in bin",
+            transform=ax.transAxes, ha="right", va="bottom",
+            fontsize=7.5, style="italic", color="#555555")
+
+    # ---- Bottom panel: per-bin sample-count histogram (log scale) ----------
+    axh.bar(centers - width * 0.22, np.maximum(counts_before_all, 0),
+            width=width * 0.40, color="darkorange", alpha=0.85,
+            label="Before", edgecolor="white", linewidth=0.3)
+    axh.bar(centers + width * 0.22, np.maximum(counts_after_all, 0),
+            width=width * 0.40, color="steelblue", alpha=0.85,
+            label="After", edgecolor="white", linewidth=0.3)
+    axh.set_yscale("log")
+    axh.set_ylim(bottom=0.5)
+    axh.set_ylabel("Samples\nper bin")
+    axh.set_xlabel("Mean predicted probability")
+    axh.grid(axis="y", alpha=0.3, which="both")
+    axh.legend(fontsize=7.5, loc="upper center", ncol=2, framealpha=0.9)
+
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(output_path, dpi=150, bbox_inches="tight")
+    plt.close(fig)
+
+
+def run_calibration(
+    dataset_key: str = "main",
+    output_dir: Path | None = None,
+) -> dict:
+    output_dir = output_dir or config.OUTPUT_TABLE_DIR
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    print(f"\n[Day 11] Probability Calibration: {dataset_key}")
+    print("=" * 60)
+
+    model_path = config.MODEL_DIR / f"final_lgbm_{dataset_key}.joblib"
+    final_model = joblib.load(model_path)
+    print(f"Loaded Final LightGBM: {model_path}")
+
+    k_star, top_features = load_top_k_star_features(dataset_key)
+    val_df = pd.read_csv(
+        config.SPLIT_DIR / f"{dataset_key}_val_calib.csv"
+    )
+    test_df = pd.read_csv(config.SPLIT_DIR / f"{dataset_key}_test.csv")
+    X_calib = val_df[top_features]
+    y_calib = val_df["label"].values
+    X_test = test_df[top_features]
+    y_test = test_df["label"].values
+
+    print(
+        f"\nval_calib: {len(X_calib)} samples, "
+        f"attack ratio {y_calib.mean():.4f}"
+    )
+    print(
+        f"test:      {len(X_test)} samples, "
+        f"attack ratio {y_test.mean():.4f}"
+    )
+
+    raw_calib = final_model.predict_proba(X_calib)[:, 1]
+    raw_test = final_model.predict_proba(X_test)[:, 1]
+
+    print(
+        f"\n[Method Selection] Internal "
+        f"{config.CALIBRATION_INTERNAL_FOLDS}-fold OOF-ECE on val_calib..."
+    )
+    selection = select_calibration_method(raw_calib, y_calib)
+    print(
+        f"  Platt    OOF-ECE: "
+        f"{selection['oof_results']['platt']['oof_ece']:.6f}"
+    )
+    print(
+        f"  Isotonic OOF-ECE: "
+        f"{selection['oof_results']['isotonic']['oof_ece']:.6f}"
+    )
+    print(f"  Selected: {selection['selected_method']}")
+
+    method = selection["selected_method"]
+    print(
+        f"\n[Calibrator Fit] Refitting {method} on full val_calib..."
+    )
+    calibrator = fit_final_calibrator(method, raw_calib, y_calib)
+
+    calibrator_path = (
+        config.MODEL_DIR / f"calibrator_{dataset_key}_{method}.joblib"
+    )
+    joblib.dump(calibrator, calibrator_path)
+    print(f"  Saved: {calibrator_path}")
+
+    print(
+        f"\n[Test Evaluation] (test used ONLY for ECE/Brier evaluation)"
+    )
+
+    ece_before = compute_ece(y_test, raw_test)
+    brier_before = float(brier_score_loss(y_test, raw_test))
+
+    calibrated_test = calibrator.predict_proba(raw_test)
+    ece_after = compute_ece(y_test, calibrated_test)
+    brier_after = float(brier_score_loss(y_test, calibrated_test))
+
+    print(f"  ECE   before: {ece_before:.6f}")
+    print(
+        f"  ECE   after : {ece_after:.6f}  "
+        f"(delta = {ece_before - ece_after:+.6f})"
+    )
+    print(f"  Brier before: {brier_before:.6f}")
+    print(
+        f"  Brier after : {brier_after:.6f}  "
+        f"(delta = {brier_before - brier_after:+.6f})"
+    )
+
+    fig4_path = (
+        config.OUTPUT_FIGURE_DIR
+        / f"figure4_reliability_diagram_{dataset_key}.png"
+    )
+    plot_reliability_diagram(
+        y_test, raw_test, calibrated_test,
+        ece_before, ece_after, method, fig4_path,
+    )
+    print(f"\n  Saved Figure 4: {fig4_path}")
+
+    full_result = {
+        "dataset_key": dataset_key,
+        "method": method,
+        "selection": selection,
+        "test_metrics": {
+            "ece_before": ece_before,
+            "ece_after": ece_after,
+            "ece_improvement": ece_before - ece_after,
+            "brier_before": brier_before,
+            "brier_after": brier_after,
+            "brier_improvement": brier_before - brier_after,
+            "n_test_samples": len(y_test),
+            "n_bins": N_ECE_BINS,
+            "ece_strategy": ECE_STRATEGY,
+        },
+        "val_calib_size": len(y_calib),
+        "calibrator_path": str(calibrator_path),
+        "test_used_for": (
+            "ECE/Brier evaluation ONLY (not method selection or fitting)"
+        ),
+    }
+    full_path = output_dir / f"{dataset_key}_calibration_evaluation.json"
+    with full_path.open("w") as f:
+        json.dump(full_result, f, indent=2)
+    print(f"  Saved: {full_path}")
+
+    panel_a_rows = []
+    for m_name, m_data in selection["oof_results"].items():
+        panel_a_rows.append({
+            "Method": m_name,
+            "OOF_ECE": m_data["oof_ece"],
+            "OOF_Brier": m_data["oof_brier"],
+            "Selected": (m_name == method),
+            "Test_ECE_before": ece_before if m_name == method else None,
+            "Test_ECE_after": ece_after if m_name == method else None,
+            "Test_Brier_before": brier_before if m_name == method else None,
+            "Test_Brier_after": brier_after if m_name == method else None,
+        })
+    panel_a_df = pd.DataFrame(panel_a_rows)
+    panel_a_path = (
+        output_dir / f"{dataset_key}_table6_panel_a_calibration.csv"
+    )
+    panel_a_df.to_csv(panel_a_path, index=False, float_format="%.6f")
+    print(f"  Saved Table 6 Panel A: {panel_a_path}")
+
+    print("\n[Day 11] Done.")
+    return full_result
+
+
+def parse_args(argv=None):
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--dataset", default="main", choices=["main", "aux", "edge"],
+    )
+    return parser.parse_args(argv)
+
+
+def main(argv=None):
+    args = parse_args(argv)
+    run_calibration(args.dataset)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

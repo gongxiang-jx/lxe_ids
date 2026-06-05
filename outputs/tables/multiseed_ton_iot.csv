@@ -1,0 +1,4 @@
+seed,k,macro_f1,recall_attack,precision_attack,accuracy,mcc,pr_auc,fpr,latency_ms_mean,latency_ms_std,model_size_mb,best_params
+42,10,0.9972,0.9988,0.9987,0.9980,0.9943,1.0000,0.0046,0.8630,0.0550,1.4951,"{'num_leaves': 63, 'n_estimators': 300, 'max_depth': 6, 'learning_rate': 0.2}"
+2025,10,0.9972,0.9989,0.9986,0.9980,0.9943,1.0000,0.0049,0.8840,0.0280,0.9876,"{'num_leaves': 31, 'n_estimators': 300, 'max_depth': 6, 'learning_rate': 0.2}"
+2026,10,0.9972,0.9988,0.9987,0.9980,0.9943,1.0000,0.0046,0.8890,0.0630,1.4951,"{'num_leaves': 127, 'n_estimators': 300, 'max_depth': 6, 'learning_rate': 0.2}"

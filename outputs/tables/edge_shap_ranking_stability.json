@@ -1,0 +1,102 @@
+{
+  "n_repeats": 5,
+  "subset_ratio": 0.1,
+  "feature_columns": [
+    "tcp.ack",
+    "tcp.flags",
+    "tcp.len",
+    "tcp.seq",
+    "mqtt.conack.flags",
+    "mqtt.protoname",
+    "mqtt.topic"
+  ],
+  "rho_values": [
+    0.8214285714285715,
+    0.7500000000000002,
+    0.8571428571428573,
+    0.8928571428571429,
+    0.8571428571428573,
+    0.8571428571428573,
+    0.9285714285714288,
+    0.9285714285714288,
+    0.8571428571428573,
+    0.9642857142857145
+  ],
+  "rho_mean": 0.8714285714285717,
+  "rho_min": 0.7500000000000002,
+  "rho_max": 0.9642857142857145,
+  "rho_std": 0.058028845747399735,
+  "n_pairs": 10,
+  "per_repeat": [
+    {
+      "repeat_id": 0,
+      "random_state": 42,
+      "n_samples": 9419,
+      "ranked_features": [
+        "mqtt.topic",
+        "mqtt.conack.flags",
+        "mqtt.protoname",
+        "tcp.flags",
+        "tcp.seq",
+        "tcp.len",
+        "tcp.ack"
+      ]
+    },
+    {
+      "repeat_id": 1,
+      "random_state": 123,
+      "n_samples": 9419,
+      "ranked_features": [
+        "mqtt.protoname",
+        "mqtt.conack.flags",
+        "mqtt.topic",
+        "tcp.flags",
+        "tcp.seq",
+        "tcp.ack",
+        "tcp.len"
+      ]
+    },
+    {
+      "repeat_id": 2,
+      "random_state": 456,
+      "n_samples": 9419,
+      "ranked_features": [
+        "mqtt.protoname",
+        "mqtt.conack.flags",
+        "mqtt.topic",
+        "tcp.flags",
+        "tcp.len",
+        "tcp.ack",
+        "tcp.seq"
+      ]
+    },
+    {
+      "repeat_id": 3,
+      "random_state": 789,
+      "n_samples": 9419,
+      "ranked_features": [
+        "mqtt.conack.flags",
+        "mqtt.protoname",
+        "mqtt.topic",
+        "tcp.flags",
+        "tcp.len",
+        "tcp.seq",
+        "tcp.ack"
+      ]
+    },
+    {
+      "repeat_id": 4,
+      "random_state": 1024,
+      "n_samples": 9419,
+      "ranked_features": [
+        "mqtt.conack.flags",
+        "mqtt.protoname",
+        "mqtt.topic",
+        "tcp.flags",
+        "tcp.seq",
+        "tcp.len",
+        "tcp.ack"
+      ]
+    }
+  ]
+}

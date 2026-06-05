@@ -1,0 +1,1531 @@
+{
+  "datasets": {
+    "main": {
+      "m_star": 18,
+      "mi_threshold": 0.101204,
+      "input_preparation": {
+        "stage12": {
+          "numeric_coercions": {},
+          "categorical_cast_to_string": [
+            "proto",
+            "service",
+            "conn_state",
+            "dns_qclass",
+            "dns_qtype",
+            "dns_rcode",
+            "dns_AA",
+            "dns_RD",
+            "dns_RA",
+            "dns_rejected",
+            "ssl_version",
+            "ssl_cipher",
+            "ssl_resumed",
+            "ssl_established",
+            "http_trans_depth",
+            "http_method",
+            "http_version",
+            "http_status_code",
+            "http_orig_mime_types",
+            "http_resp_mime_types",
+            "weird_name",
+            "weird_addl",
+            "weird_notice"
+          ]
+        },
+        "stage3": {
+          "numeric_coercions": {},
+          "categorical_object_encoded": []
+        }
+      },
+      "per_tau": {
+        "0.9": {
+          "r_star": 15,
+          "k_star": 10,
+          "k_eff": [
+            5,
+            10,
+            15
+          ],
+          "kept_features": [
+            "conn_state",
+            "dns_AA",
+            "dns_RA",
+            "dns_qtype",
+            "dns_rejected",
+            "dst_bytes",
+            "dst_ip_bytes",
+            "dst_port",
+            "duration",
+            "proto",
+            "service",
+            "src_bytes",
+            "src_ip_bytes",
+            "src_pkts",
+            "src_port"
+          ],
+          "score_mode": "balanced_score",
+          "ranked_features": [
+            "proto",
+            "dst_port",
+            "src_ip_bytes",
+            "src_pkts",
+            "duration",
+            "dst_ip_bytes",
+            "dns_qtype",
+            "conn_state",
+            "dns_rejected",
+            "src_port",
+            "service",
+            "dns_RA",
+            "src_bytes",
+            "dns_AA",
+            "dst_bytes"
+          ],
+          "selected_features_at_k_star": [
+            "proto",
+            "dst_port",
+            "src_ip_bytes",
+            "src_pkts",
+            "duration",
+            "dst_ip_bytes",
+            "dns_qtype",
+            "conn_state",
+            "dns_rejected",
+            "src_port"
+          ],
+          "preliminary_best_params": {
+            "num_leaves": 63,
+            "n_estimators": 200,
+            "max_depth": 8,
+            "learning_rate": 0.1
+          },
+          "per_k_results": [
+            {
+              "k": 5,
+              "features": [
+                "proto",
+                "dst_port",
+                "src_ip_bytes",
+                "src_pkts",
+                "duration"
+              ],
+              "val_select_macro_f1": 0.991296,
+              "latency_mean_ms": 1.008111,
+              "latency_std_ms": 0.145448
+            },
+            {
+              "k": 10,
+              "features": [
+                "proto",
+                "dst_port",
+                "src_ip_bytes",
+                "src_pkts",
+                "duration",
+                "dst_ip_bytes",
+                "dns_qtype",
+                "conn_state",
+                "dns_rejected",
+                "src_port"
+              ],
+              "val_select_macro_f1": 0.997457,
+              "latency_mean_ms": 0.926767,
+              "latency_std_ms": 0.035823
+            },
+            {
+              "k": 15,
+              "features": [
+                "proto",
+                "dst_port",
+                "src_ip_bytes",
+                "src_pkts",
+                "duration",
+                "dst_ip_bytes",
+                "dns_qtype",
+                "conn_state",
+                "dns_rejected",
+                "src_port",
+                "service",
+                "dns_RA",
+                "src_bytes",
+                "dns_AA",
+                "dst_bytes"
+              ],
+              "val_select_macro_f1": 0.997915,
+              "latency_mean_ms": 1.101567,
+              "latency_std_ms": 0.174729
+            }
+          ],
+          "score_default": {
+            "alpha": 0.6,
+            "score_mode": "balanced_score",
+            "k_values": [
+              5,
+              10,
+              15
+            ],
+            "f1_norm": [
+              0.0,
+              0.930636176335863,
+              0.9998489338382488
+            ],
+            "l_norm": [
+              0.4653545724267627,
+              0.0,
+              0.9999942792089263
+            ],
+            "scores": [
+              -0.18614182897070508,
+              0.5583817058015178,
+              0.19991164861937877
+            ],
+            "k_star": 10,
+            "best_score": 0.5583817058015178
+          },
+          "stage2_elapsed_sec": 6.5905,
+          "stage3_elapsed_sec": 202.66
+        },
+        "0.85": {
+          "r_star": 14,
+          "k_star": 14,
+          "k_eff": [
+            5,
+            10,
+            14
+          ],
+          "kept_features": [
+            "conn_state",
+            "dns_AA",
+            "dns_RA",
+            "dns_qtype",
+            "dns_rejected",
+            "dst_bytes",
+            "dst_ip_bytes",
+            "dst_port",
+            "duration",
+            "proto",
+            "service",
+            "src_bytes",
+            "src_ip_bytes",
+            "src_port"
+          ],
+          "score_mode": "balanced_score",
+          "ranked_features": [
+            "proto",
+            "src_ip_bytes",
+            "dst_port",
+            "dst_ip_bytes",
+            "service",
+            "duration",
+            "src_port",
+            "dns_qtype",
+            "src_bytes",
+            "dst_bytes",
+            "dns_rejected",
+            "conn_state",
+            "dns_RA",
+            "dns_AA"
+          ],
+          "selected_features_at_k_star": [
+            "proto",
+            "src_ip_bytes",
+            "dst_port",
+            "dst_ip_bytes",
+            "service",
+            "duration",
+            "src_port",
+            "dns_qtype",
+            "src_bytes",
+            "dst_bytes",
+            "dns_rejected",
+            "conn_state",
+            "dns_RA",
+            "dns_AA"
+          ],
+          "preliminary_best_params": {
+            "num_leaves": 63,
+            "n_estimators": 300,
+            "max_depth": 6,
+            "learning_rate": 0.2
+          },
+          "per_k_results": [
+            {
+              "k": 5,
+              "features": [
+                "proto",
+                "src_ip_bytes",
+                "dst_port",
+                "dst_ip_bytes",
+                "service"
+              ],
+              "val_select_macro_f1": 0.99365,
+              "latency_mean_ms": 1.746244,
+              "latency_std_ms": 0.141385
+            },
+            {
+              "k": 10,
+              "features": [
+                "proto",
+                "src_ip_bytes",
+                "dst_port",
+                "dst_ip_bytes",
+                "service",
+                "duration",
+                "src_port",
+                "dns_qtype",
+                "src_bytes",
+                "dst_bytes"
+              ],
+              "val_select_macro_f1": 0.997761,
+              "latency_mean_ms": 1.626744,
+              "latency_std_ms": 0.43088
+            },
+            {
+              "k": 14,
+              "features": [
+                "proto",
+                "src_ip_bytes",
+                "dst_port",
+                "dst_ip_bytes",
+                "service",
+                "duration",
+                "src_port",
+                "dns_qtype",
+                "src_bytes",
+                "dst_bytes",
+                "dns_rejected",
+                "conn_state",
+                "dns_RA",
+                "dns_AA"
+              ],
+              "val_select_macro_f1": 0.998066,
+              "latency_mean_ms": 1.147767,
+              "latency_std_ms": 0.130665
+            }
+          ],
+          "score_default": {
+            "alpha": 0.6,
+            "score_mode": "balanced_score",
+            "k_values": [
+              5,
+              10,
+              14
+            ],
+            "f1_norm": [
+              0.0,
+              0.9305914161813915,
+              0.9997736168936605
+            ],
+            "l_norm": [
+              0.9999983290969756,
+              0.800325417298118,
+              0.0
+            ],
+            "scores": [
+              -0.39999933163879026,
+              0.23822468278958764,
+              0.5998641701361963
+            ],
+            "k_star": 14,
+            "best_score": 0.5998641701361963
+          },
+          "stage2_elapsed_sec": 6.1767,
+          "stage3_elapsed_sec": 236.07
+        },
+        "0.95": {
+          "r_star": 17,
+          "k_star": 15,
+          "k_eff": [
+            5,
+            10,
+            15,
+            17
+          ],
+          "kept_features": [
+            "conn_state",
+            "dns_AA",
+            "dns_RA",
+            "dns_RD",
+            "dns_qclass",
+            "dns_qtype",
+            "dns_rejected",
+            "dst_bytes",
+            "dst_ip_bytes",
+            "dst_port",
+            "duration",
+            "proto",
+            "service",
+            "src_bytes",
+            "src_ip_bytes",
+            "src_pkts",
+            "src_port"
+          ],
+          "score_mode": "balanced_score",
+          "ranked_features": [
+            "proto",
+            "dst_port",
+            "src_pkts",
+            "src_ip_bytes",
+            "duration",
+            "dns_qtype",
+            "conn_state",
+            "dst_ip_bytes",
+            "service",
+            "dns_rejected",
+            "src_port",
+            "dns_RA",
+            "dst_bytes",
+            "src_bytes",
+            "dns_RD",
+            "dns_qclass",
+            "dns_AA"
+          ],
+          "selected_features_at_k_star": [
+            "proto",
+            "dst_port",
+            "src_pkts",
+            "src_ip_bytes",
+            "duration",
+            "dns_qtype",
+            "conn_state",
+            "dst_ip_bytes",
+            "service",
+            "dns_rejected",
+            "src_port",
+            "dns_RA",
+            "dst_bytes",
+            "src_bytes",
+            "dns_RD"
+          ],
+          "preliminary_best_params": {
+            "num_leaves": 63,
+            "n_estimators": 100,
+            "max_depth": 8,
+            "learning_rate": 0.2
+          },
+          "per_k_results": [
+            {
+              "k": 5,
+              "features": [
+                "proto",
+                "dst_port",
+                "src_pkts",
+                "src_ip_bytes",
+                "duration"
+              ],
+              "val_select_macro_f1": 0.991193,
+              "latency_mean_ms": 1.849178,
+              "latency_std_ms": 0.240468
+            },
+            {
+              "k": 10,
+              "features": [
+                "proto",
+                "dst_port",
+                "src_pkts",
+                "src_ip_bytes",
+                "duration",
+                "dns_qtype",
+                "conn_state",
+                "dst_ip_bytes",
+                "service",
+                "dns_rejected"
+              ],
+              "val_select_macro_f1": 0.996141,
+              "latency_mean_ms": 1.403233,
+              "latency_std_ms": 0.230041
+            },
+            {
+              "k": 15,
+              "features": [
+                "proto",
+                "dst_port",
+                "src_pkts",
+                "src_ip_bytes",
+                "duration",
+                "dns_qtype",
+                "conn_state",
+                "dst_ip_bytes",
+                "service",
+                "dns_rejected",
+                "src_port",
+                "dns_RA",
+                "dst_bytes",
+                "src_bytes",
+                "dns_RD"
+              ],
+              "val_select_macro_f1": 0.997915,
+              "latency_mean_ms": 1.463944,
+              "latency_std_ms": 0.272061
+            },
+            {
+              "k": 17,
+              "features": [
+                "proto",
+                "dst_port",
+                "src_pkts",
+                "src_ip_bytes",
+                "duration",
+                "dns_qtype",
+                "conn_state",
+                "dst_ip_bytes",
+                "service",
+                "dns_rejected",
+                "src_port",
+                "dns_RA",
+                "dst_bytes",
+                "src_bytes",
+                "dns_RD",
+                "dns_qclass",
+                "dns_AA"
+              ],
+              "val_select_macro_f1": 0.998118,
+              "latency_mean_ms": 1.522344,
+              "latency_std_ms": 0.35978
+            }
+          ],
+          "score_default": {
+            "alpha": 0.6,
+            "score_mode": "balanced_score",
+            "k_values": [
+              5,
+              10,
+              15,
+              17
+            ],
+            "f1_norm": [
+              0.0,
+              0.7144212063972591,
+              0.9704797481594102,
+              0.9998556170274527
+            ],
+            "l_norm": [
+              0.9999977575732358,
+              0.0,
+              0.1361402201218938,
+              0.26709794280083754
+            ],
+            "scores": [
+              -0.39999910302929437,
+              0.42865272383835545,
+              0.5278317608468885,
+              0.4930741930961366
+            ],
+            "k_star": 15,
+            "best_score": 0.5278317608468885
+          },
+          "stage2_elapsed_sec": 7.9786,
+          "stage3_elapsed_sec": 203.99
+        }
+      }
+    },
+    "aux": {
+      "m_star": 18,
+      "mi_threshold": 0.180078,
+      "input_preparation": {
+        "stage12": {
+          "numeric_coercions": {},
+          "categorical_cast_to_string": [
+            "proto",
+            "service",
+            "state"
+          ]
+        },
+        "stage3": {
+          "numeric_coercions": {},
+          "categorical_object_encoded": []
+        }
+      },
+      "per_tau": {
+        "0.9": {
+          "r_star": 15,
+          "k_star": 10,
+          "k_eff": [
+            5,
+            10,
+            15
+          ],
+          "kept_features": [
+            "ct_state_ttl",
+            "dbytes",
+            "dinpkt",
+            "dload",
+            "dmean",
+            "dttl",
+            "dur",
+            "rate",
+            "sbytes",
+            "sinpkt",
+            "sjit",
+            "sload",
+            "smean",
+            "sttl",
+            "tcprtt"
+          ],
+          "score_mode": "balanced_score",
+          "ranked_features": [
+            "sttl",
+            "sbytes",
+            "smean",
+            "ct_state_ttl",
+            "dload",
+            "dbytes",
+            "dmean",
+            "tcprtt",
+            "sinpkt",
+            "sload",
+            "dur",
+            "dinpkt",
+            "rate",
+            "dttl",
+            "sjit"
+          ],
+          "selected_features_at_k_star": [
+            "sttl",
+            "sbytes",
+            "smean",
+            "ct_state_ttl",
+            "dload",
+            "dbytes",
+            "dmean",
+            "tcprtt",
+            "sinpkt",
+            "sload"
+          ],
+          "preliminary_best_params": {
+            "num_leaves": 63,
+            "n_estimators": 300,
+            "max_depth": 6,
+            "learning_rate": 0.2
+          },
+          "per_k_results": [
+            {
+              "k": 5,
+              "features": [
+                "sttl",
+                "sbytes",
+                "smean",
+                "ct_state_ttl",
+                "dload"
+              ],
+              "val_select_macro_f1": 0.927702,
+              "latency_mean_ms": 1.096056,
+              "latency_std_ms": 0.313456
+            },
+            {
+              "k": 10,
+              "features": [
+                "sttl",
+                "sbytes",
+                "smean",
+                "ct_state_ttl",
+                "dload",
+                "dbytes",
+                "dmean",
+                "tcprtt",
+                "sinpkt",
+                "sload"
+              ],
+              "val_select_macro_f1": 0.933052,
+              "latency_mean_ms": 1.040822,
+              "latency_std_ms": 0.07451
+            },
+            {
+              "k": 15,
+              "features": [
+                "sttl",
+                "sbytes",
+                "smean",
+                "ct_state_ttl",
+                "dload",
+                "dbytes",
+                "dmean",
+                "tcprtt",
+                "sinpkt",
+                "sload",
+                "dur",
+                "dinpkt",
+                "rate",
+                "dttl",
+                "sjit"
+              ],
+              "val_select_macro_f1": 0.934194,
+              "latency_mean_ms": 1.099222,
+              "latency_std_ms": 0.107669
+            }
+          ],
+          "score_default": {
+            "alpha": 0.6,
+            "score_mode": "balanced_score",
+            "k_values": [
+              5,
+              10,
+              15
+            ],
+            "f1_norm": [
+              0.0,
+              0.8240155968880694,
+              0.9998459872319543
+            ],
+            "l_norm": [
+              0.945760063260132,
+              0.0,
+              0.9999828770054252
+            ],
+            "scores": [
+              -0.3783040253040528,
+              0.4944093581328416,
+              0.19991444153700244
+            ],
+            "k_star": 10,
+            "best_score": 0.4944093581328416
+          },
+          "stage2_elapsed_sec": 0.6192,
+          "stage3_elapsed_sec": 252.54
+        },
+        "0.85": {
+          "r_star": 15,
+          "k_star": 10,
+          "k_eff": [
+            5,
+            10,
+            15
+          ],
+          "kept_features": [
+            "ct_state_ttl",
+            "dbytes",
+            "dinpkt",
+            "dload",
+            "dmean",
+            "dttl",
+            "dur",
+            "rate",
+            "sbytes",
+            "sinpkt",
+            "sjit",
+            "sload",
+            "smean",
+            "sttl",
+            "tcprtt"
+          ],
+          "score_mode": "balanced_score",
+          "ranked_features": [
+            "sttl",
+            "sbytes",
+            "smean",
+            "ct_state_ttl",
+            "dload",
+            "dbytes",
+            "dmean",
+            "tcprtt",
+            "sinpkt",
+            "sload",
+            "dur",
+            "dinpkt",
+            "rate",
+            "dttl",
+            "sjit"
+          ],
+          "selected_features_at_k_star": [
+            "sttl",
+            "sbytes",
+            "smean",
+            "ct_state_ttl",
+            "dload",
+            "dbytes",
+            "dmean",
+            "tcprtt",
+            "sinpkt",
+            "sload"
+          ],
+          "preliminary_best_params": {
+            "num_leaves": 63,
+            "n_estimators": 300,
+            "max_depth": 6,
+            "learning_rate": 0.2
+          },
+          "per_k_results": [
+            {
+              "k": 5,
+              "features": [
+                "sttl",
+                "sbytes",
+                "smean",
+                "ct_state_ttl",
+                "dload"
+              ],
+              "val_select_macro_f1": 0.927702,
+              "latency_mean_ms": 1.169956,
+              "latency_std_ms": 0.132989
+            },
+            {
+              "k": 10,
+              "features": [
+                "sttl",
+                "sbytes",
+                "smean",
+                "ct_state_ttl",
+                "dload",
+                "dbytes",
+                "dmean",
+                "tcprtt",
+                "sinpkt",
+                "sload"
+              ],
+              "val_select_macro_f1": 0.933052,
+              "latency_mean_ms": 1.196333,
+              "latency_std_ms": 0.18217
+            },
+            {
+              "k": 15,
+              "features": [
+                "sttl",
+                "sbytes",
+                "smean",
+                "ct_state_ttl",
+                "dload",
+                "dbytes",
+                "dmean",
+                "tcprtt",
+                "sinpkt",
+                "sload",
+                "dur",
+                "dinpkt",
+                "rate",
+                "dttl",
+                "sjit"
+              ],
+              "val_select_macro_f1": 0.934194,
+              "latency_mean_ms": 1.22,
+              "latency_std_ms": 0.116014
+            }
+          ],
+          "score_default": {
+            "alpha": 0.6,
+            "score_mode": "balanced_score",
+            "k_values": [
+              5,
+              10,
+              15
+            ],
+            "f1_norm": [
+              0.0,
+              0.8240155968880694,
+              0.9998459872319543
+            ],
+            "l_norm": [
+              0.0,
+              0.5270764981077233,
+              0.9999800181610634
+            ],
+            "scores": [
+              0.0,
+              0.28357875888975226,
+              0.19991558507474716
+            ],
+            "k_star": 10,
+            "best_score": 0.28357875888975226
+          },
+          "stage2_elapsed_sec": 0.5884,
+          "stage3_elapsed_sec": 242.37
+        },
+        "0.95": {
+          "r_star": 16,
+          "k_star": 10,
+          "k_eff": [
+            5,
+            10,
+            15,
+            16
+          ],
+          "kept_features": [
+            "ackdat",
+            "ct_state_ttl",
+            "dbytes",
+            "dinpkt",
+            "dload",
+            "dmean",
+            "dttl",
+            "dur",
+            "rate",
+            "sbytes",
+            "sinpkt",
+            "sjit",
+            "sload",
+            "smean",
+            "sttl",
+            "tcprtt"
+          ],
+          "score_mode": "balanced_score",
+          "ranked_features": [
+            "sttl",
+            "sbytes",
+            "ct_state_ttl",
+            "smean",
+            "dload",
+            "dbytes",
+            "dmean",
+            "tcprtt",
+            "sload",
+            "rate",
+            "dur",
+            "dinpkt",
+            "dttl",
+            "ackdat",
+            "sinpkt",
+            "sjit"
+          ],
+          "selected_features_at_k_star": [
+            "sttl",
+            "sbytes",
+            "ct_state_ttl",
+            "smean",
+            "dload",
+            "dbytes",
+            "dmean",
+            "tcprtt",
+            "sload",
+            "rate"
+          ],
+          "preliminary_best_params": {
+            "num_leaves": 63,
+            "n_estimators": 300,
+            "max_depth": 6,
+            "learning_rate": 0.2
+          },
+          "per_k_results": [
+            {
+              "k": 5,
+              "features": [
+                "sttl",
+                "sbytes",
+                "ct_state_ttl",
+                "smean",
+                "dload"
+              ],
+              "val_select_macro_f1": 0.927702,
+              "latency_mean_ms": 1.684889,
+              "latency_std_ms": 0.130883
+            },
+            {
+              "k": 10,
+              "features": [
+                "sttl",
+                "sbytes",
+                "ct_state_ttl",
+                "smean",
+                "dload",
+                "dbytes",
+                "dmean",
+                "tcprtt",
+                "sload",
+                "rate"
+              ],
+              "val_select_macro_f1": 0.932231,
+              "latency_mean_ms": 1.677733,
+              "latency_std_ms": 0.257456
+            },
+            {
+              "k": 15,
+              "features": [
+                "sttl",
+                "sbytes",
+                "ct_state_ttl",
+                "smean",
+                "dload",
+                "dbytes",
+                "dmean",
+                "tcprtt",
+                "sload",
+                "rate",
+                "dur",
+                "dinpkt",
+                "dttl",
+                "ackdat",
+                "sinpkt"
+              ],
+              "val_select_macro_f1": 0.934137,
+              "latency_mean_ms": 1.7938,
+              "latency_std_ms": 0.414932
+            },
+            {
+              "k": 16,
+              "features": [
+                "sttl",
+                "sbytes",
+                "ct_state_ttl",
+                "smean",
+                "dload",
+                "dbytes",
+                "dmean",
+                "tcprtt",
+                "sload",
+                "rate",
+                "dur",
+                "dinpkt",
+                "dttl",
+                "ackdat",
+                "sinpkt",
+                "sjit"
+              ],
+              "val_select_macro_f1": 0.932303,
+              "latency_mean_ms": 1.849289,
+              "latency_std_ms": 0.235946
+            }
+          ],
+          "score_default": {
+            "alpha": 0.6,
+            "score_mode": "balanced_score",
+            "k_values": [
+              5,
+              10,
+              15,
+              16
+            ],
+            "f1_norm": [
+              0.0,
+              0.7037317955679085,
+              0.9998446257437883,
+              0.7149207182806466
+            ],
+            "l_norm": [
+              0.04170959749193374,
+              0.0,
+              0.6765504604326469,
+              0.9999941710184219
+            ],
+            "scores": [
+              -0.016683838996773497,
+              0.4222390773407451,
+              0.32928659127321414,
+              0.0289547625610192
+            ],
+            "k_star": 10,
+            "best_score": 0.4222390773407451
+          },
+          "stage2_elapsed_sec": 0.623,
+          "stage3_elapsed_sec": 257.35
+        }
+      }
+    },
+    "edge": {
+      "m_star": 12,
+      "mi_threshold": 0.059013,
+      "input_preparation": {
+        "stage12": {
+          "numeric_coercions": {
+            "dns.qry.name.len": {
+              "train_non_numeric_or_missing": 19,
+              "train_median_fill": 0.0
+            }
+          },
+          "categorical_cast_to_string": [
+            "arp.opcode",
+            "icmp.unused",
+            "http.request.method",
+            "http.referer",
+            "http.request.version",
+            "http.response",
+            "http.tls_port",
+            "tcp.connection.fin",
+            "tcp.connection.rst",
+            "tcp.connection.syn",
+            "tcp.connection.synack",
+            "tcp.flags",
+            "tcp.flags.ack",
+            "dns.qry.type",
+            "dns.retransmission",
+            "dns.retransmit_request",
+            "dns.retransmit_request_in",
+            "mqtt.conack.flags",
+            "mqtt.conflag.cleansess",
+            "mqtt.conflags",
+            "mqtt.hdrflags",
+            "mqtt.msg_decoded_as",
+            "mqtt.msgtype",
+            "mqtt.protoname",
+            "mqtt.topic",
+            "mqtt.ver",
+            "mbtcp.unit_id"
+          ]
+        },
+        "stage3": {
+          "numeric_coercions": {
+            "dns.qry.name.len": {
+              "train_non_numeric_or_missing": 19,
+              "val_select_non_numeric_or_missing": 2,
+              "train_median_fill": 0.0
+            }
+          },
+          "categorical_object_encoded": []
+        }
+      },
+      "per_tau": {
+        "0.9": {
+          "r_star": 11,
+          "k_star": 11,
+          "k_eff": [
+            5,
+            10,
+            11
+          ],
+          "kept_features": [
+            "http.request.method",
+            "http.request.version",
+            "mqtt.conack.flags",
+            "mqtt.hdrflags",
+            "mqtt.protoname",
+            "mqtt.topic",
+            "tcp.ack",
+            "tcp.ack_raw",
+            "tcp.flags",
+            "tcp.len",
+            "tcp.seq"
+          ],
+          "score_mode": "latency_only",
+          "ranked_features": [
+            "mqtt.protoname",
+            "mqtt.conack.flags",
+            "mqtt.topic",
+            "tcp.flags",
+            "tcp.ack_raw",
+            "tcp.seq",
+            "tcp.len",
+            "mqtt.hdrflags",
+            "tcp.ack",
+            "http.request.method",
+            "http.request.version"
+          ],
+          "selected_features_at_k_star": [
+            "mqtt.protoname",
+            "mqtt.conack.flags",
+            "mqtt.topic",
+            "tcp.flags",
+            "tcp.ack_raw",
+            "tcp.seq",
+            "tcp.len",
+            "mqtt.hdrflags",
+            "tcp.ack",
+            "http.request.method",
+            "http.request.version"
+          ],
+          "preliminary_best_params": {
+            "num_leaves": 31,
+            "n_estimators": 200,
+            "max_depth": 4,
+            "learning_rate": 0.1
+          },
+          "per_k_results": [
+            {
+              "k": 5,
+              "features": [
+                "mqtt.protoname",
+                "mqtt.conack.flags",
+                "mqtt.topic",
+                "tcp.flags",
+                "tcp.ack_raw"
+              ],
+              "val_select_macro_f1": 1.0,
+              "latency_mean_ms": 0.972844,
+              "latency_std_ms": 0.182262
+            },
+            {
+              "k": 10,
+              "features": [
+                "mqtt.protoname",
+                "mqtt.conack.flags",
+                "mqtt.topic",
+                "tcp.flags",
+                "tcp.ack_raw",
+                "tcp.seq",
+                "tcp.len",
+                "mqtt.hdrflags",
+                "tcp.ack",
+                "http.request.method"
+              ],
+              "val_select_macro_f1": 1.0,
+              "latency_mean_ms": 1.503511,
+              "latency_std_ms": 0.191641
+            },
+            {
+              "k": 11,
+              "features": [
+                "mqtt.protoname",
+                "mqtt.conack.flags",
+                "mqtt.topic",
+                "tcp.flags",
+                "tcp.ack_raw",
+                "tcp.seq",
+                "tcp.len",
+                "mqtt.hdrflags",
+                "tcp.ack",
+                "http.request.method",
+                "http.request.version"
+              ],
+              "val_select_macro_f1": 1.0,
+              "latency_mean_ms": 0.9413,
+              "latency_std_ms": 0.104102
+            }
+          ],
+          "score_default": {
+            "alpha": 0.6,
+            "score_mode": "latency_only",
+            "k_values": [
+              5,
+              10,
+              11
+            ],
+            "f1_norm": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "l_norm": [
+              0.056107729309726545,
+              0.9999982213118848,
+              0.0
+            ],
+            "scores": [
+              -0.056107729309726545,
+              -0.9999982213118848,
+              -0.0
+            ],
+            "k_star": 11,
+            "best_score": -0.0
+          },
+          "stage2_elapsed_sec": 2.0474,
+          "stage3_elapsed_sec": 52.12
+        },
+        "0.85": {
+          "r_star": 11,
+          "k_star": 10,
+          "k_eff": [
+            5,
+            10,
+            11
+          ],
+          "kept_features": [
+            "http.request.method",
+            "http.request.version",
+            "mqtt.conack.flags",
+            "mqtt.hdrflags",
+            "mqtt.protoname",
+            "mqtt.topic",
+            "tcp.ack",
+            "tcp.ack_raw",
+            "tcp.flags",
+            "tcp.len",
+            "tcp.seq"
+          ],
+          "score_mode": "latency_only",
+          "ranked_features": [
+            "mqtt.protoname",
+            "mqtt.conack.flags",
+            "mqtt.topic",
+            "tcp.flags",
+            "tcp.ack_raw",
+            "tcp.seq",
+            "tcp.len",
+            "mqtt.hdrflags",
+            "tcp.ack",
+            "http.request.method",
+            "http.request.version"
+          ],
+          "selected_features_at_k_star": [
+            "mqtt.protoname",
+            "mqtt.conack.flags",
+            "mqtt.topic",
+            "tcp.flags",
+            "tcp.ack_raw",
+            "tcp.seq",
+            "tcp.len",
+            "mqtt.hdrflags",
+            "tcp.ack",
+            "http.request.method"
+          ],
+          "preliminary_best_params": {
+            "num_leaves": 31,
+            "n_estimators": 200,
+            "max_depth": 4,
+            "learning_rate": 0.1
+          },
+          "per_k_results": [
+            {
+              "k": 5,
+              "features": [
+                "mqtt.protoname",
+                "mqtt.conack.flags",
+                "mqtt.topic",
+                "tcp.flags",
+                "tcp.ack_raw"
+              ],
+              "val_select_macro_f1": 1.0,
+              "latency_mean_ms": 0.913122,
+              "latency_std_ms": 0.079752
+            },
+            {
+              "k": 10,
+              "features": [
+                "mqtt.protoname",
+                "mqtt.conack.flags",
+                "mqtt.topic",
+                "tcp.flags",
+                "tcp.ack_raw",
+                "tcp.seq",
+                "tcp.len",
+                "mqtt.hdrflags",
+                "tcp.ack",
+                "http.request.method"
+              ],
+              "val_select_macro_f1": 1.0,
+              "latency_mean_ms": 0.9075,
+              "latency_std_ms": 0.054919
+            },
+            {
+              "k": 11,
+              "features": [
+                "mqtt.protoname",
+                "mqtt.conack.flags",
+                "mqtt.topic",
+                "tcp.flags",
+                "tcp.ack_raw",
+                "tcp.seq",
+                "tcp.len",
+                "mqtt.hdrflags",
+                "tcp.ack",
+                "http.request.method",
+                "http.request.version"
+              ],
+              "val_select_macro_f1": 1.0,
+              "latency_mean_ms": 1.007956,
+              "latency_std_ms": 0.194106
+            }
+          ],
+          "score_default": {
+            "alpha": 0.6,
+            "score_mode": "latency_only",
+            "k_values": [
+              5,
+              10,
+              11
+            ],
+            "f1_norm": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "l_norm": [
+              0.055966698776201466,
+              0.0,
+              0.9999900454480531
+            ],
+            "scores": [
+              -0.055966698776201466,
+              -0.0,
+              -0.9999900454480531
+            ],
+            "k_star": 10,
+            "best_score": -0.0
+          },
+          "stage2_elapsed_sec": 2.0797,
+          "stage3_elapsed_sec": 51.41
+        },
+        "0.95": {
+          "r_star": 11,
+          "k_star": 5,
+          "k_eff": [
+            5,
+            10,
+            11
+          ],
+          "kept_features": [
+            "http.request.method",
+            "http.request.version",
+            "mqtt.conack.flags",
+            "mqtt.hdrflags",
+            "mqtt.protoname",
+            "mqtt.topic",
+            "tcp.ack",
+            "tcp.ack_raw",
+            "tcp.flags",
+            "tcp.len",
+            "tcp.seq"
+          ],
+          "score_mode": "latency_only",
+          "ranked_features": [
+            "mqtt.protoname",
+            "mqtt.conack.flags",
+            "mqtt.topic",
+            "tcp.flags",
+            "tcp.ack_raw",
+            "tcp.seq",
+            "tcp.len",
+            "mqtt.hdrflags",
+            "tcp.ack",
+            "http.request.method",
+            "http.request.version"
+          ],
+          "selected_features_at_k_star": [
+            "mqtt.protoname",
+            "mqtt.conack.flags",
+            "mqtt.topic",
+            "tcp.flags",
+            "tcp.ack_raw"
+          ],
+          "preliminary_best_params": {
+            "num_leaves": 31,
+            "n_estimators": 200,
+            "max_depth": 4,
+            "learning_rate": 0.1
+          },
+          "per_k_results": [
+            {
+              "k": 5,
+              "features": [
+                "mqtt.protoname",
+                "mqtt.conack.flags",
+                "mqtt.topic",
+                "tcp.flags",
+                "tcp.ack_raw"
+              ],
+              "val_select_macro_f1": 1.0,
+              "latency_mean_ms": 1.093222,
+              "latency_std_ms": 0.073929
+            },
+            {
+              "k": 10,
+              "features": [
+                "mqtt.protoname",
+                "mqtt.conack.flags",
+                "mqtt.topic",
+                "tcp.flags",
+                "tcp.ack_raw",
+                "tcp.seq",
+                "tcp.len",
+                "mqtt.hdrflags",
+                "tcp.ack",
+                "http.request.method"
+              ],
+              "val_select_macro_f1": 1.0,
+              "latency_mean_ms": 1.265011,
+              "latency_std_ms": 0.173147
+            },
+            {
+              "k": 11,
+              "features": [
+                "mqtt.protoname",
+                "mqtt.conack.flags",
+                "mqtt.topic",
+                "tcp.flags",
+                "tcp.ack_raw",
+                "tcp.seq",
+                "tcp.len",
+                "mqtt.hdrflags",
+                "tcp.ack",
+                "http.request.method",
+                "http.request.version"
+              ],
+              "val_select_macro_f1": 1.0,
+              "latency_mean_ms": 1.247833,
+              "latency_std_ms": 0.217315
+            }
+          ],
+          "score_default": {
+            "alpha": 0.6,
+            "score_mode": "latency_only",
+            "k_values": [
+              5,
+              10,
+              11
+            ],
+            "f1_norm": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "l_norm": [
+              0.0,
+              0.9999941789356319,
+              0.9000012285876668
+            ],
+            "scores": [
+              -0.0,
+              -0.9999941789356319,
+              -0.9000012285876668
+            ],
+            "k_star": 5,
+            "best_score": -0.0
+          },
+          "stage2_elapsed_sec": 2.0581,
+          "stage3_elapsed_sec": 75.14
+        }
+      }
+    }
+  },
+  "random_state": 42,
+  "alpha": 0.6,
+  "tau_values": [
+    0.85,
+    0.9,
+    0.95
+  ],
+  "test_split_used": false,
+  "note": "run_feature_selection is not called because it writes canonical feature-selection artifacts; this script reuses the same low-level Stage 1/2 functions and writes only tau_sensitivity artifacts.",
+  "regression_check": {
+    "main": {
+      "tau": 0.9,
+      "status": "mismatch",
+      "expected_r_star": 10,
+      "expected_k_star": 10,
+      "artifact_r_star": 10,
+      "artifact_k_star": 10,
+      "observed_r_star": 15,
+      "observed_k_star": 10,
+      "r_star_match": false,
+      "k_star_match": true
+    },
+    "aux": {
+      "tau": 0.9,
+      "status": "pass",
+      "expected_r_star": 15,
+      "expected_k_star": 10,
+      "artifact_r_star": 15,
+      "artifact_k_star": 10,
+      "observed_r_star": 15,
+      "observed_k_star": 10,
+      "r_star_match": true,
+      "k_star_match": true
+    },
+    "edge": {
+      "tau": 0.9,
+      "status": "mismatch",
+      "expected_r_star": 7,
+      "expected_k_star": 7,
+      "artifact_r_star": 7,
+      "artifact_k_star": 7,
+      "observed_r_star": 11,
+      "observed_k_star": 11,
+      "r_star_match": false,
+      "k_star_match": false
+    }
+  },
+  "k_star_variation": {
+    "main": {
+      "min_k_star": 10,
+      "max_k_star": 15,
+      "max_delta": 5,
+      "claim_varies_by_at_most_one": false
+    },
+    "aux": {
+      "min_k_star": 10,
+      "max_k_star": 10,
+      "max_delta": 0,
+      "claim_varies_by_at_most_one": true
+    },
+    "edge": {
+      "min_k_star": 5,
+      "max_k_star": 11,
+      "max_delta": 6,
+      "claim_varies_by_at_most_one": false
+    }
+  }
+}

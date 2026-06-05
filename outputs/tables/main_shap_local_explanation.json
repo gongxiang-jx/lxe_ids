@@ -1,0 +1,106 @@
+{
+  "dataset_key": "main",
+  "n_test": 28572,
+  "cases": {
+    "TP": {
+      "row_index": 9645,
+      "label": 1,
+      "pred": 1,
+      "proba": 0.9999999998572613,
+      "base_value": 7.6085940889326835,
+      "top3_contributions": [
+        {
+          "feature": "dst_ip_bytes",
+          "value": 11809.0,
+          "shap_contribution": 5.084123415571704
+        },
+        {
+          "feature": "dst_bytes",
+          "value": 11229.0,
+          "shap_contribution": 2.2784648032664174
+        },
+        {
+          "feature": "src_port",
+          "value": 60822.0,
+          "shap_contribution": 2.1646562585220694
+        }
+      ],
+      "figure_path": "outputs\\figures\\shap_local_main_tp.png"
+    },
+    "TN": {
+      "row_index": 5646,
+      "label": 0,
+      "pred": 0,
+      "proba": 2.5414373917099006e-13,
+      "base_value": 7.6085940889326835,
+      "top3_contributions": [
+        {
+          "feature": "dns_qtype",
+          "value": 2.0,
+          "shap_contribution": -16.35504764487944
+        },
+        {
+          "feature": "src_pkts",
+          "value": 1.0,
+          "shap_contribution": -5.025402792738628
+        },
+        {
+          "feature": "src_port",
+          "value": 19160.0,
+          "shap_contribution": -4.468825734942683
+        }
+      ],
+      "figure_path": "outputs\\figures\\shap_local_main_tn.png"
+    },
+    "FP": {
+      "row_index": 5381,
+      "label": 0,
+      "pred": 1,
+      "proba": 0.9995450698986087,
+      "base_value": 7.6085940889326835,
+      "top3_contributions": [
+        {
+          "feature": "dst_ip_bytes",
+          "value": 7984.0,
+          "shap_contribution": 5.119606583411187
+        },
+        {
+          "feature": "dst_bytes",
+          "value": 6772.0,
+          "shap_contribution": -2.3442641650260945
+        },
+        {
+          "feature": "src_port",
+          "value": 52361.0,
+          "shap_contribution": -1.9431130210084837
+        }
+      ],
+      "figure_path": "outputs\\figures\\shap_local_main_fp.png"
+    },
+    "FN": {
+      "row_index": 10827,
+      "label": 1,
+      "pred": 0,
+      "proba": 0.0005271418529042893,
+      "base_value": 7.6085940889326835,
+      "top3_contributions": [
+        {
+          "feature": "src_ip_bytes",
+          "value": 0.0,
+          "shap_contribution": -6.894641723652392
+        },
+        {
+          "feature": "duration",
+          "value": 6.092227,
+          "shap_contribution": -6.788305027631106
+        },
+        {
+          "feature": "src_pkts",
+          "value": 0.0,
+          "shap_contribution": -1.8429122888207377
+        }
+      ],
+      "figure_path": "outputs\\figures\\shap_local_main_fn.png"
+    }
+  }
+}

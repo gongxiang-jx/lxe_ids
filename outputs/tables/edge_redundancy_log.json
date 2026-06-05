@@ -1,0 +1,990 @@
+[
+  {
+    "pair": [
+      "http.request.method",
+      "http.request.version"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "categorical",
+    "type_pair": "categorical_categorical",
+    "metric_name": "cramers_v",
+    "metric_value": 0.677418,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "http.request.method": 0.08548579867263184,
+      "http.request.version": 0.08623381433493195
+    }
+  },
+  {
+    "pair": [
+      "http.request.method",
+      "mqtt.conack.flags"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "categorical",
+    "type_pair": "categorical_categorical",
+    "metric_name": "cramers_v",
+    "metric_value": 0.241979,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "http.request.method": 0.08548579867263184,
+      "mqtt.conack.flags": 0.4309498032176861
+    }
+  },
+  {
+    "pair": [
+      "http.request.method",
+      "mqtt.hdrflags"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "categorical",
+    "type_pair": "categorical_categorical",
+    "metric_name": "cramers_v",
+    "metric_value": 0.072946,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "http.request.method": 0.08548579867263184,
+      "mqtt.hdrflags": 0.06377277087677094
+    }
+  },
+  {
+    "pair": [
+      "http.request.method",
+      "mqtt.msgtype"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "categorical",
+    "type_pair": "categorical_categorical",
+    "metric_name": "cramers_v",
+    "metric_value": 0.072946,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "http.request.method": 0.08548579867263184,
+      "mqtt.msgtype": 0.06377277087677094
+    }
+  },
+  {
+    "pair": [
+      "http.request.method",
+      "mqtt.protoname"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "categorical",
+    "type_pair": "categorical_categorical",
+    "metric_name": "cramers_v",
+    "metric_value": 0.241979,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "http.request.method": 0.08548579867263184,
+      "mqtt.protoname": 0.43094980321768617
+    }
+  },
+  {
+    "pair": [
+      "http.request.method",
+      "mqtt.topic"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "categorical",
+    "type_pair": "categorical_categorical",
+    "metric_name": "cramers_v",
+    "metric_value": 0.241979,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "http.request.method": 0.08548579867263184,
+      "mqtt.topic": 0.43094980321768644
+    }
+  },
+  {
+    "pair": [
+      "http.request.method",
+      "tcp.ack"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.696229,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "http.request.method": 0.08548579867263184,
+      "tcp.ack": 0.2242614058020702
+    }
+  },
+  {
+    "pair": [
+      "http.request.method",
+      "tcp.ack_raw"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.907442,
+    "tau": 0.9,
+    "decision": "dropped",
+    "dropped_feature": "http.request.method",
+    "kept_feature": "tcp.ack_raw",
+    "mi_scores": {
+      "http.request.method": 0.08548579867263184,
+      "tcp.ack_raw": 0.08643052565084375
+    }
+  },
+  {
+    "pair": [
+      "http.request.method",
+      "tcp.flags"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "categorical",
+    "type_pair": "categorical_categorical",
+    "metric_name": "cramers_v",
+    "metric_value": 0.293618,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "http.request.method": 0.08548579867263184,
+      "tcp.flags": 0.0924214909349416
+    }
+  },
+  {
+    "pair": [
+      "http.request.method",
+      "tcp.len"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.638924,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "http.request.method": 0.08548579867263184,
+      "tcp.len": 0.11927888243475837
+    }
+  },
+  {
+    "pair": [
+      "http.request.method",
+      "tcp.seq"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.644413,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "http.request.method": 0.08548579867263184,
+      "tcp.seq": 0.2393725844870942
+    }
+  },
+  {
+    "pair": [
+      "http.request.version",
+      "mqtt.conack.flags"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "categorical",
+    "type_pair": "categorical_categorical",
+    "metric_name": "cramers_v",
+    "metric_value": 0.243256,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "http.request.version": 0.08623381433493195,
+      "mqtt.conack.flags": 0.4309498032176861
+    }
+  },
+  {
+    "pair": [
+      "http.request.version",
+      "mqtt.hdrflags"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "categorical",
+    "type_pair": "categorical_categorical",
+    "metric_name": "cramers_v",
+    "metric_value": 0.073268,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "http.request.version": 0.08623381433493195,
+      "mqtt.hdrflags": 0.06377277087677094
+    }
+  },
+  {
+    "pair": [
+      "http.request.version",
+      "mqtt.msgtype"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "categorical",
+    "type_pair": "categorical_categorical",
+    "metric_name": "cramers_v",
+    "metric_value": 0.073268,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "http.request.version": 0.08623381433493195,
+      "mqtt.msgtype": 0.06377277087677094
+    }
+  },
+  {
+    "pair": [
+      "http.request.version",
+      "mqtt.protoname"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "categorical",
+    "type_pair": "categorical_categorical",
+    "metric_name": "cramers_v",
+    "metric_value": 0.243256,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "http.request.version": 0.08623381433493195,
+      "mqtt.protoname": 0.43094980321768617
+    }
+  },
+  {
+    "pair": [
+      "http.request.version",
+      "mqtt.topic"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "categorical",
+    "type_pair": "categorical_categorical",
+    "metric_name": "cramers_v",
+    "metric_value": 0.243256,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "http.request.version": 0.08623381433493195,
+      "mqtt.topic": 0.43094980321768644
+    }
+  },
+  {
+    "pair": [
+      "http.request.version",
+      "tcp.ack"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.760408,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "http.request.version": 0.08623381433493195,
+      "tcp.ack": 0.2242614058020702
+    }
+  },
+  {
+    "pair": [
+      "http.request.version",
+      "tcp.ack_raw"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.942922,
+    "tau": 0.9,
+    "decision": "dropped",
+    "dropped_feature": "http.request.version",
+    "kept_feature": "tcp.ack_raw",
+    "mi_scores": {
+      "http.request.version": 0.08623381433493195,
+      "tcp.ack_raw": 0.08643052565084375
+    }
+  },
+  {
+    "pair": [
+      "http.request.version",
+      "tcp.flags"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "categorical",
+    "type_pair": "categorical_categorical",
+    "metric_name": "cramers_v",
+    "metric_value": 0.265329,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "http.request.version": 0.08623381433493195,
+      "tcp.flags": 0.0924214909349416
+    }
+  },
+  {
+    "pair": [
+      "http.request.version",
+      "tcp.len"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.822202,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "http.request.version": 0.08623381433493195,
+      "tcp.len": 0.11927888243475837
+    }
+  },
+  {
+    "pair": [
+      "http.request.version",
+      "tcp.seq"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.734151,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "http.request.version": 0.08623381433493195,
+      "tcp.seq": 0.2393725844870942
+    }
+  },
+  {
+    "pair": [
+      "mqtt.conack.flags",
+      "mqtt.hdrflags"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "categorical",
+    "type_pair": "categorical_categorical",
+    "metric_name": "cramers_v",
+    "metric_value": 0.756658,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "mqtt.conack.flags": 0.4309498032176861,
+      "mqtt.hdrflags": 0.06377277087677094
+    }
+  },
+  {
+    "pair": [
+      "mqtt.conack.flags",
+      "mqtt.msgtype"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "categorical",
+    "type_pair": "categorical_categorical",
+    "metric_name": "cramers_v",
+    "metric_value": 0.756658,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "mqtt.conack.flags": 0.4309498032176861,
+      "mqtt.msgtype": 0.06377277087677094
+    }
+  },
+  {
+    "pair": [
+      "mqtt.conack.flags",
+      "mqtt.protoname"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "categorical",
+    "type_pair": "categorical_categorical",
+    "metric_name": "cramers_v",
+    "metric_value": 0.708172,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "mqtt.conack.flags": 0.4309498032176861,
+      "mqtt.protoname": 0.43094980321768617
+    }
+  },
+  {
+    "pair": [
+      "mqtt.conack.flags",
+      "mqtt.topic"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "categorical",
+    "type_pair": "categorical_categorical",
+    "metric_name": "cramers_v",
+    "metric_value": 0.708181,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "mqtt.conack.flags": 0.4309498032176861,
+      "mqtt.topic": 0.43094980321768644
+    }
+  },
+  {
+    "pair": [
+      "mqtt.conack.flags",
+      "tcp.ack"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.746757,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "mqtt.conack.flags": 0.4309498032176861,
+      "tcp.ack": 0.2242614058020702
+    }
+  },
+  {
+    "pair": [
+      "mqtt.conack.flags",
+      "tcp.ack_raw"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.91404,
+    "tau": 0.9,
+    "decision": "dropped",
+    "dropped_feature": "tcp.ack_raw",
+    "kept_feature": "mqtt.conack.flags",
+    "mi_scores": {
+      "mqtt.conack.flags": 0.4309498032176861,
+      "tcp.ack_raw": 0.08643052565084375
+    }
+  },
+  {
+    "pair": [
+      "mqtt.conack.flags",
+      "tcp.flags"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "categorical",
+    "type_pair": "categorical_categorical",
+    "metric_name": "cramers_v",
+    "metric_value": 0.333967,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "mqtt.conack.flags": 0.4309498032176861,
+      "tcp.flags": 0.0924214909349416
+    }
+  },
+  {
+    "pair": [
+      "mqtt.conack.flags",
+      "tcp.len"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.572767,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "mqtt.conack.flags": 0.4309498032176861,
+      "tcp.len": 0.11927888243475837
+    }
+  },
+  {
+    "pair": [
+      "mqtt.conack.flags",
+      "tcp.seq"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.80691,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "mqtt.conack.flags": 0.4309498032176861,
+      "tcp.seq": 0.2393725844870942
+    }
+  },
+  {
+    "pair": [
+      "mqtt.hdrflags",
+      "mqtt.msgtype"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "categorical",
+    "type_pair": "categorical_categorical",
+    "metric_name": "cramers_v",
+    "metric_value": 1.0,
+    "tau": 0.9,
+    "decision": "dropped",
+    "dropped_feature": "mqtt.msgtype",
+    "kept_feature": "mqtt.hdrflags",
+    "mi_scores": {
+      "mqtt.hdrflags": 0.06377277087677094,
+      "mqtt.msgtype": 0.06377277087677094
+    }
+  },
+  {
+    "pair": [
+      "mqtt.hdrflags",
+      "mqtt.protoname"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "categorical",
+    "type_pair": "categorical_categorical",
+    "metric_name": "cramers_v",
+    "metric_value": 0.756815,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "mqtt.hdrflags": 0.06377277087677094,
+      "mqtt.protoname": 0.43094980321768617
+    }
+  },
+  {
+    "pair": [
+      "mqtt.hdrflags",
+      "mqtt.topic"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "categorical",
+    "type_pair": "categorical_categorical",
+    "metric_name": "cramers_v",
+    "metric_value": 0.75671,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "mqtt.hdrflags": 0.06377277087677094,
+      "mqtt.topic": 0.43094980321768644
+    }
+  },
+  {
+    "pair": [
+      "mqtt.hdrflags",
+      "tcp.ack"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.852883,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "mqtt.hdrflags": 0.06377277087677094,
+      "tcp.ack": 0.2242614058020702
+    }
+  },
+  {
+    "pair": [
+      "mqtt.hdrflags",
+      "tcp.flags"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "categorical",
+    "type_pair": "categorical_categorical",
+    "metric_name": "cramers_v",
+    "metric_value": 0.519623,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "mqtt.hdrflags": 0.06377277087677094,
+      "tcp.flags": 0.0924214909349416
+    }
+  },
+  {
+    "pair": [
+      "mqtt.hdrflags",
+      "tcp.len"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.989619,
+    "tau": 0.9,
+    "decision": "dropped",
+    "dropped_feature": "mqtt.hdrflags",
+    "kept_feature": "tcp.len",
+    "mi_scores": {
+      "mqtt.hdrflags": 0.06377277087677094,
+      "tcp.len": 0.11927888243475837
+    }
+  },
+  {
+    "pair": [
+      "mqtt.hdrflags",
+      "tcp.seq"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.818198,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "mqtt.hdrflags": 0.06377277087677094,
+      "tcp.seq": 0.2393725844870942
+    }
+  },
+  {
+    "pair": [
+      "mqtt.protoname",
+      "mqtt.topic"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "categorical",
+    "type_pair": "categorical_categorical",
+    "metric_name": "cramers_v",
+    "metric_value": 0.708168,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "mqtt.protoname": 0.43094980321768617,
+      "mqtt.topic": 0.43094980321768644
+    }
+  },
+  {
+    "pair": [
+      "mqtt.protoname",
+      "tcp.ack"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.812561,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "mqtt.protoname": 0.43094980321768617,
+      "tcp.ack": 0.2242614058020702
+    }
+  },
+  {
+    "pair": [
+      "mqtt.protoname",
+      "tcp.flags"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "categorical",
+    "type_pair": "categorical_categorical",
+    "metric_name": "cramers_v",
+    "metric_value": 0.333584,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "mqtt.protoname": 0.43094980321768617,
+      "tcp.flags": 0.0924214909349416
+    }
+  },
+  {
+    "pair": [
+      "mqtt.protoname",
+      "tcp.len"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.572809,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "mqtt.protoname": 0.43094980321768617,
+      "tcp.len": 0.11927888243475837
+    }
+  },
+  {
+    "pair": [
+      "mqtt.protoname",
+      "tcp.seq"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.806929,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "mqtt.protoname": 0.43094980321768617,
+      "tcp.seq": 0.2393725844870942
+    }
+  },
+  {
+    "pair": [
+      "mqtt.topic",
+      "tcp.ack"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.745169,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "mqtt.topic": 0.43094980321768644,
+      "tcp.ack": 0.2242614058020702
+    }
+  },
+  {
+    "pair": [
+      "mqtt.topic",
+      "tcp.flags"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "categorical",
+    "type_pair": "categorical_categorical",
+    "metric_name": "cramers_v",
+    "metric_value": 0.333839,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "mqtt.topic": 0.43094980321768644,
+      "tcp.flags": 0.0924214909349416
+    }
+  },
+  {
+    "pair": [
+      "mqtt.topic",
+      "tcp.len"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.572962,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "mqtt.topic": 0.43094980321768644,
+      "tcp.len": 0.11927888243475837
+    }
+  },
+  {
+    "pair": [
+      "mqtt.topic",
+      "tcp.seq"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.819433,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "mqtt.topic": 0.43094980321768644,
+      "tcp.seq": 0.2393725844870942
+    }
+  },
+  {
+    "pair": [
+      "tcp.ack",
+      "tcp.flags"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "categorical",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.594205,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "tcp.ack": 0.2242614058020702,
+      "tcp.flags": 0.0924214909349416
+    }
+  },
+  {
+    "pair": [
+      "tcp.ack",
+      "tcp.len"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.010814,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "tcp.ack": 0.2242614058020702,
+      "tcp.len": 0.11927888243475837
+    }
+  },
+  {
+    "pair": [
+      "tcp.ack",
+      "tcp.seq"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.027625,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "tcp.ack": 0.2242614058020702,
+      "tcp.seq": 0.2393725844870942
+    }
+  },
+  {
+    "pair": [
+      "tcp.flags",
+      "tcp.len"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.703251,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "tcp.flags": 0.0924214909349416,
+      "tcp.len": 0.11927888243475837
+    }
+  },
+  {
+    "pair": [
+      "tcp.flags",
+      "tcp.seq"
+    ],
+    "feature_i_type": "categorical",
+    "feature_j_type": "numeric",
+    "type_pair": "mixed",
+    "metric_name": "correlation_ratio",
+    "metric_value": 0.675254,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "tcp.flags": 0.0924214909349416,
+      "tcp.seq": 0.2393725844870942
+    }
+  },
+  {
+    "pair": [
+      "tcp.len",
+      "tcp.seq"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.093793,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "tcp.len": 0.11927888243475837,
+      "tcp.seq": 0.2393725844870942
+    }
+  }
+]

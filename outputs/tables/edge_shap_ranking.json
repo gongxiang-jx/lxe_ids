@@ -1,0 +1,39 @@
+{
+  "feature_columns": [
+    "tcp.ack",
+    "tcp.flags",
+    "tcp.len",
+    "tcp.seq",
+    "mqtt.conack.flags",
+    "mqtt.protoname",
+    "mqtt.topic"
+  ],
+  "mean_abs_shap": {
+    "mqtt.protoname": 6.475789745597949,
+    "mqtt.conack.flags": 2.6730664108734508,
+    "mqtt.topic": 0.49282274739630894,
+    "tcp.flags": 0.2995685122285158,
+    "tcp.seq": 0.03814396535608926,
+    "tcp.len": 0.025185165833400337,
+    "tcp.ack": 0.020028403890374115
+  },
+  "ranked_features": [
+    "mqtt.protoname",
+    "mqtt.conack.flags",
+    "mqtt.topic",
+    "tcp.flags",
+    "tcp.seq",
+    "tcp.len",
+    "tcp.ack"
+  ],
+  "ranking": {
+    "mqtt.protoname": 1,
+    "mqtt.conack.flags": 2,
+    "mqtt.topic": 3,
+    "tcp.flags": 4,
+    "tcp.seq": 5,
+    "tcp.len": 6,
+    "tcp.ack": 7
+  },
+  "n_samples_used": 94191
+}

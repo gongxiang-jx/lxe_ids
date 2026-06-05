@@ -1,0 +1,82 @@
+{
+  "dataset_key": "edge",
+  "k_star": 7,
+  "selected_features": [
+    "mqtt.protoname",
+    "mqtt.conack.flags",
+    "mqtt.topic",
+    "tcp.flags",
+    "tcp.seq",
+    "tcp.len",
+    "tcp.ack"
+  ],
+  "n_train_samples": 94191,
+  "n_test_samples": 23548,
+  "training_summary": {
+    "best_params": {
+      "num_leaves": 31,
+      "n_estimators": 200,
+      "max_depth": 4,
+      "learning_rate": 0.1
+    },
+    "best_cv_score": 1.0,
+    "training_time_sec": 90.23,
+    "n_iter": 20,
+    "cv": 3,
+    "scoring": "f1_macro",
+    "n_features": 7,
+    "n_samples": 94191,
+    "feature_columns": [
+      "mqtt.protoname",
+      "mqtt.conack.flags",
+      "mqtt.topic",
+      "tcp.flags",
+      "tcp.seq",
+      "tcp.len",
+      "tcp.ack"
+    ]
+  },
+  "test_metrics": {
+    "accuracy": 1.0,
+    "precision_attack": 1.0,
+    "recall_attack": 1.0,
+    "f1_attack": 1.0,
+    "macro_f1": 1.0,
+    "mcc": 1.0,
+    "roc_auc": 1.0,
+    "pr_auc": 1.0
+  },
+  "confusion_matrix": {
+    "tn": 3645,
+    "fp": 0,
+    "fn": 0,
+    "tp": 19903
+  },
+  "latency_val_select": {
+    "mean_ms": 2.0421444431930365,
+    "std_ms": 0.1918504904523006,
+    "n_repetitions": 10,
+    "n_kept_after_warmup": 9,
+    "n_jobs": 1,
+    "raw_measurements_ms": [
+      2.5080000050365925,
+      1.9598999933805317,
+      2.3415000177919865,
+      1.9721999997273088,
+      1.8822999845724553,
+      1.8885999743361026,
+      1.882100012153387,
+      2.41800001822412,
+      1.937499997438863,
+      2.097199991112575
+    ]
+  },
+  "model_size_mb": 0.1357,
+  "model_path": "outputs\\models\\final_lgbm_edge.joblib",
+  "feature_reduction": {
+    "original_features": 45,
+    "selected_features": 7,
+    "reduction_ratio": 0.8444
+  },
+  "test_used_once": true
+}

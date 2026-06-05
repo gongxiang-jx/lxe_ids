@@ -1,0 +1,5 @@
+variant,k,features,macro_f1,recall_attack,pr_auc,mcc,latency_ms_mean,model_size_mb,training_time_sec
+mi_only,7,"[""mqtt.topic"", ""mqtt.protoname"", ""mqtt.conack.flags"", ""tcp.seq"", ""tcp.ack"", ""tcp.len"", ""tcp.flags""]",1.0000,1.0000,1.0000,1.0000,1.0890,0.1369,38.4900
+shap_only,7,"[""mqtt.protoname"", ""mqtt.conack.flags"", ""mqtt.topic"", ""tcp.flags"", ""tcp.ack_raw"", ""tcp.seq"", ""tcp.len""]",1.0000,1.0000,1.0000,1.0000,1.1300,0.1546,39.2400
+mi_pearson,7,"[""mqtt.protoname"", ""mqtt.conack.flags"", ""mqtt.topic"", ""tcp.flags"", ""tcp.ack_raw"", ""tcp.seq"", ""tcp.len""]",1.0000,1.0000,1.0000,1.0000,1.0700,0.1546,39.6100
+lxe_ids_full,7,"[""mqtt.protoname"", ""mqtt.conack.flags"", ""mqtt.topic"", ""tcp.flags"", ""tcp.seq"", ""tcp.len"", ""tcp.ack""]",1.0000,1.0000,1.0000,1.0000,2.0420,0.1357,90.2300

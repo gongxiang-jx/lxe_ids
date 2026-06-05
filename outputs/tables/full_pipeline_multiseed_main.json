@@ -1,0 +1,232 @@
+{
+  "ablation": "full_pipeline_multiseed",
+  "dataset": "main",
+  "tau": 0.9,
+  "alpha": 0.6,
+  "seeds": [
+    42,
+    2025,
+    2026
+  ],
+  "per_seed": [
+    {
+      "seed": 42,
+      "m_star": 18,
+      "r_star": 10,
+      "k_star": 10,
+      "score_mode": "balanced_score",
+      "r_features": [
+        "src_port",
+        "dst_port",
+        "duration",
+        "src_bytes",
+        "dst_bytes",
+        "conn_state",
+        "src_pkts",
+        "src_ip_bytes",
+        "dst_ip_bytes",
+        "dns_qtype"
+      ],
+      "topk_features": [
+        "src_ip_bytes",
+        "dst_port",
+        "dns_qtype",
+        "dst_ip_bytes",
+        "conn_state",
+        "src_pkts",
+        "src_port",
+        "duration",
+        "dst_bytes",
+        "src_bytes"
+      ],
+      "test_macro_f1": 0.997151,
+      "test_mcc": 0.994302,
+      "test_recall_attack": 0.998787,
+      "latency_ms_mean": 1.203289,
+      "latency_ms_std": 0.126814,
+      "model_size_mb": 1.4951,
+      "final_best_params": {
+        "num_leaves": 63,
+        "n_estimators": 300,
+        "max_depth": 6,
+        "learning_rate": 0.2
+      },
+      "prelim_best_cv_score": 0.9974814026881104,
+      "prelim_best_params": {
+        "num_leaves": 63,
+        "n_estimators": 300,
+        "max_depth": 6,
+        "learning_rate": 0.2
+      },
+      "elapsed_sec": 279.3
+    },
+    {
+      "seed": 2025,
+      "m_star": 18,
+      "r_star": 10,
+      "k_star": 10,
+      "score_mode": "balanced_score",
+      "r_features": [
+        "src_port",
+        "dst_port",
+        "duration",
+        "src_bytes",
+        "dst_bytes",
+        "conn_state",
+        "src_pkts",
+        "src_ip_bytes",
+        "dst_ip_bytes",
+        "dns_qtype"
+      ],
+      "topk_features": [
+        "src_ip_bytes",
+        "dns_qtype",
+        "dst_port",
+        "src_pkts",
+        "conn_state",
+        "dst_ip_bytes",
+        "src_port",
+        "duration",
+        "dst_bytes",
+        "src_bytes"
+      ],
+      "test_macro_f1": 0.99715,
+      "test_mcc": 0.994301,
+      "test_recall_attack": 0.998877,
+      "latency_ms_mean": 0.825911,
+      "latency_ms_std": 0.031335,
+      "model_size_mb": 0.9876,
+      "final_best_params": {
+        "num_leaves": 31,
+        "n_estimators": 300,
+        "max_depth": 6,
+        "learning_rate": 0.2
+      },
+      "prelim_best_cv_score": 0.9974427665350166,
+      "prelim_best_params": {
+        "num_leaves": 31,
+        "n_estimators": 300,
+        "max_depth": 6,
+        "learning_rate": 0.2
+      },
+      "elapsed_sec": 250.3
+    },
+    {
+      "seed": 2026,
+      "m_star": 18,
+      "r_star": 10,
+      "k_star": 10,
+      "score_mode": "balanced_score",
+      "r_features": [
+        "src_port",
+        "dst_port",
+        "duration",
+        "src_bytes",
+        "dst_bytes",
+        "conn_state",
+        "src_pkts",
+        "src_ip_bytes",
+        "dst_ip_bytes",
+        "dns_qtype"
+      ],
+      "topk_features": [
+        "src_ip_bytes",
+        "dst_port",
+        "dns_qtype",
+        "dst_ip_bytes",
+        "conn_state",
+        "src_pkts",
+        "src_port",
+        "duration",
+        "dst_bytes",
+        "src_bytes"
+      ],
+      "test_macro_f1": 0.997151,
+      "test_mcc": 0.994302,
+      "test_recall_attack": 0.998787,
+      "latency_ms_mean": 1.172833,
+      "latency_ms_std": 0.124652,
+      "model_size_mb": 1.4951,
+      "final_best_params": {
+        "num_leaves": 127,
+        "n_estimators": 300,
+        "max_depth": 6,
+        "learning_rate": 0.2
+      },
+      "prelim_best_cv_score": 0.9974814026881104,
+      "prelim_best_params": {
+        "num_leaves": 127,
+        "n_estimators": 300,
+        "max_depth": 6,
+        "learning_rate": 0.2
+      },
+      "elapsed_sec": 316.6
+    }
+  ],
+  "aggregate": {
+    "m_star": {
+      "values": [
+        18,
+        18,
+        18
+      ],
+      "all_equal": true
+    },
+    "r_star": {
+      "values": [
+        10,
+        10,
+        10
+      ],
+      "all_equal": true
+    },
+    "k_star": {
+      "values": [
+        10,
+        10,
+        10
+      ],
+      "all_equal": true
+    },
+    "test_macro_f1": {
+      "mean": 0.997151,
+      "std": 1e-06,
+      "min": 0.99715,
+      "max": 0.997151
+    },
+    "topk_feature_set_jaccard": {
+      "min_pairwise": 1.0,
+      "mean_pairwise": 1.0,
+      "all_identical": true
+    },
+    "topk_feature_set_overlap_note": "Pairwise Jaccard similarity across seeds' Top-k* feature sets."
+  },
+  "regression_anchor": {
+    "seed42_matches_canonical": true,
+    "canonical": {
+      "m_star": 18,
+      "r_star": 10,
+      "k_star": 10,
+      "test_macro_f1": 0.9972
+    },
+    "observed_seed42": {
+      "m_star": 18,
+      "r_star": 10,
+      "k_star": 10,
+      "test_macro_f1": 0.997151,
+      "topk_features": [
+        "src_ip_bytes",
+        "dst_port",
+        "dns_qtype",
+        "dst_ip_bytes",
+        "conn_state",
+        "src_pkts",
+        "src_port",
+        "duration",
+        "dst_bytes",
+        "src_bytes"
+      ]
+    }
+  },
+  "test_used_once": true
+}

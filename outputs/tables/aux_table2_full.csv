@@ -1,0 +1,2 @@
+Model,n_features,Accuracy,Precision_attack,Recall_attack,F1_attack,Macro_F1,MCC,ROC_AUC,PR_AUC,Latency_ms_mean,Latency_ms_std,Model_size_MB,Feature_reduction_ratio
+LXE-IDS,10,0.901654,0.882517,0.947521,0.913864,0.899638,0.802356,0.979576,0.985048,0.838911,0.009027,0.881600,0.761900

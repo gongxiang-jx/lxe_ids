@@ -1,0 +1,4 @@
+variant,removed_features,k,macro_f1,attack_recall,normal_recall,fpr,accuracy,mcc,pr_auc,roc_auc,ece_before,ece_after,latency_ms_mean,latency_ms_std,model_size_mb
+lxe_ids_baseline,None,7,1.0000,1.0000,1.0000,0.0000,1.0000,1.0000,1.000000,1.000000,0.000000,0.000000,2.042,0.192,0.136
+no_protoshortcut,"mqtt.protoname,mqtt.conack.flags,mqtt.topic",6,0.9137,0.9635,0.8286,0.1714,0.9431,0.8286,0.9977,0.9887,0.034272,0.002325,1.027,0.188,1.438
+no_port_ablation,"src_port,dst_port",8,0.9950,0.9979,NA,NA,NA,0.9900,0.9999,0.9997,0.001415,0.000700,1.517,0.264,1.262

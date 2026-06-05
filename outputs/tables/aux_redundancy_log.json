@@ -1,0 +1,2643 @@
+[
+  {
+    "pair": [
+      "ackdat",
+      "ct_state_ttl"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.112084,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "ackdat": 0.23176735435411144,
+      "ct_state_ttl": 0.35885037379768603
+    }
+  },
+  {
+    "pair": [
+      "ackdat",
+      "dbytes"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.007543,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "ackdat": 0.23176735435411144,
+      "dbytes": 0.3705138125350127
+    }
+  },
+  {
+    "pair": [
+      "ackdat",
+      "dinpkt"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.089283,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "ackdat": 0.23176735435411144,
+      "dinpkt": 0.29604207394025117
+    }
+  },
+  {
+    "pair": [
+      "ackdat",
+      "dload"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.132781,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "ackdat": 0.23176735435411144,
+      "dload": 0.27722836825104924
+    }
+  },
+  {
+    "pair": [
+      "ackdat",
+      "dmean"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.053493,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "ackdat": 0.23176735435411144,
+      "dmean": 0.312191567264426
+    }
+  },
+  {
+    "pair": [
+      "ackdat",
+      "dpkts"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.023951,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "ackdat": 0.23176735435411144,
+      "dpkts": 0.27456142578102316
+    }
+  },
+  {
+    "pair": [
+      "ackdat",
+      "dttl"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.78761,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "ackdat": 0.23176735435411144,
+      "dttl": 0.35277812258834707
+    }
+  },
+  {
+    "pair": [
+      "ackdat",
+      "dur"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.050691,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "ackdat": 0.23176735435411144,
+      "dur": 0.33648468566790557
+    }
+  },
+  {
+    "pair": [
+      "ackdat",
+      "rate"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.292923,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "ackdat": 0.23176735435411144,
+      "rate": 0.3505928161085734
+    }
+  },
+  {
+    "pair": [
+      "ackdat",
+      "sbytes"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.042801,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "ackdat": 0.23176735435411144,
+      "sbytes": 0.463565790239467
+    }
+  },
+  {
+    "pair": [
+      "ackdat",
+      "sinpkt"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.055358,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "ackdat": 0.23176735435411144,
+      "sinpkt": 0.24626552925251022
+    }
+  },
+  {
+    "pair": [
+      "ackdat",
+      "sjit"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.13142,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "ackdat": 0.23176735435411144,
+      "sjit": 0.20410903969596417
+    }
+  },
+  {
+    "pair": [
+      "ackdat",
+      "sload"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.197849,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "ackdat": 0.23176735435411144,
+      "sload": 0.3427500609459979
+    }
+  },
+  {
+    "pair": [
+      "ackdat",
+      "smean"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.158057,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "ackdat": 0.23176735435411144,
+      "smean": 0.3346914469277398
+    }
+  },
+  {
+    "pair": [
+      "ackdat",
+      "sttl"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.035222,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "ackdat": 0.23176735435411144,
+      "sttl": 0.38691026218520874
+    }
+  },
+  {
+    "pair": [
+      "ackdat",
+      "synack"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.795244,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "ackdat": 0.23176735435411144,
+      "synack": 0.23297940883637946
+    }
+  },
+  {
+    "pair": [
+      "ackdat",
+      "tcprtt"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.943751,
+    "tau": 0.9,
+    "decision": "dropped",
+    "dropped_feature": "ackdat",
+    "kept_feature": "tcprtt",
+    "mi_scores": {
+      "ackdat": 0.23176735435411144,
+      "tcprtt": 0.23384811558250895
+    }
+  },
+  {
+    "pair": [
+      "ct_state_ttl",
+      "dbytes"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.087704,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "ct_state_ttl": 0.35885037379768603,
+      "dbytes": 0.3705138125350127
+    }
+  },
+  {
+    "pair": [
+      "ct_state_ttl",
+      "dinpkt"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.043876,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "ct_state_ttl": 0.35885037379768603,
+      "dinpkt": 0.29604207394025117
+    }
+  },
+  {
+    "pair": [
+      "ct_state_ttl",
+      "dload"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.373569,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "ct_state_ttl": 0.35885037379768603,
+      "dload": 0.27722836825104924
+    }
+  },
+  {
+    "pair": [
+      "ct_state_ttl",
+      "dmean"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.46389,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "ct_state_ttl": 0.35885037379768603,
+      "dmean": 0.312191567264426
+    }
+  },
+  {
+    "pair": [
+      "ct_state_ttl",
+      "dpkts"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.146754,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "ct_state_ttl": 0.35885037379768603,
+      "dpkts": 0.27456142578102316
+    }
+  },
+  {
+    "pair": [
+      "ct_state_ttl",
+      "dttl"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.262694,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "ct_state_ttl": 0.35885037379768603,
+      "dttl": 0.35277812258834707
+    }
+  },
+  {
+    "pair": [
+      "ct_state_ttl",
+      "dur"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.184351,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "ct_state_ttl": 0.35885037379768603,
+      "dur": 0.33648468566790557
+    }
+  },
+  {
+    "pair": [
+      "ct_state_ttl",
+      "rate"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.432269,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "ct_state_ttl": 0.35885037379768603,
+      "rate": 0.3505928161085734
+    }
+  },
+  {
+    "pair": [
+      "ct_state_ttl",
+      "sbytes"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.011617,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "ct_state_ttl": 0.35885037379768603,
+      "sbytes": 0.463565790239467
+    }
+  },
+  {
+    "pair": [
+      "ct_state_ttl",
+      "sinpkt"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.102866,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "ct_state_ttl": 0.35885037379768603,
+      "sinpkt": 0.24626552925251022
+    }
+  },
+  {
+    "pair": [
+      "ct_state_ttl",
+      "sjit"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.037727,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "ct_state_ttl": 0.35885037379768603,
+      "sjit": 0.20410903969596417
+    }
+  },
+  {
+    "pair": [
+      "ct_state_ttl",
+      "sload"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.29067,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "ct_state_ttl": 0.35885037379768603,
+      "sload": 0.3427500609459979
+    }
+  },
+  {
+    "pair": [
+      "ct_state_ttl",
+      "smean"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.068618,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "ct_state_ttl": 0.35885037379768603,
+      "smean": 0.3346914469277398
+    }
+  },
+  {
+    "pair": [
+      "ct_state_ttl",
+      "sttl"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.672703,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "ct_state_ttl": 0.35885037379768603,
+      "sttl": 0.38691026218520874
+    }
+  },
+  {
+    "pair": [
+      "ct_state_ttl",
+      "synack"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.10543,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "ct_state_ttl": 0.35885037379768603,
+      "synack": 0.23297940883637946
+    }
+  },
+  {
+    "pair": [
+      "ct_state_ttl",
+      "tcprtt"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.114667,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "ct_state_ttl": 0.35885037379768603,
+      "tcprtt": 0.23384811558250895
+    }
+  },
+  {
+    "pair": [
+      "dbytes",
+      "dinpkt"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.00778,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dbytes": 0.3705138125350127,
+      "dinpkt": 0.29604207394025117
+    }
+  },
+  {
+    "pair": [
+      "dbytes",
+      "dload"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.103511,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dbytes": 0.3705138125350127,
+      "dload": 0.27722836825104924
+    }
+  },
+  {
+    "pair": [
+      "dbytes",
+      "dmean"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.415918,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dbytes": 0.3705138125350127,
+      "dmean": 0.312191567264426
+    }
+  },
+  {
+    "pair": [
+      "dbytes",
+      "dpkts"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.972633,
+    "tau": 0.9,
+    "decision": "dropped",
+    "dropped_feature": "dpkts",
+    "kept_feature": "dbytes",
+    "mi_scores": {
+      "dbytes": 0.3705138125350127,
+      "dpkts": 0.27456142578102316
+    }
+  },
+  {
+    "pair": [
+      "dbytes",
+      "dttl"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.023853,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dbytes": 0.3705138125350127,
+      "dttl": 0.35277812258834707
+    }
+  },
+  {
+    "pair": [
+      "dbytes",
+      "dur"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.145825,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dbytes": 0.3705138125350127,
+      "dur": 0.33648468566790557
+    }
+  },
+  {
+    "pair": [
+      "dbytes",
+      "rate"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.05893,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dbytes": 0.3705138125350127,
+      "rate": 0.3505928161085734
+    }
+  },
+  {
+    "pair": [
+      "dbytes",
+      "sbytes"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.009812,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dbytes": 0.3705138125350127,
+      "sbytes": 0.463565790239467
+    }
+  },
+  {
+    "pair": [
+      "dbytes",
+      "sinpkt"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.013501,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dbytes": 0.3705138125350127,
+      "sinpkt": 0.24626552925251022
+    }
+  },
+  {
+    "pair": [
+      "dbytes",
+      "sjit"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.002574,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dbytes": 0.3705138125350127,
+      "sjit": 0.20410903969596417
+    }
+  },
+  {
+    "pair": [
+      "dbytes",
+      "sload"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.040033,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dbytes": 0.3705138125350127,
+      "sload": 0.3427500609459979
+    }
+  },
+  {
+    "pair": [
+      "dbytes",
+      "smean"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.036624,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dbytes": 0.3705138125350127,
+      "smean": 0.3346914469277398
+    }
+  },
+  {
+    "pair": [
+      "dbytes",
+      "sttl"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.134385,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dbytes": 0.3705138125350127,
+      "sttl": 0.38691026218520874
+    }
+  },
+  {
+    "pair": [
+      "dbytes",
+      "synack"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.000728,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dbytes": 0.3705138125350127,
+      "synack": 0.23297940883637946
+    }
+  },
+  {
+    "pair": [
+      "dbytes",
+      "tcprtt"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.004244,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dbytes": 0.3705138125350127,
+      "tcprtt": 0.23384811558250895
+    }
+  },
+  {
+    "pair": [
+      "dinpkt",
+      "dload"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.024706,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dinpkt": 0.29604207394025117,
+      "dload": 0.27722836825104924
+    }
+  },
+  {
+    "pair": [
+      "dinpkt",
+      "dmean"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.014889,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dinpkt": 0.29604207394025117,
+      "dmean": 0.312191567264426
+    }
+  },
+  {
+    "pair": [
+      "dinpkt",
+      "dttl"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.099705,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dinpkt": 0.29604207394025117,
+      "dttl": 0.35277812258834707
+    }
+  },
+  {
+    "pair": [
+      "dinpkt",
+      "dur"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.153124,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dinpkt": 0.29604207394025117,
+      "dur": 0.33648468566790557
+    }
+  },
+  {
+    "pair": [
+      "dinpkt",
+      "rate"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.052211,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dinpkt": 0.29604207394025117,
+      "rate": 0.3505928161085734
+    }
+  },
+  {
+    "pair": [
+      "dinpkt",
+      "sbytes"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 2e-06,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dinpkt": 0.29604207394025117,
+      "sbytes": 0.463565790239467
+    }
+  },
+  {
+    "pair": [
+      "dinpkt",
+      "sinpkt"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.095281,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dinpkt": 0.29604207394025117,
+      "sinpkt": 0.24626552925251022
+    }
+  },
+  {
+    "pair": [
+      "dinpkt",
+      "sjit"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.681346,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dinpkt": 0.29604207394025117,
+      "sjit": 0.20410903969596417
+    }
+  },
+  {
+    "pair": [
+      "dinpkt",
+      "sload"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.035272,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dinpkt": 0.29604207394025117,
+      "sload": 0.3427500609459979
+    }
+  },
+  {
+    "pair": [
+      "dinpkt",
+      "smean"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.005345,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dinpkt": 0.29604207394025117,
+      "smean": 0.3346914469277398
+    }
+  },
+  {
+    "pair": [
+      "dinpkt",
+      "sttl"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.001789,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dinpkt": 0.29604207394025117,
+      "sttl": 0.38691026218520874
+    }
+  },
+  {
+    "pair": [
+      "dinpkt",
+      "synack"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.092046,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dinpkt": 0.29604207394025117,
+      "synack": 0.23297940883637946
+    }
+  },
+  {
+    "pair": [
+      "dinpkt",
+      "tcprtt"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.095738,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dinpkt": 0.29604207394025117,
+      "tcprtt": 0.23384811558250895
+    }
+  },
+  {
+    "pair": [
+      "dload",
+      "dmean"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.547793,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dload": 0.27722836825104924,
+      "dmean": 0.312191567264426
+    }
+  },
+  {
+    "pair": [
+      "dload",
+      "dttl"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.11697,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dload": 0.27722836825104924,
+      "dttl": 0.35277812258834707
+    }
+  },
+  {
+    "pair": [
+      "dload",
+      "dur"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.050479,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dload": 0.27722836825104924,
+      "dur": 0.33648468566790557
+    }
+  },
+  {
+    "pair": [
+      "dload",
+      "rate"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.152733,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dload": 0.27722836825104924,
+      "rate": 0.3505928161085734
+    }
+  },
+  {
+    "pair": [
+      "dload",
+      "sbytes"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.007801,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dload": 0.27722836825104924,
+      "sbytes": 0.463565790239467
+    }
+  },
+  {
+    "pair": [
+      "dload",
+      "sinpkt"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.0376,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dload": 0.27722836825104924,
+      "sinpkt": 0.24626552925251022
+    }
+  },
+  {
+    "pair": [
+      "dload",
+      "sjit"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.029462,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dload": 0.27722836825104924,
+      "sjit": 0.20410903969596417
+    }
+  },
+  {
+    "pair": [
+      "dload",
+      "sload"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.105995,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dload": 0.27722836825104924,
+      "sload": 0.3427500609459979
+    }
+  },
+  {
+    "pair": [
+      "dload",
+      "smean"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.083835,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dload": 0.27722836825104924,
+      "smean": 0.3346914469277398
+    }
+  },
+  {
+    "pair": [
+      "dload",
+      "sttl"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.397763,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dload": 0.27722836825104924,
+      "sttl": 0.38691026218520874
+    }
+  },
+  {
+    "pair": [
+      "dload",
+      "synack"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.126887,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dload": 0.27722836825104924,
+      "synack": 0.23297940883637946
+    }
+  },
+  {
+    "pair": [
+      "dload",
+      "tcprtt"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.136925,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dload": 0.27722836825104924,
+      "tcprtt": 0.23384811558250895
+    }
+  },
+  {
+    "pair": [
+      "dmean",
+      "dttl"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.141447,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dmean": 0.312191567264426,
+      "dttl": 0.35277812258834707
+    }
+  },
+  {
+    "pair": [
+      "dmean",
+      "dur"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.02625,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dmean": 0.312191567264426,
+      "dur": 0.33648468566790557
+    }
+  },
+  {
+    "pair": [
+      "dmean",
+      "rate"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.272928,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dmean": 0.312191567264426,
+      "rate": 0.3505928161085734
+    }
+  },
+  {
+    "pair": [
+      "dmean",
+      "sbytes"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.005186,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dmean": 0.312191567264426,
+      "sbytes": 0.463565790239467
+    }
+  },
+  {
+    "pair": [
+      "dmean",
+      "sinpkt"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.061085,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dmean": 0.312191567264426,
+      "sinpkt": 0.24626552925251022
+    }
+  },
+  {
+    "pair": [
+      "dmean",
+      "sjit"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.000686,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dmean": 0.312191567264426,
+      "sjit": 0.20410903969596417
+    }
+  },
+  {
+    "pair": [
+      "dmean",
+      "sload"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.186038,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dmean": 0.312191567264426,
+      "sload": 0.3427500609459979
+    }
+  },
+  {
+    "pair": [
+      "dmean",
+      "smean"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.091343,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dmean": 0.312191567264426,
+      "smean": 0.3346914469277398
+    }
+  },
+  {
+    "pair": [
+      "dmean",
+      "sttl"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.551072,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dmean": 0.312191567264426,
+      "sttl": 0.38691026218520874
+    }
+  },
+  {
+    "pair": [
+      "dmean",
+      "synack"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.035472,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dmean": 0.312191567264426,
+      "synack": 0.23297940883637946
+    }
+  },
+  {
+    "pair": [
+      "dmean",
+      "tcprtt"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.046629,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dmean": 0.312191567264426,
+      "tcprtt": 0.23384811558250895
+    }
+  },
+  {
+    "pair": [
+      "dttl",
+      "dur"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.045109,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dttl": 0.35277812258834707,
+      "dur": 0.33648468566790557
+    }
+  },
+  {
+    "pair": [
+      "dttl",
+      "rate"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.414932,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dttl": 0.35277812258834707,
+      "rate": 0.3505928161085734
+    }
+  },
+  {
+    "pair": [
+      "dttl",
+      "sbytes"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.062308,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dttl": 0.35277812258834707,
+      "sbytes": 0.463565790239467
+    }
+  },
+  {
+    "pair": [
+      "dttl",
+      "sinpkt"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.081857,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dttl": 0.35277812258834707,
+      "sinpkt": 0.24626552925251022
+    }
+  },
+  {
+    "pair": [
+      "dttl",
+      "sjit"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.147677,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dttl": 0.35277812258834707,
+      "sjit": 0.20410903969596417
+    }
+  },
+  {
+    "pair": [
+      "dttl",
+      "sload"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.280513,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dttl": 0.35277812258834707,
+      "sload": 0.3427500609459979
+    }
+  },
+  {
+    "pair": [
+      "dttl",
+      "smean"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.193103,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dttl": 0.35277812258834707,
+      "smean": 0.3346914469277398
+    }
+  },
+  {
+    "pair": [
+      "dttl",
+      "sttl"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.031131,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dttl": 0.35277812258834707,
+      "sttl": 0.38691026218520874
+    }
+  },
+  {
+    "pair": [
+      "dttl",
+      "synack"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.755242,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dttl": 0.35277812258834707,
+      "synack": 0.23297940883637946
+    }
+  },
+  {
+    "pair": [
+      "dttl",
+      "tcprtt"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.813607,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dttl": 0.35277812258834707,
+      "tcprtt": 0.23384811558250895
+    }
+  },
+  {
+    "pair": [
+      "dur",
+      "rate"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.120672,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dur": 0.33648468566790557,
+      "rate": 0.3505928161085734
+    }
+  },
+  {
+    "pair": [
+      "dur",
+      "sbytes"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.199254,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dur": 0.33648468566790557,
+      "sbytes": 0.463565790239467
+    }
+  },
+  {
+    "pair": [
+      "dur",
+      "sinpkt"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.079497,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dur": 0.33648468566790557,
+      "sinpkt": 0.24626552925251022
+    }
+  },
+  {
+    "pair": [
+      "dur",
+      "sjit"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.14284,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dur": 0.33648468566790557,
+      "sjit": 0.20410903969596417
+    }
+  },
+  {
+    "pair": [
+      "dur",
+      "sload"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.0815,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dur": 0.33648468566790557,
+      "sload": 0.3427500609459979
+    }
+  },
+  {
+    "pair": [
+      "dur",
+      "smean"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.090555,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dur": 0.33648468566790557,
+      "smean": 0.3346914469277398
+    }
+  },
+  {
+    "pair": [
+      "dur",
+      "sttl"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.011047,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dur": 0.33648468566790557,
+      "sttl": 0.38691026218520874
+    }
+  },
+  {
+    "pair": [
+      "dur",
+      "synack"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.050794,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dur": 0.33648468566790557,
+      "synack": 0.23297940883637946
+    }
+  },
+  {
+    "pair": [
+      "dur",
+      "tcprtt"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.053556,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "dur": 0.33648468566790557,
+      "tcprtt": 0.23384811558250895
+    }
+  },
+  {
+    "pair": [
+      "rate",
+      "sbytes"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.028184,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "rate": 0.3505928161085734,
+      "sbytes": 0.463565790239467
+    }
+  },
+  {
+    "pair": [
+      "rate",
+      "sinpkt"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.075332,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "rate": 0.3505928161085734,
+      "sinpkt": 0.24626552925251022
+    }
+  },
+  {
+    "pair": [
+      "rate",
+      "sjit"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.063167,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "rate": 0.3505928161085734,
+      "sjit": 0.20410903969596417
+    }
+  },
+  {
+    "pair": [
+      "rate",
+      "sload"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.603949,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "rate": 0.3505928161085734,
+      "sload": 0.3427500609459979
+    }
+  },
+  {
+    "pair": [
+      "rate",
+      "smean"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.112986,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "rate": 0.3505928161085734,
+      "smean": 0.3346914469277398
+    }
+  },
+  {
+    "pair": [
+      "rate",
+      "sttl"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.406126,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "rate": 0.3505928161085734,
+      "sttl": 0.38691026218520874
+    }
+  },
+  {
+    "pair": [
+      "rate",
+      "synack"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.282791,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "rate": 0.3505928161085734,
+      "synack": 0.23297940883637946
+    }
+  },
+  {
+    "pair": [
+      "rate",
+      "tcprtt"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.303631,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "rate": 0.3505928161085734,
+      "tcprtt": 0.23384811558250895
+    }
+  },
+  {
+    "pair": [
+      "sbytes",
+      "sinpkt"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.006506,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "sbytes": 0.463565790239467,
+      "sinpkt": 0.24626552925251022
+    }
+  },
+  {
+    "pair": [
+      "sbytes",
+      "sjit"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.002039,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "sbytes": 0.463565790239467,
+      "sjit": 0.20410903969596417
+    }
+  },
+  {
+    "pair": [
+      "sbytes",
+      "sload"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.018132,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "sbytes": 0.463565790239467,
+      "sload": 0.3427500609459979
+    }
+  },
+  {
+    "pair": [
+      "sbytes",
+      "smean"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.230895,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "sbytes": 0.463565790239467,
+      "smean": 0.3346914469277398
+    }
+  },
+  {
+    "pair": [
+      "sbytes",
+      "sttl"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.021221,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "sbytes": 0.463565790239467,
+      "sttl": 0.38691026218520874
+    }
+  },
+  {
+    "pair": [
+      "sbytes",
+      "synack"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.038244,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "sbytes": 0.463565790239467,
+      "synack": 0.23297940883637946
+    }
+  },
+  {
+    "pair": [
+      "sbytes",
+      "tcprtt"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.042688,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "sbytes": 0.463565790239467,
+      "tcprtt": 0.23384811558250895
+    }
+  },
+  {
+    "pair": [
+      "sinpkt",
+      "sjit"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.049131,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "sinpkt": 0.24626552925251022,
+      "sjit": 0.20410903969596417
+    }
+  },
+  {
+    "pair": [
+      "sinpkt",
+      "sload"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.048259,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "sinpkt": 0.24626552925251022,
+      "sload": 0.3427500609459979
+    }
+  },
+  {
+    "pair": [
+      "sinpkt",
+      "smean"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.051693,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "sinpkt": 0.24626552925251022,
+      "smean": 0.3346914469277398
+    }
+  },
+  {
+    "pair": [
+      "sinpkt",
+      "sttl"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.206199,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "sinpkt": 0.24626552925251022,
+      "sttl": 0.38691026218520874
+    }
+  },
+  {
+    "pair": [
+      "sinpkt",
+      "synack"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.053008,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "sinpkt": 0.24626552925251022,
+      "synack": 0.23297940883637946
+    }
+  },
+  {
+    "pair": [
+      "sinpkt",
+      "tcprtt"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.057144,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "sinpkt": 0.24626552925251022,
+      "tcprtt": 0.23384811558250895
+    }
+  },
+  {
+    "pair": [
+      "sjit",
+      "sload"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.042259,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "sjit": 0.20410903969596417,
+      "sload": 0.3427500609459979
+    }
+  },
+  {
+    "pair": [
+      "sjit",
+      "smean"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.004927,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "sjit": 0.20410903969596417,
+      "smean": 0.3346914469277398
+    }
+  },
+  {
+    "pair": [
+      "sjit",
+      "sttl"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.024502,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "sjit": 0.20410903969596417,
+      "sttl": 0.38691026218520874
+    }
+  },
+  {
+    "pair": [
+      "sjit",
+      "synack"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.133349,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "sjit": 0.20410903969596417,
+      "synack": 0.23297940883637946
+    }
+  },
+  {
+    "pair": [
+      "sjit",
+      "tcprtt"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.139755,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "sjit": 0.20410903969596417,
+      "tcprtt": 0.23384811558250895
+    }
+  },
+  {
+    "pair": [
+      "sload",
+      "smean"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.221533,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "sload": 0.3427500609459979,
+      "smean": 0.3346914469277398
+    }
+  },
+  {
+    "pair": [
+      "sload",
+      "sttl"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.275341,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "sload": 0.3427500609459979,
+      "sttl": 0.38691026218520874
+    }
+  },
+  {
+    "pair": [
+      "sload",
+      "synack"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.191016,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "sload": 0.3427500609459979,
+      "synack": 0.23297940883637946
+    }
+  },
+  {
+    "pair": [
+      "sload",
+      "tcprtt"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.205088,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "sload": 0.3427500609459979,
+      "tcprtt": 0.23384811558250895
+    }
+  },
+  {
+    "pair": [
+      "smean",
+      "sttl"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.009269,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "smean": 0.3346914469277398,
+      "sttl": 0.38691026218520874
+    }
+  },
+  {
+    "pair": [
+      "smean",
+      "synack"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.150872,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "smean": 0.3346914469277398,
+      "synack": 0.23297940883637946
+    }
+  },
+  {
+    "pair": [
+      "smean",
+      "tcprtt"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.162898,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "smean": 0.3346914469277398,
+      "tcprtt": 0.23384811558250895
+    }
+  },
+  {
+    "pair": [
+      "sttl",
+      "synack"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.045883,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "sttl": 0.38691026218520874,
+      "synack": 0.23297940883637946
+    }
+  },
+  {
+    "pair": [
+      "sttl",
+      "tcprtt"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.042988,
+    "tau": 0.9,
+    "decision": "kept",
+    "dropped_feature": null,
+    "kept_feature": null,
+    "mi_scores": {
+      "sttl": 0.38691026218520874,
+      "tcprtt": 0.23384811558250895
+    }
+  },
+  {
+    "pair": [
+      "synack",
+      "tcprtt"
+    ],
+    "feature_i_type": "numeric",
+    "feature_j_type": "numeric",
+    "type_pair": "numeric_numeric",
+    "metric_name": "pearson",
+    "metric_value": 0.950986,
+    "tau": 0.9,
+    "decision": "dropped",
+    "dropped_feature": "synack",
+    "kept_feature": "tcprtt",
+    "mi_scores": {
+      "synack": 0.23297940883637946,
+      "tcprtt": 0.23384811558250895
+    }
+  }
+]

@@ -1,0 +1,88 @@
+{
+  "dataset_key": "aux",
+  "k_star": 10,
+  "selected_features": [
+    "sttl",
+    "sbytes",
+    "smean",
+    "ct_state_ttl",
+    "dload",
+    "dbytes",
+    "dmean",
+    "tcprtt",
+    "sinpkt",
+    "sload"
+  ],
+  "n_train_samples": 123770,
+  "n_test_samples": 82332,
+  "training_summary": {
+    "best_params": {
+      "num_leaves": 63,
+      "n_estimators": 200,
+      "max_depth": 6,
+      "learning_rate": 0.2
+    },
+    "best_cv_score": 0.9313062631419028,
+    "training_time_sec": 113.81,
+    "n_iter": 20,
+    "cv": 3,
+    "scoring": "f1_macro",
+    "n_features": 10,
+    "n_samples": 123770,
+    "feature_columns": [
+      "sttl",
+      "sbytes",
+      "smean",
+      "ct_state_ttl",
+      "dload",
+      "dbytes",
+      "dmean",
+      "tcprtt",
+      "sinpkt",
+      "sload"
+    ]
+  },
+  "test_metrics": {
+    "accuracy": 0.9016542778020696,
+    "precision_attack": 0.8825173101025251,
+    "recall_attack": 0.9475205153092738,
+    "f1_attack": 0.9138644511345383,
+    "macro_f1": 0.8996375368422298,
+    "mcc": 0.8023555861857494,
+    "roc_auc": 0.9795756058604268,
+    "pr_auc": 0.985048149653974
+  },
+  "confusion_matrix": {
+    "tn": 31282,
+    "fp": 5718,
+    "fn": 2379,
+    "tp": 42953
+  },
+  "latency_val_select": {
+    "mean_ms": 0.83891110908654,
+    "std_ms": 0.009027172740698653,
+    "n_repetitions": 10,
+    "n_kept_after_warmup": 9,
+    "n_jobs": 1,
+    "raw_measurements_ms": [
+      1.0925999958999455,
+      0.8587999909650534,
+      0.8463000121992081,
+      0.8309000113513321,
+      0.836499995784834,
+      0.8348999836016446,
+      0.8442999969702214,
+      0.8377000049222261,
+      0.8336999744642526,
+      0.8271000115200877
+    ]
+  },
+  "model_size_mb": 0.8816,
+  "model_path": "outputs\\models\\final_lgbm_aux.joblib",
+  "feature_reduction": {
+    "original_features": 42,
+    "selected_features": 10,
+    "reduction_ratio": 0.7619
+  },
+  "test_used_once": true
+}

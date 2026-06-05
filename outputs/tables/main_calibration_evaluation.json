@@ -1,0 +1,34 @@
+{
+  "dataset_key": "main",
+  "method": "isotonic",
+  "selection": {
+    "selected_method": "isotonic",
+    "oof_results": {
+      "platt": {
+        "oof_ece": 0.0021094375690361685,
+        "oof_brier": 0.0013570321036711329,
+        "n_folds": 3
+      },
+      "isotonic": {
+        "oof_ece": 0.00043425780191866793,
+        "oof_brier": 0.0012931913953955908,
+        "n_folds": 3
+      }
+    },
+    "n_folds": 3
+  },
+  "test_metrics": {
+    "ece_before": 0.0014620536691271342,
+    "ece_after": 0.0006357491090463171,
+    "ece_improvement": 0.000826304560080817,
+    "brier_before": 0.0016861325360862862,
+    "brier_after": 0.001523152502045377,
+    "brier_improvement": 0.00016298003404090927,
+    "n_test_samples": 28572,
+    "n_bins": 10,
+    "ece_strategy": "uniform"
+  },
+  "val_calib_size": 19048,
+  "calibrator_path": "outputs\\models\\calibrator_main_isotonic.joblib",
+  "test_used_for": "ECE/Brier evaluation ONLY (not method selection or fitting)"
+}

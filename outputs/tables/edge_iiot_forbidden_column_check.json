@@ -1,0 +1,128 @@
+[
+  {
+    "field": "frame.time",
+    "present_in_raw": true,
+    "removed": true,
+    "reason": "Timestamp field (segment contains 'time', not whitelisted)",
+    "if_kept_why": ""
+  },
+  {
+    "field": "ip.src_host",
+    "present_in_raw": true,
+    "removed": true,
+    "reason": "IP address field (segment match: 'ip' + one of src/dst/addr/host)",
+    "if_kept_why": ""
+  },
+  {
+    "field": "ip.dst_host",
+    "present_in_raw": true,
+    "removed": true,
+    "reason": "IP address field (segment match: 'ip' + one of src/dst/addr/host)",
+    "if_kept_why": ""
+  },
+  {
+    "field": "arp.src.proto_ipv4",
+    "present_in_raw": true,
+    "removed": true,
+    "reason": "ARP protocol IPv4/IPv6 address field",
+    "if_kept_why": ""
+  },
+  {
+    "field": "arp.dst.proto_ipv4",
+    "present_in_raw": true,
+    "removed": true,
+    "reason": "ARP protocol IPv4/IPv6 address field",
+    "if_kept_why": ""
+  },
+  {
+    "field": "http.file_data",
+    "present_in_raw": true,
+    "removed": true,
+    "reason": "HTTP raw data / URI field",
+    "if_kept_why": ""
+  },
+  {
+    "field": "http.request.full_uri",
+    "present_in_raw": true,
+    "removed": true,
+    "reason": "HTTP raw data / URI field",
+    "if_kept_why": ""
+  },
+  {
+    "field": "http.request.uri.query",
+    "present_in_raw": true,
+    "removed": true,
+    "reason": "HTTP raw data / URI field",
+    "if_kept_why": ""
+  },
+  {
+    "field": "icmp.transmit_timestamp",
+    "present_in_raw": true,
+    "removed": true,
+    "reason": "ICMP transmit timestamp field",
+    "if_kept_why": ""
+  },
+  {
+    "field": "tcp.options",
+    "present_in_raw": true,
+    "removed": true,
+    "reason": "High cardinality: unique_count=73139 > 1000",
+    "if_kept_why": ""
+  },
+  {
+    "field": "tcp.payload",
+    "present_in_raw": true,
+    "removed": true,
+    "reason": "Payload field (segment contains 'payload')",
+    "if_kept_why": ""
+  },
+  {
+    "field": "tcp.srcport",
+    "present_in_raw": true,
+    "removed": true,
+    "reason": "Port field (segment contains srcport/dstport) \u2014 leakage-prone",
+    "if_kept_why": ""
+  },
+  {
+    "field": "tcp.dstport",
+    "present_in_raw": true,
+    "removed": true,
+    "reason": "Port field (segment contains srcport/dstport) \u2014 leakage-prone",
+    "if_kept_why": ""
+  },
+  {
+    "field": "udp.port",
+    "present_in_raw": true,
+    "removed": true,
+    "reason": "UDP port field \u2014 leakage-prone",
+    "if_kept_why": ""
+  },
+  {
+    "field": "dns.qry.name",
+    "present_in_raw": true,
+    "removed": true,
+    "reason": "DNS query name \u2014 leakage-prone identifier",
+    "if_kept_why": ""
+  },
+  {
+    "field": "mqtt.msg",
+    "present_in_raw": true,
+    "removed": true,
+    "reason": "MQTT raw message payload field",
+    "if_kept_why": ""
+  },
+  {
+    "field": "Attack_label",
+    "present_in_raw": true,
+    "removed": true,
+    "reason": "binary label column",
+    "if_kept_why": ""
+  },
+  {
+    "field": "Attack_type",
+    "present_in_raw": true,
+    "removed": true,
+    "reason": "multiclass attack type column",
+    "if_kept_why": ""
+  }
+]

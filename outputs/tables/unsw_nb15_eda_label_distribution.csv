@@ -1,0 +1,7 @@
+split_source,label,count,percentage
+all,1,164673,63.9077
+all,0,93000,36.0923
+train,1,119341,68.0622
+train,0,56000,31.9378
+test,1,45332,55.06
+test,0,37000,44.94

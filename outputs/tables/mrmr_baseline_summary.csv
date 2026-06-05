@@ -1,0 +1,4 @@
+dataset,k,mrmr_macro_f1,lxe_macro_f1,f1_gap_mrmr_vs_lxe,mrmr_mcc,lxe_mcc,mrmr_latency_ms,lxe_latency_ms,jaccard_overlap_with_lxe
+main,10,0.9955,0.9972,-0.0017,0.9910,0.9943,1.0380,1.9700,0.2500
+aux,10,0.8829,0.8996,-0.0167,0.7719,0.8024,1.0470,0.8390,0.2500
+edge,7,1.0000,1.0000,0.0000,1.0000,1.0000,0.9530,2.0420,0.4000
