@@ -33,6 +33,7 @@ from __future__ import annotations
 
 import json
 import sys
+from itertools import combinations
 from pathlib import Path
 
 import matplotlib
@@ -41,7 +42,6 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from itertools import combinations
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import OrdinalEncoder
 
@@ -50,16 +50,16 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import config
+from day16_equal_budget_fs import pearson_only_redundancy_filter
+from evaluate import compute_detection_metrics
 from feature_selection import (
     adaptive_mi_filter,
     type_aware_redundancy_filter,
 )
 from final_model import train_final_lightgbm
-from evaluate import compute_detection_metrics
-from day16_equal_budget_fs import pearson_only_redundancy_filter
 
 LABEL = "label"
-SEED = 42
+SEEDS = [42, 123, 456, 789, 1024]
 G = 8                       # total redundant groups (=> 16 features, budget k=G)
 K = 6                       # categories per categorical feature
 N_SAMPLES = 9000
@@ -82,7 +82,7 @@ def _nonmonotone_permutation(k: int, rng: np.random.Generator) -> np.ndarray:
     return best
 
 
-def generate_dataset(n_cat: int, seed: int = SEED) -> tuple[pd.DataFrame, list[dict]]:
+def generate_dataset(n_cat: int, seed: int) -> tuple[pd.DataFrame, list[dict]]:
     """Build a labeled frame with n_cat categorical groups and G-n_cat numeric.
 
     Each group g contributes an independent term to the label logit, and ships a
@@ -170,13 +170,13 @@ def jaccard(a: list[str], b: list[str]) -> float:
     return len(sa & sb) / len(sa | sb)
 
 
-def run_setting(n_cat: int) -> dict:
-    df, registry = generate_dataset(n_cat)
+def run_setting(n_cat: int, seed: int) -> dict:
+    df, registry = generate_dataset(n_cat, seed=seed)
     type_lookup = {e["feature"]: e["final_type"] for e in registry}
     feat_cols = [c for c in df.columns if c != LABEL]
 
     train_df, test_df = train_test_split(
-        df, test_size=0.3, random_state=SEED, stratify=df[LABEL]
+        df, test_size=0.3, random_state=seed, stratify=df[LABEL]
     )
     X_train = train_df[feat_cols].reset_index(drop=True)
     y_train = train_df[LABEL].astype(int).reset_index(drop=True)
@@ -188,7 +188,7 @@ def run_setting(n_cat: int) -> dict:
     # the redundancy filter's behaviour on a given candidate space; the adaptive
     # MI threshold would otherwise drop a varying number of numeric vs.
     # categorical features and confound the single swept variable.
-    stage1 = adaptive_mi_filter(X_train, y_train, registry, random_state=SEED)
+    stage1 = adaptive_mi_filter(X_train, y_train, registry, random_state=seed)
     mi_scores = stage1["mi_scores"]
     candidates = list(feat_cols)
     cat_frac = categorical_pair_fraction(candidates, type_lookup)
@@ -209,7 +209,7 @@ def run_setting(n_cat: int) -> dict:
 
     def eval_set(sel: list[str]) -> float:
         model, _ = train_final_lightgbm(
-            Xtr_enc[sel], y_train, n_iter=12, cv=3, random_state=SEED,
+            Xtr_enc[sel], y_train, n_iter=12, cv=3, random_state=seed,
         )
         y_pred = model.predict(Xte_enc[sel])
         y_proba = model.predict_proba(Xte_enc[sel])[:, 1]
@@ -224,6 +224,7 @@ def run_setting(n_cat: int) -> dict:
         return len({s.split("_dup")[0] for s in sel})
 
     return {
+        "seed": seed,
         "n_cat_groups": n_cat,
         "categorical_pair_fraction": round(cat_frac, 4),
         "stage1_candidates": len(candidates),
@@ -242,46 +243,133 @@ def run_setting(n_cat: int) -> dict:
     }
 
 
+def _mean_std(values: list[float]) -> dict[str, float]:
+    arr = np.asarray(values, dtype=float)
+    return {
+        "mean": round(float(arr.mean()), 4),
+        "std": round(float(arr.std(ddof=0)), 4),
+    }
+
+
+def aggregate_by_n_cat(per_seed_rows: list[dict]) -> list[dict]:
+    grouped: dict[int, list[dict]] = {}
+    for row in per_seed_rows:
+        grouped.setdefault(row["n_cat_groups"], []).append(row)
+
+    summary = []
+    for n_cat in sorted(grouped):
+        rows = grouped[n_cat]
+        div = _mean_std([r["selection_divergence"] for r in rows])
+        gap = _mean_std([r["macro_f1_gap"] for r in rows])
+        f1_ta = _mean_std([r["macro_f1_type_aware"] for r in rows])
+        f1_fp = _mean_std([r["macro_f1_forced_pearson"] for r in rows])
+        cov_ta = _mean_std([r["groups_covered_type_aware"] for r in rows])
+        cov_fp = _mean_std([r["groups_covered_forced_pearson"] for r in rows])
+        fp_kept = _mean_std([r["forced_pearson_kept"] for r in rows])
+        ta_kept = _mean_std([r["type_aware_kept"] for r in rows])
+        summary.append({
+            "n_cat_groups": n_cat,
+            "categorical_pair_fraction": rows[0]["categorical_pair_fraction"],
+            "n_seeds": len(rows),
+            "forced_pearson_kept_mean": fp_kept["mean"],
+            "forced_pearson_kept_std": fp_kept["std"],
+            "type_aware_kept_mean": ta_kept["mean"],
+            "type_aware_kept_std": ta_kept["std"],
+            "groups_covered_type_aware_mean": cov_ta["mean"],
+            "groups_covered_type_aware_std": cov_ta["std"],
+            "groups_covered_forced_pearson_mean": cov_fp["mean"],
+            "groups_covered_forced_pearson_std": cov_fp["std"],
+            "selection_divergence_mean": div["mean"],
+            "selection_divergence_std": div["std"],
+            "macro_f1_type_aware_mean": f1_ta["mean"],
+            "macro_f1_type_aware_std": f1_ta["std"],
+            "macro_f1_forced_pearson_mean": f1_fp["mean"],
+            "macro_f1_forced_pearson_std": f1_fp["std"],
+            "macro_f1_gap_mean": gap["mean"],
+            "macro_f1_gap_std": gap["std"],
+        })
+    return summary
+
+
+def _plot_with_band(
+    ax,
+    xs: list[float],
+    mean: list[float],
+    std: list[float],
+    *,
+    color: str,
+    marker: str,
+    linestyle: str,
+    label: str,
+) -> None:
+    arr_mean = np.asarray(mean, dtype=float)
+    arr_std = np.asarray(std, dtype=float)
+    ax.plot(xs, arr_mean, marker=marker, linestyle=linestyle, color=color, label=label)
+    ax.fill_between(
+        xs,
+        arr_mean - arr_std,
+        arr_mean + arr_std,
+        color=color,
+        alpha=0.18,
+        linewidth=0,
+    )
+
+
 def main() -> int:
     sweep = [0, 2, 4, 6, 8]
-    rows = [run_setting(n) for n in sweep]
-    for r in rows:
+    per_seed_rows = [
+        run_setting(n_cat, seed)
+        for n_cat in sweep
+        for seed in SEEDS
+    ]
+    summary_rows = aggregate_by_n_cat(per_seed_rows)
+
+    for row in summary_rows:
         print(
-            f"n_cat={r['n_cat_groups']} catFrac={r['categorical_pair_fraction']:.2f} "
-            f"FPkept={r['forced_pearson_kept']} TAkept={r['type_aware_kept']} "
-            f"Jdiv={r['selection_divergence']:.2f} "
-            f"cover TA={r['groups_covered_type_aware']}/{G} FP={r['groups_covered_forced_pearson']}/{G} "
-            f"F1 TA={r['macro_f1_type_aware']:.4f} FP={r['macro_f1_forced_pearson']:.4f} "
-            f"gap={r['macro_f1_gap']:+.4f}"
+            f"n_cat={row['n_cat_groups']} catFrac={row['categorical_pair_fraction']:.2f} "
+            f"div={row['selection_divergence_mean']:.4f}±{row['selection_divergence_std']:.4f} "
+            f"gap={row['macro_f1_gap_mean']:+.4f}±{row['macro_f1_gap_std']:.4f} "
+            f"cover TA={row['groups_covered_type_aware_mean']:.2f}/{G} "
+            f"FP={row['groups_covered_forced_pearson_mean']:.2f}/{G}"
         )
 
     out = {
         "experiment": "synthetic_hypothesis_h",
-        "seed": SEED,
+        "seeds": SEEDS,
         "n_groups": G,
         "categories_per_categorical_feature": K,
         "n_samples": N_SAMPLES,
         "tau": TAU,
         "equal_budget_truncation": "MI-deterministic top-k (k=G)",
-        "rows": rows,
+        "per_seed_rows": per_seed_rows,
+        "summary_rows": summary_rows,
     }
     tbl_dir = config.OUTPUT_TABLE_DIR
     tbl_dir.mkdir(parents=True, exist_ok=True)
     (tbl_dir / "synth_hypothesis_h.json").write_text(
         json.dumps(out, indent=2), encoding="utf-8"
     )
-    pd.DataFrame([
-        {k: v for k, v in r.items() if not isinstance(v, list)} for r in rows
-    ]).to_csv(tbl_dir / "synth_hypothesis_h.csv", index=False)
 
-    # Figure: divergence and Macro-F1 gap vs categorical-pair fraction.
-    xs = [r["categorical_pair_fraction"] for r in rows]
-    div = [r["selection_divergence"] for r in rows]
-    gap = [r["macro_f1_gap"] for r in rows]
+    per_seed_df = pd.DataFrame([
+        {k: v for k, v in r.items() if not isinstance(v, list)} for r in per_seed_rows
+    ])
+    summary_df = pd.DataFrame(summary_rows)
+    per_seed_df.to_csv(tbl_dir / "synth_hypothesis_h_per_seed.csv", index=False)
+    summary_df.to_csv(tbl_dir / "synth_hypothesis_h.csv", index=False)
+
+    xs = [r["categorical_pair_fraction"] for r in summary_rows]
+    div_mean = [r["selection_divergence_mean"] for r in summary_rows]
+    div_std = [r["selection_divergence_std"] for r in summary_rows]
+    gap_mean = [r["macro_f1_gap_mean"] for r in summary_rows]
+    gap_std = [r["macro_f1_gap_std"] for r in summary_rows]
 
     fig, ax1 = plt.subplots(figsize=(6.4, 4.0))
     c1, c2 = "#1f4e79", "#b5651d"
-    ax1.plot(xs, div, "o-", color=c1, label="Selection divergence (1 - Jaccard)")
+    _plot_with_band(
+        ax1, xs, div_mean, div_std,
+        color=c1, marker="o", linestyle="-",
+        label="Selection divergence (1 - Jaccard)",
+    )
     ax1.set_xlabel("Categorical-pair fraction of post-Stage-1 candidates")
     ax1.set_ylabel("Selection divergence (1 - Jaccard)", color=c1)
     ax1.tick_params(axis="y", labelcolor=c1)
@@ -289,7 +377,11 @@ def main() -> int:
     ax1.grid(True, alpha=0.3)
 
     ax2 = ax1.twinx()
-    ax2.plot(xs, gap, "s--", color=c2, label="Macro-F1 gap (type-aware - forced-Pearson)")
+    _plot_with_band(
+        ax2, xs, gap_mean, gap_std,
+        color=c2, marker="s", linestyle="--",
+        label="Macro-F1 gap (type-aware - forced-Pearson)",
+    )
     ax2.set_ylabel("Macro-F1 gap (type-aware - forced-Pearson)", color=c2)
     ax2.tick_params(axis="y", labelcolor=c2)
     ax2.axhline(0.0, color=c2, lw=0.8, alpha=0.5)
@@ -297,17 +389,23 @@ def main() -> int:
     lines1, labels1 = ax1.get_legend_handles_labels()
     lines2, labels2 = ax2.get_legend_handles_labels()
     ax1.legend(lines1 + lines2, labels1 + labels2, loc="upper left", fontsize=8)
-    fig.suptitle("Hypothesis H: divergence and accuracy gap grow with categorical-pair fraction",
-                 fontsize=9)
     fig.tight_layout()
     fig_dir = config.OUTPUT_FIGURE_DIR
     fig_dir.mkdir(parents=True, exist_ok=True)
+    paper_fig_dir = ROOT / "paper" / "figures"
+    paper_fig_dir.mkdir(parents=True, exist_ok=True)
     for ext in ("png", "pdf"):
-        fig.savefig(fig_dir / f"figure_synth_hypothesis_h.{ext}", dpi=200, bbox_inches="tight")
+        out_path = fig_dir / f"figure_synth_hypothesis_h.{ext}"
+        fig.savefig(out_path, dpi=200, bbox_inches="tight")
+        paper_path = paper_fig_dir / f"figure_synth_hypothesis_h.{ext}"
+        paper_path.write_bytes(out_path.read_bytes())
     plt.close(fig)
 
     print(f"\nSaved: {tbl_dir / 'synth_hypothesis_h.json'}")
+    print(f"Saved: {tbl_dir / 'synth_hypothesis_h.csv'}")
+    print(f"Saved: {tbl_dir / 'synth_hypothesis_h_per_seed.csv'}")
     print(f"Saved: {fig_dir / 'figure_synth_hypothesis_h.png'}")
+    print(f"Copied: {paper_fig_dir / 'figure_synth_hypothesis_h.png'}")
     return 0
 
 
