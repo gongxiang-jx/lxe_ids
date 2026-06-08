@@ -47,7 +47,6 @@ def test_edge_output_paths_use_edge_prefix():
     """All Edge preprocessing output paths use edge_ prefix, not main_ / aux_."""
     source = inspect.getsource(preprocess.build_edge_dataset_splits)
 
-    # f-string patterns: "edge_{s_name}.csv" and "edge_preprocess_metadata.json"
     assert '"edge_"' in source or "'edge_'" in source or "edge_" in source
     assert "edge_preprocess_metadata.json" in source
     assert "main_train" not in source
@@ -67,7 +66,6 @@ def test_edge_eda_output_prefix_is_edge_iiot():
 
 def test_existing_main_aux_files_not_overwritten(tmp_path, monkeypatch):
     """Edge pipeline does not overwrite existing main/aux split files."""
-    # Create fake main/aux split files in tmp_path
     split_dir = tmp_path / "splits"
     split_dir.mkdir()
 
@@ -79,16 +77,12 @@ def test_existing_main_aux_files_not_overwritten(tmp_path, monkeypatch):
     main_hash_before = _sha256(main_train)
     aux_hash_before = _sha256(aux_train)
 
-    # Monkeypatch SPLIT_DIR
     monkeypatch.setattr(config, "SPLIT_DIR", split_dir)
 
-    # Monkeypatch ensure_dirs to avoid creating real directories
     monkeypatch.setattr(config, "ensure_dirs", lambda: None)
 
-    # Build synthetic data
     df = _make_synthetic_edge_df()
 
-    # Mock download_data functions
     def _mock_discover():
         return [{"path": str(tmp_path / "edge.csv"), "size": 100,
                  "sha256": "abc", "extension": ".csv"}]
@@ -106,17 +100,14 @@ def test_existing_main_aux_files_not_overwritten(tmp_path, monkeypatch):
         download_data, "select_and_load_edge_csv", _mock_select_and_load
     )
 
-    # Mock normalize_all_columns (identity since our test data is clean)
     def _mock_normalize_all(dataframe, label_candidates=None,
                             attack_type_candidates=None):
         mapping = {c: c for c in dataframe.columns}
         return dataframe.copy(), mapping, []
     monkeypatch.setattr(data_utils, "normalize_all_columns", _mock_normalize_all)
 
-    # Run Edge pipeline
     preprocess.build_edge_dataset_splits()
 
-    # Assert main/aux files unchanged
     assert _sha256(main_train) == main_hash_before, (
         "main_train.csv was modified by Edge pipeline"
     )
@@ -124,14 +115,12 @@ def test_existing_main_aux_files_not_overwritten(tmp_path, monkeypatch):
         "aux_train.csv was modified by Edge pipeline"
     )
 
-    # Assert edge output files exist
     assert (split_dir / "edge_train.csv").exists()
     assert (split_dir / "edge_val_select.csv").exists()
     assert (split_dir / "edge_val_calib.csv").exists()
     assert (split_dir / "edge_test.csv").exists()
     assert (split_dir / "edge_preprocess_metadata.json").exists()
 
-    # Verify edge metadata is valid JSON
     import json
     meta = json.loads(
         (split_dir / "edge_preprocess_metadata.json").read_text(encoding="utf-8")

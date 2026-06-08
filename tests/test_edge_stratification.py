@@ -34,7 +34,6 @@ def test_composite_key_normal_samples_get_normal_label(monkeypatch):
         _make_rows(1, "DDoS", 10),
         _make_rows(1, "PortScan", 10),
     ], ignore_index=True)
-    # ensure MIN_SAMPLES_PER_STRATUM is small enough
     import config
     monkeypatch.setattr(config, "MIN_SAMPLES_PER_STRATUM", 1)
 
@@ -67,14 +66,11 @@ def test_fallback_to_binary_when_category_too_small(monkeypatch):
         _make_rows(1, "DDoS", 10),
         _make_rows(1, "PortScan", 3),  # too small
     ], ignore_index=True)
-    # MIN_SAMPLES_PER_STRATUM defaults to 10, so PortScan(3) < 10 triggers fallback
-    # Normal(10) and DDoS(10) are fine individually, but PortScan(3) is not
     import config
     monkeypatch.setattr(config, "MIN_SAMPLES_PER_STRATUM", 5)
 
     key = build_composite_stratification_key(df, "label", "attack_type")
 
-    # PortScan has only 3 < 5, fallback to binary
     assert set(key.unique()) <= {0, 1}
     assert "normal" not in set(key.astype(str))
 

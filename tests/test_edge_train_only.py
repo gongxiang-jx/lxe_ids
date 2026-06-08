@@ -31,7 +31,6 @@ from preprocess import (
 def test_property5_train_only_fitting_invariance(data):
     """Modifying val/test content does not change fitted parameters."""
 
-    # Generate random train DataFrame with >= 20 rows
     n_rows = data.draw(st.integers(min_value=20, max_value=100))
     n_numeric = 3
     n_categorical = 2
@@ -40,7 +39,6 @@ def test_property5_train_only_fitting_invariance(data):
     categorical_cols = ["cat1", "cat2"]
     cat_values = ["A", "B", "C", "__MISSING__", np.nan]
 
-    # Build train DataFrame
     train_data: dict = {}
     for col in numeric_cols:
         col_data = data.draw(
@@ -63,7 +61,6 @@ def test_property5_train_only_fitting_invariance(data):
 
     train = pd.DataFrame(train_data)
 
-    # First fit
     try:
         medians_1 = fit_edge_numeric_imputer(train, numeric_cols)
     except Exception:
@@ -71,7 +68,6 @@ def test_property5_train_only_fitting_invariance(data):
 
     encoder_1, cat_cols_1 = fit_edge_categorical_encoder(train, categorical_cols)
 
-    # Generate random val/test content (extreme values, unseen categories)
     n_val = data.draw(st.integers(min_value=10, max_value=50))
     for col in numeric_cols:
         val_col = data.draw(
@@ -86,8 +82,6 @@ def test_property5_train_only_fitting_invariance(data):
                 max_size=n_val,
             )
         )
-        # val/test data is generated but not used for fitting — this is
-        # the whole point of the property test
 
     unseen_cat_data = data.draw(
         st.lists(
@@ -97,11 +91,9 @@ def test_property5_train_only_fitting_invariance(data):
         )
     )
 
-    # Second fit on the same train — must be identical
     medians_2 = fit_edge_numeric_imputer(train, numeric_cols)
     encoder_2, cat_cols_2 = fit_edge_categorical_encoder(train, categorical_cols)
 
-    # Assertions
     assert medians_1 == medians_2, (
         f"Medians differ: {medians_1} vs {medians_2}"
     )
@@ -126,10 +118,8 @@ def test_encoder_only_uses_train_categories():
     assert used_cols == ["cat"]
     assert list(encoder.categories_[0]) == ["A", "B", "C", "__MISSING__"]
 
-    # val data with unseen category should not affect encoder
     val = pd.DataFrame({"cat": ["A", "D"]})
     encoded_val = apply_edge_categorical_encoder(val, encoder, used_cols)
-    # "A" should be encoded as 0, "D" as -1 (unknown)
     assert encoded_val["cat"].iloc[0] == 0
     assert encoded_val["cat"].iloc[1] == -1
 
@@ -149,11 +139,8 @@ def test_nan_filled_with_missing_token_before_encoding():
     assert used_cols == ["cat"]
     assert "__MISSING__" in list(encoder.categories_[0])
 
-    # Apply to val with NaN
     val = pd.DataFrame({"cat": ["A", np.nan, "B"]})
     encoded_val = apply_edge_categorical_encoder(val, encoder, used_cols)
-    # NaN should have been filled with __MISSING__ token and encoded properly
-    # All values should be >= 0 (no -1 since all categories are known)
     assert (encoded_val["cat"] >= 0).all()
 
 
@@ -165,9 +152,7 @@ def test_imputer_does_not_modify_input():
     pd.testing.assert_frame_equal(train, train_original)
 
     result = apply_edge_numeric_imputer(train, medians)
-    # Original still unchanged
     assert train["x"].isna().sum() == 2
-    # Result has no NaN
     assert result["x"].isna().sum() == 0
 
 
@@ -176,12 +161,10 @@ def test_encoder_does_not_modify_input():
     train_original = train.copy(deep=True)
 
     encoder, used_cols = fit_edge_categorical_encoder(train, ["cat"])
-    # Original should be unchanged
     pd.testing.assert_frame_equal(train, train_original)
 
     val = pd.DataFrame({"cat": ["A", "B"]})
     encoded_val = apply_edge_categorical_encoder(val, encoder, used_cols)
-    # Original val should be unchanged
     assert "A" in val["cat"].values
     assert isinstance(encoded_val["cat"].iloc[0], (np.integer, int, np.float64))
 

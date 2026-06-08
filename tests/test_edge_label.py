@@ -12,7 +12,6 @@ Tests cover:
 import sys
 from pathlib import Path
 
-# Add src/ to path so that preprocess.py can do `import config`
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 import pandas as pd
@@ -25,9 +24,6 @@ from src.preprocess import (
 )
 
 
-# =============================================================================
-# Tests for detect_edge_label_column()
-# =============================================================================
 
 
 class TestDetectEdgeLabelColumn:
@@ -65,7 +61,6 @@ class TestDetectEdgeLabelColumn:
 
     def test_normalized_variant_attack_label_uppercase(self):
         """After normalization, 'ATTACK_LABEL' becomes 'attack_label'."""
-        # Simulating that normalization already happened
         from src.data_utils import normalize_column_name
 
         original_name = "ATTACK_LABEL"
@@ -134,9 +129,6 @@ class TestDetectEdgeLabelColumn:
         assert orig is None
 
 
-# =============================================================================
-# Tests for detect_edge_attack_type_column()
-# =============================================================================
 
 
 class TestDetectEdgeAttackTypeColumn:
@@ -182,9 +174,6 @@ class TestDetectEdgeAttackTypeColumn:
         assert orig == "Attack_type"
 
 
-# =============================================================================
-# Tests for map_edge_binary_labels()
-# =============================================================================
 
 
 class TestMapEdgeBinaryLabels:
@@ -297,7 +286,6 @@ class TestMapEdgeBinaryLabels:
 
     def test_integer_01_inconsistent_with_attack_type_raises(self):
         """Integer 0/1 labels inconsistent with attack_type raises ValueError."""
-        # label=1 but attack_type="normal" → inconsistency
         df = pd.DataFrame({
             "attack_label": [1, 1, 0, 0],
             "attack_type": ["normal", "DDoS", "normal", "XSS"],

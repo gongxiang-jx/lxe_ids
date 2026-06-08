@@ -9,7 +9,6 @@ import numpy as np
 import pandas as pd
 import pytest
 
-# Ensure src/ is importable
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 from preprocess import (
@@ -19,9 +18,6 @@ from preprocess import (
 )
 
 
-# =============================================================================
-# Tests for is_forbidden_column()
-# =============================================================================
 
 
 class TestIsForbiddenColumn:
@@ -136,9 +132,6 @@ class TestIsForbiddenColumn:
         assert reason == ""
 
 
-# =============================================================================
-# Tests for identify_high_cardinality_columns()
-# =============================================================================
 
 
 class TestIdentifyHighCardinalityColumns:
@@ -146,7 +139,6 @@ class TestIdentifyHighCardinalityColumns:
 
     def test_high_cardinality_by_ratio(self):
         """Column with unique_ratio > 0.5 should be flagged."""
-        # 100 rows, 60 unique values → ratio = 0.6 > 0.5
         data = {"cat_col": [f"val_{i % 60}" for i in range(100)]}
         df = pd.DataFrame(data)
         df["cat_col"] = df["cat_col"].astype("object")
@@ -159,7 +151,6 @@ class TestIdentifyHighCardinalityColumns:
 
     def test_high_cardinality_by_count(self):
         """Column with unique_count > 1000 should be flagged."""
-        # 5000 rows, 1500 unique values → count > 1000
         values = [f"val_{i % 1500}" for i in range(5000)]
         df = pd.DataFrame({"cat_col": values})
         df["cat_col"] = df["cat_col"].astype("object")
@@ -171,7 +162,6 @@ class TestIdentifyHighCardinalityColumns:
 
     def test_not_high_cardinality(self):
         """Column below both thresholds should NOT be flagged."""
-        # 1000 rows, 5 unique values → ratio = 0.005, count = 5
         data = {"cat_col": [f"val_{i % 5}" for i in range(1000)]}
         df = pd.DataFrame(data)
         df["cat_col"] = df["cat_col"].astype("object")
@@ -200,9 +190,6 @@ class TestIdentifyHighCardinalityColumns:
         assert result[0]["column"] == "high_card"
 
 
-# =============================================================================
-# Tests for identify_edge_feature_columns()
-# =============================================================================
 
 
 class TestIdentifyEdgeFeatureColumns:
@@ -242,9 +229,6 @@ class TestIdentifyEdgeFeatureColumns:
         assert "attack_type" in excluded_cols
 
 
-# =============================================================================
-# Regression tests: eth.src / eth.dst as MAC address fields
-# =============================================================================
 
 
 class TestEthernetMacDetection:

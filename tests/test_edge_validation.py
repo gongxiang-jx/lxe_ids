@@ -65,7 +65,6 @@ def test_inf_in_split_raises_assertion():
 
 def test_forbidden_column_raises_assertion():
     train, val_select, val_calib, test = _make_clean_splits()
-    # ip.src_host is a forbidden column per FORBIDDEN_COL_RULES
     for split in [train, val_select, val_calib, test]:
         split.insert(0, "ip.src_host", ["1.1.1.1"] * len(split))
     with pytest.raises(AssertionError, match="forbidden"):
@@ -78,7 +77,6 @@ def test_forbidden_column_raises_assertion():
 
 def test_different_column_order_raises_assertion():
     train, val_select, val_calib, test = _make_clean_splits()
-    # Reorder val_select columns
     val_select = val_select[["feature_2", "feature_1", "label"]]
     with pytest.raises(AssertionError, match="column order"):
         validate_edge_model_ready_splits(
@@ -90,7 +88,6 @@ def test_different_column_order_raises_assertion():
 
 def test_label_not_last_raises_assertion():
     train, val_select, val_calib, test = _make_clean_splits()
-    # Move label to first column
     train = train[["label", "feature_1", "feature_2"]]
     val_select = val_select[["label", "feature_1", "feature_2"]]
     val_calib = val_calib[["label", "feature_1", "feature_2"]]

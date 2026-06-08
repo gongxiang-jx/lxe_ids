@@ -81,7 +81,6 @@ def _setup_edge_mocks(monkeypatch) -> pd.DataFrame:
         download_data, "select_and_load_edge_csv", _mock_select_and_load
     )
 
-    # normalize_all_columns: apply real normalization (lowercase, trim)
     def _mock_normalize(dataframe, label_candidates=None,
                         attack_type_candidates=None):
         normalized = {c: str(c).strip().lower() for c in dataframe.columns}
@@ -95,9 +94,6 @@ def _setup_edge_mocks(monkeypatch) -> pd.DataFrame:
     return fixture
 
 
-# =====================================================================
-# Integration test 1: EDA loads fixture
-# =====================================================================
 
 def test_end_to_end_eda_loads_fixture(monkeypatch):
     """EDA load_edge_iiot returns correct structure with fixture data."""
@@ -124,7 +120,6 @@ def test_end_to_end_eda_loads_fixture(monkeypatch):
     monkeypatch.setattr(eda, "validate_edge_files", _mock_validate)
     monkeypatch.setattr(eda, "select_and_load_edge_csv", _mock_select_and_load)
 
-    # normalize_all_columns: apply real normalization (lowercase, trim)
     def _mock_normalize(dataframe, label_candidates=None,
                         attack_type_candidates=None):
         normalized = {c: str(c).strip().lower() for c in dataframe.columns}
@@ -145,21 +140,16 @@ def test_end_to_end_eda_loads_fixture(monkeypatch):
     assert "secondary IoT/IIoT validation dataset" in source, (
         f"source must mention secondary IoT/IIoT validation, got: {source}"
     )
-    # After normalization, Attack_type -> attack_type
     assert category_col == "attack_type", (
         f"Expected category_col='attack_type', got: {category_col}"
     )
 
 
-# =====================================================================
-# Integration test 2: preprocessing generates four clean splits
-# =====================================================================
 
 def test_end_to_end_preprocessing_generates_splits(tmp_path, monkeypatch):
     """build_edge_dataset_splits with fixture produces four model-ready splits."""
     fixture = _setup_edge_mocks(monkeypatch)
 
-    # Redirect output to tmp_path
     split_dir = tmp_path / "splits"
     split_dir.mkdir()
     monkeypatch.setattr(config, "SPLIT_DIR", split_dir)
@@ -193,24 +183,20 @@ def test_end_to_end_preprocessing_generates_splits(tmp_path, monkeypatch):
     forbidden_candidates = {"ip.src_host", "ip_src_host", "timestamp"}
 
     for name, sp in splits.items():
-        # Cleanliness
         assert not sp.isnull().any().any(), f"{name}: NaN values found"
         numeric = sp.select_dtypes(include="number")
         vals = numeric.to_numpy(dtype=float, copy=False)
         assert not np.isinf(vals).any(), f"{name}: inf values found"
 
-        # Forbidden columns removed
         for fb in forbidden_candidates:
             assert fb not in sp.columns, (
                 f"{name}: forbidden column '{fb}' present"
             )
 
-        # Label last
         assert sp.columns[-1] == "label", (
             f"{name}: label not last, last is '{sp.columns[-1]}'"
         )
 
-    # Column order invariant
     ref_cols = list(train.columns)
     for name in ["val_select", "val_calib", "test"]:
         sp = splits[name]
@@ -222,15 +208,11 @@ def test_end_to_end_preprocessing_generates_splits(tmp_path, monkeypatch):
         f"metadata dataset_key must be 'edge', got '{metadata['dataset_key']}'"
     )
 
-    # Verify edge output files exist in tmp
     assert (split_dir / "edge_train.csv").exists()
     assert (split_dir / "edge_test.csv").exists()
     assert (split_dir / "edge_preprocess_metadata.json").exists()
 
 
-# =====================================================================
-# Integration test 3: metadata fields
-# =====================================================================
 
 def test_end_to_end_metadata_contains_required_fields(tmp_path, monkeypatch):
     """Edge metadata contains all required fields with correct values."""
@@ -257,13 +239,9 @@ def test_end_to_end_metadata_contains_required_fields(tmp_path, monkeypatch):
         "unknown_value must be -1"
     )
 
-    # Verify metadata is valid JSON-serializable
     json.dumps(metadata, default=str)
 
 
-# =====================================================================
-# Task 17.1: Final acceptance test
-# =====================================================================
 
 def test_final_acceptance_all_criteria(tmp_path, monkeypatch):
     """Verify Requirements 13.1-13.10: full acceptance criteria."""
@@ -274,8 +252,6 @@ def test_final_acceptance_all_criteria(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "SPLIT_DIR", split_dir)
     monkeypatch.setattr(config, "ensure_dirs", lambda: None)
 
-    # ---- Criterion 1: EDA supports Edge dataset_key ----
-    # (use load_edge_iiot with mocked dependencies on eda module)
     monkeypatch.setattr(
         eda, "discover_edge_files",
         lambda: [{"path": str(FIXTURE_PATH), "size": 100,
@@ -304,7 +280,6 @@ def test_final_acceptance_all_criteria(tmp_path, monkeypatch):
     assert dataset_key == "edge_iiot", "CRIT 1: EDA dataset_key must be edge_iiot"
     assert category_col == "attack_type", "CRIT 1: must detect attack_type"
 
-    # ---- Criterion 2: preprocess generates four splits ----
     train, val_select, val_calib, test, metadata = (
         preprocess.build_edge_dataset_splits()
     )
@@ -316,7 +291,6 @@ def test_final_acceptance_all_criteria(tmp_path, monkeypatch):
         "CRIT 2: metadata dataset_key must be 'edge'"
     )
 
-    # ---- Criterion 3: row count conservation ----
     split_total = (
         len(train) + len(val_select) + len(val_calib) + len(test)
     )
@@ -325,7 +299,6 @@ def test_final_acceptance_all_criteria(tmp_path, monkeypatch):
         f"{metadata['rows_after_dedup']}"
     )
 
-    # ---- Criterion 4: forbidden columns removed ----
     forbidden_candidates = {"ip.src_host", "ip_src_host", "timestamp"}
     all_splits = {
         "train": train, "val_select": val_select,
@@ -337,7 +310,6 @@ def test_final_acceptance_all_criteria(tmp_path, monkeypatch):
                 f"CRIT 4: {name} still contains '{fb}'"
             )
 
-    # ---- Criterion 5: no NaN / inf ----
     for name, sp in all_splits.items():
         assert not sp.isnull().any().any(), (
             f"CRIT 5: {name} contains NaN"
@@ -348,7 +320,6 @@ def test_final_acceptance_all_criteria(tmp_path, monkeypatch):
                 f"CRIT 5: {name} contains inf"
             )
 
-    # ---- Criterion 6: columns order invariant, label last ----
     ref_cols = list(train.columns)
     for name, sp in all_splits.items():
         assert list(sp.columns) == ref_cols, (
@@ -358,7 +329,6 @@ def test_final_acceptance_all_criteria(tmp_path, monkeypatch):
             f"CRIT 6: {name} label not last"
         )
 
-    # ---- Criterion 7: train-only imputer / encoder ----
     assert metadata["imputer"]["fitted_on"] == "train", (
         "CRIT 7: imputer fitted_on must be 'train'"
     )
@@ -369,13 +339,11 @@ def test_final_acceptance_all_criteria(tmp_path, monkeypatch):
         "CRIT 7: unknown_value must be -1"
     )
 
-    # ---- Criterion 8: metadata required fields ----
     for field in REQUIRED_METADATA_FIELDS:
         assert field in metadata, (
             f"CRIT 8: missing metadata field '{field}'"
         )
 
-    # ---- Criterion 9: documentation updated ----
     repo_root = Path(__file__).resolve().parent.parent
     readme = (repo_root / "README.md").read_text(encoding="utf-8")
     notes = (repo_root / "paper" / "notes.md").read_text(encoding="utf-8")
@@ -393,7 +361,6 @@ def test_final_acceptance_all_criteria(tmp_path, monkeypatch):
         "CRIT 9: notes.md must mention secondary IoT/IIoT validation dataset"
     )
 
-    # ---- Criterion 10: non-interference edge_ prefix ----
     saved = metadata.get("saved_split_paths", {})
     for saved_path in saved.values():
         fname = Path(saved_path).name

@@ -26,9 +26,6 @@ from preprocess import infer_numeric_columns, replace_missing_like_tokens
 import config
 
 
-# =============================================================================
-# Tests for replace_missing_like_tokens()
-# =============================================================================
 
 
 class TestReplaceMissingLikeTokens:
@@ -72,7 +69,6 @@ class TestReplaceMissingLikeTokens:
         But wait — '0' IS in MISSING_LIKE_TOKENS. This test verifies that
         numeric-looking strings that are NOT in the token list are preserved.
         """
-        # '1', '2', '100' are not in MISSING_LIKE_TOKENS
         df = pd.DataFrame({"col": ["1", "2", "100", "3.14"]})
         result, counts = replace_missing_like_tokens(df)
         assert result["col"].notna().all()
@@ -117,9 +113,6 @@ class TestReplaceMissingLikeTokens:
         assert df["col"].tolist() == original_values
 
 
-# =============================================================================
-# Tests for infer_numeric_columns()
-# =============================================================================
 
 
 class TestInferNumericColumns:
@@ -142,7 +135,6 @@ class TestInferNumericColumns:
 
     def test_mostly_numeric_mixed_column(self):
         """Column with >90% numeric values is classified as numeric."""
-        # 95 numeric + 5 non-numeric = 95% conversion
         values = [str(i) for i in range(95)] + ["abc", "def", "ghi", "jkl", "mno"]
         df = pd.DataFrame({"col": values})
         numeric, categorical, meta = infer_numeric_columns(df, ["col"])
@@ -151,7 +143,6 @@ class TestInferNumericColumns:
 
     def test_mostly_categorical_column(self):
         """Column with <90% numeric values is classified as categorical."""
-        # 50 numeric + 50 non-numeric = 50% conversion
         values = [str(i) for i in range(50)] + [f"cat_{i}" for i in range(50)]
         df = pd.DataFrame({"col": values})
         numeric, categorical, meta = infer_numeric_columns(df, ["col"])
@@ -195,15 +186,12 @@ class TestInferNumericColumns:
 
     def test_custom_threshold(self):
         """Custom threshold changes classification boundary."""
-        # 80% numeric
         values = [str(i) for i in range(80)] + [f"cat_{i}" for i in range(20)]
         df = pd.DataFrame({"col": values})
 
-        # With default 0.90 → categorical
         numeric, categorical, _ = infer_numeric_columns(df, ["col"], threshold=0.90)
         assert "col" in categorical
 
-        # With 0.75 → numeric
         numeric, categorical, _ = infer_numeric_columns(df, ["col"], threshold=0.75)
         assert "col" in numeric
 
@@ -215,9 +203,6 @@ class TestInferNumericColumns:
         assert meta[0]["reason"] == "column not found in DataFrame"
 
 
-# =============================================================================
-# Property 14: Missing-Like Token Uniformity (hypothesis-based)
-# =============================================================================
 
 
 @settings(max_examples=100)
@@ -240,14 +225,11 @@ def test_property_14_missing_like_token_uniformity(
 
     Normal non-token strings are never replaced.
     """
-    # Build a column with normal strings and some injected tokens
     tokens = config.MISSING_LIKE_TOKENS
-    # Ensure normal_strings don't accidentally match tokens
     safe_strings = [s for s in normal_strings if s.strip() not in set(tokens)]
     if not safe_strings:
         safe_strings = ["alpha", "beta", "gamma"]
 
-    # Build column values
     col_values = list(safe_strings)
     injected_positions = set()
     for idx in token_indices:
@@ -259,13 +241,11 @@ def test_property_14_missing_like_token_uniformity(
     df = pd.DataFrame({"test_col": col_values})
     result, counts = replace_missing_like_tokens(df)
 
-    # All injected token positions should be NaN
     for pos in injected_positions:
         assert pd.isna(result["test_col"].iloc[pos]), (
             f"Token at position {pos} was not replaced: {result['test_col'].iloc[pos]}"
         )
 
-    # All non-injected positions should NOT be NaN
     for pos in range(len(col_values)):
         if pos not in injected_positions:
             assert pd.notna(result["test_col"].iloc[pos]), (

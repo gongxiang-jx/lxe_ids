@@ -44,3 +44,5 @@ paper/*.pdf
 paper/*_buildcheck.*
 paper/_*.log
 paper/.verification_report.json
+scripts/revision_experiments/run_tau_sensitivity_full_rerun_aux_edge.py
+check_citations.py

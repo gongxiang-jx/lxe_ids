@@ -19,7 +19,6 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-# Ensure src/ is importable
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 from download_data import (
@@ -32,9 +31,6 @@ from download_data import (
 from data_utils import compute_file_sha256, compute_file_size
 
 
-# =============================================================================
-# Fixtures
-# =============================================================================
 
 
 @pytest.fixture
@@ -57,9 +53,6 @@ def _write_csv(path: Path, columns: list[str], rows: int = 10) -> None:
     df.to_csv(path, index=False)
 
 
-# =============================================================================
-# Tests for discover_edge_files()
-# =============================================================================
 
 
 class TestDiscoverEdgeFiles:
@@ -79,7 +72,6 @@ class TestDiscoverEdgeFiles:
 
         with pytest.raises(FileNotFoundError, match="No files found"):
             discover_edge_files()
-        # Directory should have been created
         assert edge_raw.exists()
 
     def test_pcap_only_raises_valueerror(self, edge_dir):
@@ -115,9 +107,6 @@ class TestDiscoverEdgeFiles:
         assert len(result) == 2
 
 
-# =============================================================================
-# Tests for validate_edge_files()
-# =============================================================================
 
 
 class TestValidateEdgeFiles:
@@ -150,9 +139,6 @@ class TestValidateEdgeFiles:
         assert len(valid) == 0
 
 
-# =============================================================================
-# Tests for select_and_load_edge_csv()
-# =============================================================================
 
 
 class TestSelectAndLoadEdgeCsv:
@@ -167,7 +153,6 @@ class TestSelectAndLoadEdgeCsv:
 
         assert isinstance(df, pd.DataFrame)
         assert len(df) == 10
-        # Columns are normalized after loading
         assert "attack_label" in df.columns
         assert len(raw_meta) == 1
         assert raw_meta[0]["path"] == str(csv_path)
@@ -231,24 +216,19 @@ class TestSelectAndLoadEdgeCsv:
         """
         import numpy as np
 
-        # File 1 uses "Attack label"
         csv1 = edge_dir / "part1.csv"
         df1 = pd.DataFrame({"Attack label": [0, 1, 0], "feature_1": [10, 20, 30]})
         df1.to_csv(csv1, index=False)
 
-        # File 2 uses "attack-label"
         csv2 = edge_dir / "part2.csv"
         df2 = pd.DataFrame({"attack-label": [1, 0, 1], "feature_1": [40, 50, 60]})
         df2.to_csv(csv2, index=False)
 
         df, raw_meta = select_and_load_edge_csv([str(csv1), str(csv2)])
 
-        # After normalization, both should have "attack_label" column
         assert "attack_label" in df.columns
-        # Should NOT have original variant names
         assert "Attack label" not in df.columns
         assert "attack-label" not in df.columns
-        # Should have 6 rows (3 + 3)
         assert len(df) == 6
 
     def test_tsv_extension_ignored(self, edge_dir):
@@ -279,7 +259,6 @@ class TestSelectAndLoadEdgeCsv:
         df2 = pd.DataFrame({"foo": [3], "foo_2": [4], "Attack_label": [1]})
         df2.to_csv(csv2, index=False)
 
-        # Verify precondition: both resolve to the same ordered list
         from data_utils import normalize_all_columns as _nac
         h1 = pd.read_csv(csv1, nrows=0)
         h2 = pd.read_csv(csv2, nrows=0)
@@ -289,7 +268,6 @@ class TestSelectAndLoadEdgeCsv:
             f"Test precondition failed: {list(r1.columns)} != {list(r2.columns)}"
         )
 
-        # Should concatenate successfully
         df, meta = select_and_load_edge_csv([str(csv1), str(csv2)])
         assert len(df) == 2
         assert list(df.columns) == ["foo", "foo_2", "attack_label"]
@@ -313,9 +291,6 @@ class TestSelectAndLoadEdgeCsv:
             select_and_load_edge_csv([str(csv1), str(csv2)])
 
 
-# =============================================================================
-# Tests for print_edge_download_instructions()
-# =============================================================================
 
 
 class TestPrintEdgeDownloadInstructions:
@@ -346,9 +321,6 @@ class TestPrintEdgeDownloadInstructions:
         assert "PCAP" in captured.out
 
 
-# =============================================================================
-# Tests for has_kaggle_token()
-# =============================================================================
 
 
 class TestHasKaggleToken:
@@ -358,7 +330,6 @@ class TestHasKaggleToken:
         """Returns False when no token is available."""
         monkeypatch.delenv("KAGGLE_USERNAME", raising=False)
         monkeypatch.delenv("KAGGLE_KEY", raising=False)
-        # Point home to a temp dir without .kaggle/kaggle.json
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
         assert has_kaggle_token() is False
 

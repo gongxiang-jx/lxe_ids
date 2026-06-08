@@ -30,9 +30,6 @@ from preprocess import (
 from data_utils import compute_file_sha256, compute_file_size
 
 
-# =====================================================================
-# Property 2: Binary Label Mapping Correctness
-# =====================================================================
 
 PROP2_LABEL_VALUES = [
     "normal", "Normal", "NORMAL",
@@ -53,12 +50,9 @@ PROP2_LABEL_VALUES = [
 ))
 def test_property2_binary_label_mapping_correctness(labels):
     """Property 2: normal-like values -> 0, all others -> 1, output only {0,1}."""
-    # Cast to strings to avoid map_edge_binary_labels integer-0/1 path
-    # (which requires an attack_type column for semantics confirmation).
     df = pd.DataFrame({"Attack_label": [str(v) for v in labels]})
     mapped = map_edge_binary_labels(df, "Attack_label")
 
-    # map_edge_binary_labels replaces source col with standardized "label"
     assert "label" in mapped.columns
     label_col = "label"
 
@@ -73,9 +67,6 @@ def test_property2_binary_label_mapping_correctness(labels):
             assert encoded == 1, f"Expected 1 for '{raw}', got {encoded}"
 
 
-# =====================================================================
-# Property 6: Model-Ready Split Cleanliness
-# =====================================================================
 
 @settings(max_examples=100)
 @given(data=st.data())
@@ -111,9 +102,6 @@ def test_property6_numeric_imputation_removes_nan_and_inf(data):
     assert not np.isinf(numeric.to_numpy()).any(), "Infinite values remain"
 
 
-# =====================================================================
-# Property 7: Structural Column Invariant Across Splits
-# =====================================================================
 
 @settings(max_examples=100)
 @given(
@@ -150,9 +138,6 @@ def test_property7_column_order_invariant_across_splits(n_features, n_rows):
         )
 
 
-# =====================================================================
-# Property 12: Row Count Conservation Across Splits
-# =====================================================================
 
 @settings(max_examples=100)
 @given(n_rows=st.integers(min_value=40, max_value=500))
@@ -185,9 +170,6 @@ def test_property12_row_count_conservation_across_splits(n_rows):
     assert total == n_rows, f"Row count mismatch: {total} vs {n_rows}"
 
 
-# =====================================================================
-# Property 11: File Metadata Integrity
-# =====================================================================
 
 @settings(
     max_examples=100,

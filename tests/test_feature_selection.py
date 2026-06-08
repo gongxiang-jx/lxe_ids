@@ -23,9 +23,6 @@ from feature_selection import (
 )
 
 
-# ============================================================================
-# Pearson
-# ============================================================================
 class TestPearsonRedundancy:
     def test_perfect_correlation(self):
         r = pearson_redundancy(
@@ -57,9 +54,6 @@ class TestPearsonRedundancy:
         assert 0.9 < r <= 1.0
 
 
-# ============================================================================
-# Spearman
-# ============================================================================
 class TestSpearmanRedundancy:
     def test_perfect_rank(self):
         r = spearman_redundancy(
@@ -72,9 +66,6 @@ class TestSpearmanRedundancy:
         assert r == 0.0
 
 
-# ============================================================================
-# Cramer's V
-# ============================================================================
 class TestCramersV:
     def test_identical_series(self):
         v = cramers_v(
@@ -101,9 +92,6 @@ class TestCramersV:
         assert 0.0 <= v <= 1.0
 
 
-# ============================================================================
-# Theil's U
-# ============================================================================
 class TestTheilsU:
     def test_symmetric(self):
         u = theils_u(
@@ -119,9 +107,6 @@ class TestTheilsU:
         assert u < 0.2
 
 
-# ============================================================================
-# Correlation Ratio
-# ============================================================================
 class TestCorrelationRatio:
     def test_perfect_separation(self):
         eta = correlation_ratio(
@@ -143,7 +128,6 @@ class TestCorrelationRatio:
             pd.Series(["A", "A", "B", "B"]),
         )
         assert 0.0 < eta < 1.0
-        # eta_squared would be larger; verify sqrt was taken
         assert eta < 0.999
 
     def test_argument_order_invariance(self):
@@ -160,9 +144,6 @@ class TestCorrelationRatio:
         assert eta == 0.0
 
 
-# ============================================================================
-# Scheduler
-# ============================================================================
 class TestTypeAwareScheduler:
     def test_numeric_numeric_dispatches_pearson(self):
         X = pd.DataFrame({"a": [1.0, 2.0, 3.0], "b": [4.0, 5.0, 6.0]})
@@ -190,9 +171,6 @@ class TestTypeAwareScheduler:
             compute_redundancy("a", "b", X, tl)
 
 
-# ============================================================================
-# Registry validation
-# ============================================================================
 class TestRegistryValidation:
     def test_valid_registry_passes(self, tmp_path):
         meta = {
@@ -272,9 +250,6 @@ class TestRegistryValidation:
             load_and_validate_registry(p, X)
 
 
-# ============================================================================
-# Stage 1: MI filtering
-# ============================================================================
 class TestAdaptiveMIFilter:
     def test_basic_filtering(self):
         np.random.seed(42)
@@ -309,9 +284,6 @@ class TestAdaptiveMIFilter:
         assert r1["mi_scores"] == r2["mi_scores"]
 
 
-# ============================================================================
-# Stage 2: Redundancy filtering
-# ============================================================================
 class TestRedundancyFilter:
     def test_redundant_pair_dropped(self):
         np.random.seed(42)
@@ -328,7 +300,6 @@ class TestRedundancyFilter:
         s2 = type_aware_redundancy_filter(
             X, s1["selected_features"], reg, s1["mi_scores"], tau=0.95
         )
-        # f1_dup should be dropped (higher redundancy with f1, lower MI)
         assert "f1" in s2["kept_features"]
         assert len(s2["dropped_features"]) >= 1
 
@@ -380,9 +351,6 @@ class TestRedundancyFilter:
         assert s2["computed_on"] == "training_split_only"
 
 
-# ============================================================================
-# Property tests
-# ============================================================================
 class TestFilteringProperties:
     def test_output_is_subset_of_input(self):
         np.random.seed(42)
@@ -430,9 +398,6 @@ class TestFilteringProperties:
         )
 
 
-# ============================================================================
-# Stage 1: MI fallback safeguard (Day 16 audit fix)
-# ============================================================================
 class TestMIFallback:
     def test_fallback_returns_at_least_one_feature_when_d_equals_1(self):
         """With d=1, MI[0] is never strictly greater than mean(MI)=MI[0],
@@ -445,7 +410,6 @@ class TestMIFallback:
         reg = [{"feature": "only_feature", "final_type": "numeric"}]
         result = adaptive_mi_filter(X, y, reg, random_state=0)
 
-        # Fallback guarantee: at least 1 feature when d >= 1.
         assert result["m_star"] >= 1
         assert result["selected_features"] == ["only_feature"]
         assert result["dropped_features"] == []
@@ -461,7 +425,6 @@ class TestMIFallback:
         def constant_mi(X, y, **_kwargs):
             return np.full(X.shape[1], 0.42, dtype=float)
 
-        # Patch where it's looked up inside feature_selection module
         import feature_selection as fs_mod
         monkeypatch.setattr(fs_mod, "mutual_info_classif", constant_mi)
 
@@ -475,7 +438,6 @@ class TestMIFallback:
         ]
         result = adaptive_mi_filter(X, y, reg, random_state=42)
 
-        # All MI = 0.42, threshold = 0.42, none > 0.42 -> fallback to 5.
         assert result["m_star"] == 5
         assert len(result["selected_features"]) == 5
         assert len(result["dropped_features"]) == 2

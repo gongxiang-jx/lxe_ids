@@ -95,22 +95,18 @@ def test_edge_eda_does_not_overwrite_main_outputs(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "OUTPUT_TABLE_DIR", table_dir)
     monkeypatch.setattr(config, "OUTPUT_FIGURE_DIR", figure_dir)
 
-    # Monkeypatch ensure_dirs to avoid creating real project directories
     monkeypatch.setattr(config, "ensure_dirs", lambda: None)
 
-    # Call main with --dataset edge
     eda.main(["--dataset", "edge"])
 
     created_tables = [p.name for p in table_dir.iterdir() if p.is_file()]
     created_figures = [p.name for p in figure_dir.iterdir() if p.is_file()]
     created_files = created_tables + created_figures
 
-    # Must have edge_iiot_ prefixed files
     assert any(name.startswith("edge_iiot_") for name in created_files), (
         f"No edge_iiot_ prefixed files found. Created: {created_files}"
     )
 
-    # Must NOT have main/aux prefix files
     assert not any(name.startswith("ton_iot_") for name in created_files), (
         f"Found ton_iot_ files: {created_files}"
     )
@@ -118,7 +114,6 @@ def test_edge_eda_does_not_overwrite_main_outputs(tmp_path, monkeypatch):
         f"Found unsw_nb15_ files: {created_files}"
     )
 
-    # Must NOT have generic (unprefixed) output files
     for forbidden_name in [
         "eda_dataset_summary.csv",
         "eda_missing_values.csv",

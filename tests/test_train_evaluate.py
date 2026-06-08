@@ -28,9 +28,6 @@ class _DummyEst:
         return np.zeros(len(X), dtype=int)
 
 
-# ============================================================================
-# ModelFactory
-# ============================================================================
 
 
 class TestModelFactory:
@@ -54,9 +51,6 @@ class TestModelFactory:
             assert getattr(est, "n_jobs", 1) == 1, f"{name} n_jobs != 1"
 
 
-# ============================================================================
-# LatencyMeasurement
-# ============================================================================
 
 
 class TestLatencyMeasurement:
@@ -87,9 +81,6 @@ class TestLatencyMeasurement:
         assert out["n_jobs"] == 1
 
 
-# ============================================================================
-# DetectionMetrics
-# ============================================================================
 
 
 class TestDetectionMetrics:
@@ -112,9 +103,6 @@ class TestDetectionMetrics:
             assert k in m, f"Missing key: {k}"
 
 
-# ============================================================================
-# BaselineTrainingMinimal
-# ============================================================================
 
 
 class TestBaselineTrainingMinimal:
@@ -134,9 +122,6 @@ class TestBaselineTrainingMinimal:
         assert measure_model_size_mb(path) > 0
 
 
-# ============================================================================
-# Confusion Matrix
-# ============================================================================
 
 
 class TestPlotConfusionMatrix:
