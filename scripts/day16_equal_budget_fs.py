@@ -104,7 +104,6 @@ def pearson_only_redundancy_filter(
             elif mi_j > mi_i:
                 dropped.add(f_i)
             else:
-                # tie -> drop later in stable order
                 if order_index[f_i] < order_index[f_j]:
                     dropped.add(f_j)
                 else:
@@ -131,11 +130,9 @@ def select_mi_pearson(
     )
     print(f"[C/mi_pearson] After forced Pearson: {len(survivors)} remain")
     if len(survivors) <= k:
-        # Fallback: take all survivors
         selected = survivors
         elapsed = time.perf_counter() - t0
         return selected, {"note": "post_pearson_below_k", "survivors": survivors}, elapsed
-    # Train Preliminary LightGBM on survivors -> SHAP rank top k
     Xtr_surv = X_train[survivors]
     model, summary = train_preliminary_lightgbm(Xtr_surv, y_train, random_state=seed)
     rk = compute_shap_ranking(model, Xtr_surv)
@@ -368,7 +365,6 @@ def run(dataset_key: str = "main", dry_run: bool = False, seed: int = 42) -> dic
     stage1 = adaptive_mi_filter(X_train_full, y_train, registry, random_state=seed)
     mi_scores = stage1["mi_scores"]
 
-    # Variant 1: mi_only -> top-k* by MI
     variant1_features = select_mi_only(mi_scores, k_star)
     print(f"[C/{dataset_key}] mi_only top-{k_star}: {variant1_features}")
 
@@ -404,14 +400,12 @@ def run(dataset_key: str = "main", dry_run: bool = False, seed: int = 42) -> dic
     rows = []
     aux_info = {"input_preparation": input_prep}
 
-    # ---------- Variant 1: mi_only ----------
     res1 = evaluate_variant(
         "mi_only", dataset_key, X_train_full, y_train, X_test_full, y_test,
         X_val_select_full, variant1_features, seed=seed,
     )
     rows.append(res1)
 
-    # ---------- Variant 2: shap_only ----------
     print(f"[C] shap_only: training Preliminary LightGBM on all {len(full_features)} features...")
     shap_features, shap_summary, shap_elapsed = select_shap_only(
         X_train_full, y_train, k_star, seed=seed,
@@ -427,7 +421,6 @@ def run(dataset_key: str = "main", dry_run: bool = False, seed: int = 42) -> dic
     )
     rows.append(res2)
 
-    # ---------- Variant 3: mi_pearson ----------
     mip_features, mip_extra, mip_elapsed = select_mi_pearson(
         X_train_full, y_train, registry, k_star, seed=seed, tau=0.90,
     )
@@ -446,7 +439,6 @@ def run(dataset_key: str = "main", dry_run: bool = False, seed: int = 42) -> dic
         res3["note"] = mip_extra["note"]
     rows.append(res3)
 
-    # ---------- Variant 4: lxe_ids_full (read-only) ----------
     res4 = {
         "variant": "lxe_ids_full",
         "k": int(final_result["k_star"]),
@@ -467,7 +459,6 @@ def run(dataset_key: str = "main", dry_run: bool = False, seed: int = 42) -> dic
     }
     rows.append(res4)
 
-    # ---------- Save CSV ----------
     df = pd.DataFrame([
         {
             "variant": r["variant"],
@@ -486,7 +477,6 @@ def run(dataset_key: str = "main", dry_run: bool = False, seed: int = 42) -> dic
     df.to_csv(csv_path, index=False, float_format="%.4f")
     print(f"[C] Saved CSV: {csv_path}")
 
-    # ---------- Save JSON ----------
     sorted_rows = sorted(rows, key=lambda r: r["macro_f1"], reverse=True)
     winner = sorted_rows[0]["variant"]
     runner_up = sorted_rows[1]["variant"] if len(sorted_rows) > 1 else None

@@ -268,7 +268,6 @@ def prepare_model_ready_splits(
     categorical_cols = [column for column in categorical_cols if column in feature_cols]
     numeric_cols = [column for column in feature_cols if column not in categorical_cols]
 
-    # Build v3.1 feature_type_registry from train-only data
     feature_type_registry: list[dict] = []
     for col in feature_cols:
         if col in train_model.columns:
@@ -627,8 +626,6 @@ def build_main_dataset_splits() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFram
     )
     categorical_cols = identify_categorical_columns(df, feature_cols)
 
-    # v3.1: Semantic reclassification of pre-numericized categorical fields.
-    # These int64 fields are genuinely categorical enums, not continuous numerics.
     _TON_IOT_SEMANTIC_CATEGORICAL_INTS = {
         "http_status_code",   # HTTP status code enum (200, 404, 500, ...)
         "dns_qclass",         # DNS query class
@@ -836,9 +833,6 @@ def build_aux_dataset_splits() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame
     return train_ready, val_select_ready, val_calib_ready, test_ready
 
 
-# =============================================================================
-# Edge-IIoTset label detection and binary mapping
-# =============================================================================
 
 
 def detect_edge_label_column(
@@ -872,7 +866,6 @@ def detect_edge_label_column(
         if candidate in normalized_set:
             original_name = None
             if original_to_normalized is not None:
-                # Reverse lookup: find original name that maps to this candidate
                 for orig, norm in original_to_normalized.items():
                     if norm == candidate:
                         original_name = orig
@@ -956,9 +949,6 @@ def map_edge_binary_labels(
     result = df.copy()
     label_values = result[label_col]
 
-    # Determine if label column contains integer 0/1 values
-    # Only treat as numeric binary if the column's actual dtype is numeric
-    # (not object/string that happens to contain "0"/"1" strings)
     is_numeric_binary = False
     if pd.api.types.is_numeric_dtype(label_values.dtype):
         try:
@@ -971,17 +961,13 @@ def map_edge_binary_labels(
             pass
 
     if is_numeric_binary:
-        # Integer 0/1 case: need to confirm semantics
         if attack_type_col is not None and attack_type_col in result.columns:
-            # Cross-reference: rows where attack_type normalizes to "normal"/"benign"
-            # should have label=0
             normal_labels_set = {"normal", "benign"}
             attack_type_normalized = result[attack_type_col].map(_normalize_value)
             is_normal_by_type = attack_type_normalized.isin(normal_labels_set)
             label_numeric = pd.to_numeric(label_values, errors="coerce").astype(int)
             is_normal_by_label = label_numeric == 0
 
-            # Check consistency
             inconsistent = (is_normal_by_type != is_normal_by_label).sum()
             if inconsistent > 0:
                 raise ValueError(
@@ -990,10 +976,8 @@ def map_edge_binary_labels(
                     f"'{attack_type_col}' (rows where attack_type is 'normal'/'benign' "
                     f"should have label=0)."
                 )
-            # Semantics confirmed
             mapped = label_numeric
         else:
-            # No attack_type column to cross-reference
             raise ValueError(
                 f"Label column '{label_col}' contains integer 0/1 values but "
                 f"semantics cannot be verified without an attack_type column. "
@@ -1001,7 +985,6 @@ def map_edge_binary_labels(
                 f"Please provide an attack_type column or configure label semantics manually."
             )
     else:
-        # String label case: map based on value
         normal_string_values = {"normal", "benign", "0"}
         mapped = label_values.map(
             lambda v: config.NORMAL_LABEL_VALUE
@@ -1009,7 +992,6 @@ def map_edge_binary_labels(
             else config.ATTACK_LABEL_VALUE
         ).astype(int)
 
-    # Replace original label column with standardized "label" column
     if label_col != config.LABEL_COL:
         result = result.drop(columns=[label_col])
     result[config.LABEL_COL] = mapped.astype(int)
@@ -1017,9 +999,6 @@ def map_edge_binary_labels(
     return result
 
 
-# =============================================================================
-# Edge-IIoTset forbidden column and high-cardinality detection
-# =============================================================================
 
 
 def is_forbidden_column(original_name: str, normalized_name: str) -> tuple[bool, str]:
@@ -1040,9 +1019,7 @@ def is_forbidden_column(original_name: str, normalized_name: str) -> tuple[bool,
     tuple[bool, str]
         (is_forbidden, reason) where reason is empty string if not forbidden.
     """
-    # Extract segments from both names (split on '.' and '_')
     def _get_segments(name: str) -> set[str]:
-        # Split on '.' first, then split each part on '_'
         parts = name.lower().split(".")
         segments: set[str] = set()
         for part in parts:
@@ -1055,19 +1032,13 @@ def is_forbidden_column(original_name: str, normalized_name: str) -> tuple[bool,
     norm_segments = _get_segments(normalized_name)
     all_segments = orig_segments | norm_segments
 
-    # Also keep the full normalized name for exact-match rules
     norm_lower = normalized_name.lower()
 
-    # --- IP address rule ---
-    # segments contain 'ip' AND any of ('src', 'dst', 'addr', 'host')
     if "ip" in all_segments:
         ip_indicators = {"src", "dst", "addr", "host"}
         if all_segments & ip_indicators:
             return True, "IP address field (segment match: 'ip' + one of src/dst/addr/host)"
 
-    # --- MAC address rule ---
-    # segments contain 'mac' AND any of ('src', 'dst', 'addr', 'hw')
-    # OR segments contain 'eth' AND any of ('src', 'dst') — Ethernet MAC fields
     if "mac" in all_segments:
         mac_indicators = {"src", "dst", "addr", "hw"}
         if all_segments & mac_indicators:
@@ -1077,13 +1048,9 @@ def is_forbidden_column(original_name: str, normalized_name: str) -> tuple[bool,
         if all_segments & eth_indicators:
             return True, "MAC/Ethernet address field (segment match: 'eth' + one of src/dst)"
 
-    # --- Timestamp rule ---
-    # normalized == 'timestamp' OR (contains 'time' AND NOT 'time_delta' AND NOT 'time_relative')
     if norm_lower == "timestamp":
         return True, "Timestamp field (exact match: 'timestamp')"
     if "time" in all_segments:
-        # Check whitelisted compound forms: time_delta, time_relative
-        # These are NOT forbidden
         if "time_delta" in norm_lower or "time_delta" in original_name.lower():
             pass  # whitelisted
         elif "time_relative" in norm_lower or "time_relative" in original_name.lower():
@@ -1091,44 +1058,31 @@ def is_forbidden_column(original_name: str, normalized_name: str) -> tuple[bool,
         else:
             return True, "Timestamp field (segment contains 'time', not whitelisted)"
 
-    # --- Date rule ---
-    # normalized == 'date' OR ends with '_date'
     if norm_lower == "date":
         return True, "Date field (exact match: 'date')"
     if norm_lower.endswith("_date"):
         return True, "Date field (ends with '_date')"
 
-    # --- Flow/Session/Record IDs rule ---
-    # exact match after normalization: flow_id, session_id, record_id
     id_exact_matches = {"flow_id", "session_id", "record_id"}
     if norm_lower in id_exact_matches:
         return True, f"Identifier field (exact match: '{norm_lower}')"
 
-    # --- Payload rule ---
-    # segments contain 'payload'
     if "payload" in all_segments:
         return True, "Payload field (segment contains 'payload')"
 
-    # --- ARP IPv4/IPv6 address fields ---
-    # arp.src.proto_ipv4, arp.dst.proto_ipv4 contain IP addresses
     if ("arp" in all_segments and
             all_segments & {"src", "dst"} and
             all_segments & {"proto_ipv4", "proto_ipv6", "ipv4", "ipv6"}):
         return True, "ARP protocol IPv4/IPv6 address field"
 
-    # --- Port fields (v3.1: removed — leakage-prone topology identifiers) ---
-    # tcp.srcport, tcp.dstport, udp.port are removed.
     if all_segments & {"srcport", "dstport"}:
         return True, "Port field (segment contains srcport/dstport) — leakage-prone"
     if "udp" in all_segments and "port" in all_segments:
         return True, "UDP port field — leakage-prone"
 
-    # --- ICMP transmit timestamp ---
     if "icmp" in all_segments and "transmit_timestamp" in norm_lower:
         return True, "ICMP transmit timestamp field"
 
-    # --- HTTP file_data / URI fields ---
-    # file_data may split into {file, data} — check norm_lower directly
     if "http" in all_segments and (
         "file_data" in norm_lower
         or "full_uri" in all_segments
@@ -1138,20 +1092,14 @@ def is_forbidden_column(original_name: str, normalized_name: str) -> tuple[bool,
     if "http" in all_segments and "query" in all_segments:
         return True, "HTTP URI query field"
 
-    # --- MQTT raw msg (exact match, not msg_decoded_as or msgtype) ---
     if ("mqtt" in all_segments and "msg" in all_segments
             and "decoded_as" not in norm_lower
             and "msgtype" not in norm_lower):
         return True, "MQTT raw message payload field"
 
-    # --- Generic URI / URL patterns ---
     if all_segments & {"uri", "url"}:
         return True, "URI/URL field"
 
-    # --- DNS query name — leakage-prone identifier ---
-    # dns.qry.name contains encoded domain names that may carry
-    # environment-specific naming patterns, experiment topology, or
-    # attack-script signatures. dns.qry.name.len (length) is kept.
     if ("dns" in all_segments and "name" in all_segments
             and "len" not in all_segments):
         return True, "DNS query name — leakage-prone identifier"
@@ -1237,7 +1185,6 @@ def identify_edge_feature_columns(
         (final_feature_columns, excluded_columns) where excluded_columns is a
         list of dicts with keys: column, normalized, reason, category.
     """
-    # Build reverse mapping: normalized -> original
     normalized_to_original: dict[str, str] = {}
     for orig, norm in original_to_normalized.items():
         normalized_to_original[norm] = orig
@@ -1248,7 +1195,6 @@ def identify_edge_feature_columns(
     for col in df.columns:
         original_name = normalized_to_original.get(col, col)
 
-        # Exclude label column
         if col == label_col:
             excluded.append({
                 "column": col,
@@ -1258,7 +1204,6 @@ def identify_edge_feature_columns(
             })
             continue
 
-        # Exclude attack_type column
         if attack_type_col is not None and col == attack_type_col:
             excluded.append({
                 "column": col,
@@ -1268,7 +1213,6 @@ def identify_edge_feature_columns(
             })
             continue
 
-        # Check forbidden column rules
         is_forbidden, reason = is_forbidden_column(original_name, col)
         if is_forbidden:
             excluded.append({
@@ -1281,10 +1225,8 @@ def identify_edge_feature_columns(
 
         candidate_cols.append(col)
 
-    # Identify categorical columns among candidates for high-cardinality check
     categorical_candidates = identify_categorical_columns(df, candidate_cols)
 
-    # Check high-cardinality
     high_card_results = identify_high_cardinality_columns(df, categorical_candidates)
     high_card_names = set()
     for entry in high_card_results:
@@ -1296,7 +1238,6 @@ def identify_edge_feature_columns(
             "category": "high_cardinality",
         })
 
-    # Final feature columns: candidates minus high-cardinality
     final_feature_cols = [col for col in candidate_cols if col not in high_card_names]
 
     return final_feature_cols, excluded
@@ -1327,15 +1268,12 @@ def replace_missing_like_tokens(
     result = df.copy()
     replacement_counts: dict[str, int] = {}
 
-    # Build set of missing-like tokens (stripped, for comparison)
     token_set = set(config.MISSING_LIKE_TOKENS)
 
     for col in result.columns:
-        # Only process object/string columns
         if result[col].dtype != object:
             continue
 
-        # Identify cells that match a missing-like token after stripping
         mask = result[col].map(
             lambda v: isinstance(v, str) and v.strip() in token_set,
             na_action="ignore",
@@ -1398,7 +1336,6 @@ def infer_numeric_columns(
         non_missing_count = len(non_missing)
 
         if non_missing_count == 0:
-            # All NaN or empty column → default to categorical
             categorical_cols.append(col)
             metadata.append({
                 "column": col,
@@ -1410,7 +1347,6 @@ def infer_numeric_columns(
             })
             continue
 
-        # Attempt numeric conversion
         converted = pd.to_numeric(non_missing, errors="coerce")
         converted_count = int(converted.notna().sum())
         conversion_ratio = converted_count / non_missing_count
@@ -1436,9 +1372,6 @@ def infer_numeric_columns(
     return numeric_cols, categorical_cols, metadata
 
 
-# =============================================================================
-# Edge-IIoTset train-only numeric imputer
-# =============================================================================
 
 
 def fit_edge_numeric_imputer(
@@ -1499,9 +1432,6 @@ def apply_edge_numeric_imputer(
     return result
 
 
-# =============================================================================
-# Edge-IIoTset train-only categorical encoder
-# =============================================================================
 
 
 def fit_edge_categorical_encoder(
@@ -1595,26 +1525,17 @@ def apply_edge_categorical_encoder(
     return result
 
 
-# ---------------------------------------------------------------------------
-# v3.1 Semantic feature type classification for Edge-IIoTset
-# ---------------------------------------------------------------------------
-# Edge-IIoTset ML CSV is pre-numericized. These rules classify features by
-# protocol semantics, not pd.to_numeric conversion rate. Order: semantic
-# lookup first, then conversion-rate fallback.
 
 EDGE_SEMANTIC_CATEGORICAL: set[str] = {
-    # HTTP — methods, versions, status codes, referrer are categorical by nature
     "http.request.method",
     "http.referer",
     "http.request.version",
     "http.response",
     "http.tls_port",
-    # DNS — query types, retransmission flags are categorical
     "dns.qry.type",
     "dns.retransmission",
     "dns.retransmit_request",
     "dns.retransmit_request_in",
-    # MQTT — flags, message types, protocol names, versions, topics are categorical
     "mqtt.conack.flags",
     "mqtt.conflag.cleansess",
     "mqtt.conflags",
@@ -1624,24 +1545,17 @@ EDGE_SEMANTIC_CATEGORICAL: set[str] = {
     "mqtt.protoname",
     "mqtt.topic",
     "mqtt.ver",
-    # TCP connection flags — binary indicators
     "tcp.connection.fin",
     "tcp.connection.rst",
     "tcp.connection.syn",
     "tcp.connection.synack",
     "tcp.flags",
     "tcp.flags.ack",
-    # ARP opcode — enum (1=REQUEST, 2=REPLY)
     "arp.opcode",
-    # ICMP unused — near-constant field
     "icmp.unused",
-    # Modbus unit ID — pre-encoded categorical
     "mbtcp.unit_id",
 }
 
-# Protocol fields that are numeric measurements (length, size, count,
-# time delta, sequence/ack number, checksum, stream/transaction ID).
-# These are numeric by semantic nature even if unique count is low.
 _EDGE_NUMERIC_SEMANTIC_PATTERNS: tuple[str, ...] = (
     "len", "length", "size", "count", "num",
     "checksum", "seq", "ack", "stream", "trans_id",
@@ -1671,7 +1585,6 @@ def classify_edge_feature(
     tuple[str, str]
         ("numeric" | "categorical", reason_string)
     """
-    # 1. Semantic categorical lookup
     if col in EDGE_SEMANTIC_CATEGORICAL:
         return "categorical", "semantic: protocol flag/enum/type field"
 
@@ -1679,7 +1592,6 @@ def classify_edge_feature(
     if len(non_miss) == 0:
         return "categorical", "all-NaN column"
 
-    # 2. Semantic numeric patterns
     col_lower = col.lower()
     for pat in _EDGE_NUMERIC_SEMANTIC_PATTERNS:
         if pat in col_lower:
@@ -1693,7 +1605,6 @@ def classify_edge_feature(
                     f"conversion_rate={conv_rate:.4f}, unique={uniq}"
                 )
 
-    # 3. Conversion-rate fallback
     conv = pd.to_numeric(non_miss, errors="coerce")
     conv_count = int(conv.notna().sum())
     conv_rate = conv_count / len(non_miss)
@@ -1705,9 +1616,6 @@ def classify_edge_feature(
     return "categorical", f"conversion_rate={conv_rate:.4f} < {threshold}"
 
 
-# =============================================================================
-# Edge-IIoTset composite stratification key + pipeline orchestration
-# =============================================================================
 
 
 def build_composite_stratification_key(
@@ -1745,17 +1653,14 @@ def build_composite_stratification_key(
 
     min_samples = config.MIN_SAMPLES_PER_STRATUM
 
-    # Build composite key
     key = pd.Series(index=df.index, dtype="object")
     key[df[label_col] == 0] = "normal"
 
     attack_mask = df[label_col] == 1
     attack_types = df.loc[attack_mask, attack_type_col].astype(str)
-    # Replace NaN attack_type values with a stable placeholder
     attack_types = attack_types.fillna("unknown_attack")
     key[attack_mask] = attack_types
 
-    # Check category counts
     value_counts = key.value_counts()
     small_categories = value_counts[value_counts < min_samples]
     if len(small_categories) > 0:
@@ -1809,9 +1714,6 @@ def build_edge_dataset_splits() -> tuple[
 
     warnings_log: list[str] = []
 
-    # ------------------------------------------------------------------
-    # 1. Load Edge raw data
-    # ------------------------------------------------------------------
     raw_files = discover_edge_files()
     valid_paths = validate_edge_files(raw_files)
     preferred_paths = select_preferred_edge_csv(valid_paths)
@@ -1830,18 +1732,12 @@ def build_edge_dataset_splits() -> tuple[
 
     rows_before_dedup = len(df_raw)
 
-    # ------------------------------------------------------------------
-    # 2. Normalize column names
-    # ------------------------------------------------------------------
     df, original_to_normalized, norm_warnings = normalize_all_columns(df_raw)
     column_name_mapping = original_to_normalized
     column_name_collisions = norm_warnings.copy() if norm_warnings else []
     if norm_warnings:
         warnings_log.extend(norm_warnings)
 
-    # ------------------------------------------------------------------
-    # 3. Detect label and attack_type
-    # ------------------------------------------------------------------
     normalized_cols = list(df.columns)
     label_col, label_col_original = detect_edge_label_column(
         normalized_cols, original_to_normalized
@@ -1850,9 +1746,6 @@ def build_edge_dataset_splits() -> tuple[
         normalized_cols, original_to_normalized
     )
 
-    # ------------------------------------------------------------------
-    # 4. Dedup and clean
-    # ------------------------------------------------------------------
     df, duplicate_rows_removed = drop_duplicate_rows(df)
     rows_after_dedup = len(df)
 
@@ -1865,18 +1758,13 @@ def build_edge_dataset_splits() -> tuple[
         "missing_like_tokens_replaced": int(sum(missing_replacement_counts.values())),
     }
 
-    # ------------------------------------------------------------------
-    # 5. Map labels and identify feature columns
-    # ------------------------------------------------------------------
     df = map_edge_binary_labels(df, label_col, attack_type_col)
-    # After mapping, the label is in config.LABEL_COL ("label")
     std_label_col = config.LABEL_COL
 
     feature_columns, excluded_columns = identify_edge_feature_columns(
         df, std_label_col, attack_type_col, original_to_normalized
     )
 
-    # Separate high-cardinality exclusions from other exclusions
     high_card_excluded = [
         e for e in excluded_columns if e.get("category") == "high_cardinality"
     ]
@@ -1884,16 +1772,11 @@ def build_edge_dataset_splits() -> tuple[
         e for e in excluded_columns if e.get("category") != "high_cardinality"
     ]
 
-    # Serialize sets in excluded_columns to lists for JSON
     excluded_columns_serializable = []
     for e in excluded_columns:
         entry = dict(e)
         excluded_columns_serializable.append(entry)
 
-    # ------------------------------------------------------------------
-    # 6. Infer numeric / categorical types
-    # ------------------------------------------------------------------
-    # v3.1 Semantic type classification (not dtype-only inference)
     numeric_cols: list[str] = []
     categorical_cols: list[str] = []
     feature_type_registry: list[dict] = []
@@ -1933,14 +1816,10 @@ def build_edge_dataset_splits() -> tuple[
             "leakage_risk_note": "",
         })
 
-    # ------------------------------------------------------------------
-    # 7. Build stratification key
-    # ------------------------------------------------------------------
     strat_key = build_composite_stratification_key(
         df, std_label_col, attack_type_col
     )
 
-    # Determine stratification method
     strat_uses_composite = False
     if attack_type_col is not None and attack_type_col in df.columns:
         unique_keys = set(strat_key.astype(str).unique())
@@ -1962,19 +1841,14 @@ def build_edge_dataset_splits() -> tuple[
                 f"{config.MIN_SAMPLES_PER_STRATUM} samples."
             )
 
-    # ------------------------------------------------------------------
-    # 8. Four-way stratified split
-    # ------------------------------------------------------------------
     seed = config.RANDOM_STATE
     t_ratio = config.TRAIN_RATIO
     vs_ratio = config.VAL_SELECT_RATIO
     vc_ratio = config.VAL_CALIB_RATIO
     te_ratio = config.TEST_RATIO
 
-    # Add strat key as temporary column
     df["_strat_key"] = strat_key
 
-    # a) Test split (15%)
     train_val_df, test_df = train_test_split(
         df,
         test_size=te_ratio,
@@ -1982,7 +1856,6 @@ def build_edge_dataset_splits() -> tuple[
         stratify=df["_strat_key"],
     )
 
-    # b) From remaining 85%, separate val (val_select + val_calib = 25% of 85%)
     remaining_ratio = t_ratio + vs_ratio + vc_ratio
     val_total_ratio = (vs_ratio + vc_ratio) / remaining_ratio
     train_df, val_df = train_test_split(
@@ -1992,7 +1865,6 @@ def build_edge_dataset_splits() -> tuple[
         stratify=train_val_df["_strat_key"],
     )
 
-    # c) From val, split val_select and val_calib (calib = 10/25)
     val_calib_relative = vc_ratio / (vs_ratio + vc_ratio)
     val_select_df, val_calib_df = train_test_split(
         val_df,
@@ -2001,7 +1873,6 @@ def build_edge_dataset_splits() -> tuple[
         stratify=val_df["_strat_key"],
     )
 
-    # Remove temporary column
     for split_df in [train_df, val_select_df, val_calib_df, test_df]:
         split_df.drop(columns=["_strat_key"], inplace=True)
 
@@ -2010,7 +1881,6 @@ def build_edge_dataset_splits() -> tuple[
     val_calib = val_calib_df.reset_index(drop=True)
     test = test_df.reset_index(drop=True)
 
-    # Print split summaries
     for name, sp in [("train", train), ("val_select", val_select),
                      ("val_calib", val_calib), ("test", test)]:
         n = len(sp)
@@ -2020,16 +1890,12 @@ def build_edge_dataset_splits() -> tuple[
         print(f"edge {name}: n={n}, normal={normal_n}, attack={attack_n}, "
               f"attack_ratio={a_ratio:.4f}")
 
-    # ------------------------------------------------------------------
-    # 9. Train-only: fit imputer and encoder
-    # ------------------------------------------------------------------
     numeric_medians = fit_edge_numeric_imputer(train, numeric_cols)
 
     encoder, used_categorical_cols = fit_edge_categorical_encoder(
         train, categorical_cols
     )
 
-    # Apply to all splits
     train_ready = apply_edge_numeric_imputer(train, numeric_medians)
     val_select_ready = apply_edge_numeric_imputer(val_select, numeric_medians)
     val_calib_ready = apply_edge_numeric_imputer(val_calib, numeric_medians)
@@ -2048,9 +1914,6 @@ def build_edge_dataset_splits() -> tuple[
         test_ready, encoder, used_categorical_cols
     )
 
-    # ------------------------------------------------------------------
-    # 10. Select model columns and reorder (label last)
-    # ------------------------------------------------------------------
     model_cols = feature_columns + [std_label_col]
 
     train_ready = train_ready[model_cols]
@@ -2058,9 +1921,6 @@ def build_edge_dataset_splits() -> tuple[
     val_calib_ready = val_calib_ready[model_cols]
     test_ready = test_ready[model_cols]
 
-    # ------------------------------------------------------------------
-    # 11. Validation checks
-    # ------------------------------------------------------------------
     validate_edge_model_ready_splits(
         train=train_ready,
         val_select=val_select_ready,
@@ -2070,9 +1930,6 @@ def build_edge_dataset_splits() -> tuple[
         rows_after_dedup=rows_after_dedup,
     )
 
-    # ------------------------------------------------------------------
-    # 12. Save CSV splits
-    # ------------------------------------------------------------------
     config.SPLIT_DIR.mkdir(parents=True, exist_ok=True)
     split_paths: dict[str, str] = {}
     split_names = ["train", "val_select", "val_calib", "test"]
@@ -2083,9 +1940,6 @@ def build_edge_dataset_splits() -> tuple[
         s_df.to_csv(out_path, index=False)
         split_paths[s_name] = str(out_path)
 
-    # ------------------------------------------------------------------
-    # 13. Build encoder categories for metadata
-    # ------------------------------------------------------------------
     total_cat_count = 0
     categories_dict: dict = {}
     if hasattr(encoder, "categories_") and encoder.categories_ is not None:
@@ -2132,14 +1986,10 @@ def build_edge_dataset_splits() -> tuple[
             "categories": categories_dict,
         }
 
-    # Sanitize numeric medians: ensure float values for JSON
     numeric_medians_serializable = {
         key: float(value) for key, value in numeric_medians.items()
     }
 
-    # ------------------------------------------------------------------
-    # 14. Build split label distributions
-    # ------------------------------------------------------------------
     split_label_distribution: dict = {}
     for s_name, s_df in zip(split_names, split_frames):
         normal_n = int((s_df[std_label_col] == config.NORMAL_LABEL_VALUE).sum())
@@ -2149,9 +1999,6 @@ def build_edge_dataset_splits() -> tuple[
             "attack": attack_n,
         }
 
-    # ------------------------------------------------------------------
-    # 15. Build metadata
-    # ------------------------------------------------------------------
     metadata: dict = {
         "dataset_key": "edge",
         "dataset_name": "Edge-IIoTset",
@@ -2225,7 +2072,6 @@ def build_edge_dataset_splits() -> tuple[
         "saved_split_paths": split_paths,
     }
 
-    # Save metadata JSON
     metadata_path = config.SPLIT_DIR / "edge_preprocess_metadata.json"
     metadata_path.write_text(
         json.dumps(metadata, indent=2, default=str),
@@ -2269,14 +2115,12 @@ def validate_edge_model_ready_splits(
     }
 
     for name, df in splits.items():
-        # --- Check 1: No NaN ---
         if df.isnull().any().any():
             nan_cols = df.columns[df.isnull().any()].tolist()
             raise AssertionError(
                 f"{name} split contains NaN values: {nan_cols}"
             )
 
-        # --- Check 2: No inf ---
         numeric_df = df.select_dtypes(include="number")
         if not numeric_df.empty:
             values = numeric_df.to_numpy(dtype=float, copy=False)
@@ -2285,7 +2129,6 @@ def validate_edge_model_ready_splits(
                     f"{name} split contains infinite values"
                 )
 
-        # --- Check 3: No forbidden columns ---
         for col in df.columns:
             if col == config.LABEL_COL:
                 continue
@@ -2296,16 +2139,13 @@ def validate_edge_model_ready_splits(
                     f"{col} ({reason})"
                 )
 
-        # --- Check 5: Label must be last column ---
         if df.columns[-1] != config.LABEL_COL:
             raise AssertionError(
                 f"{name} split: label column must be the last column, "
                 f"but last column is '{df.columns[-1]}'"
             )
 
-        # --- Check 6: Label only 0/1 ---
         label_vals = set(df[config.LABEL_COL].dropna().unique())
-        # Allow int and float representations
         allowed = {0, 1, 0.0, 1.0}
         if not label_vals.issubset(allowed):
             raise AssertionError(
@@ -2313,7 +2153,6 @@ def validate_edge_model_ready_splits(
                 f"values 0 and 1, got: {label_vals}"
             )
 
-    # --- Check 4: All splits same columns in same order ---
     ref_cols = list(train.columns)
     for name in ["val_select", "val_calib", "test"]:
         split_cols = list(splits[name].columns)
@@ -2323,7 +2162,6 @@ def validate_edge_model_ready_splits(
                 f"train={ref_cols}, {name}={split_cols}"
             )
 
-    # --- Check feater cols ---
     if config.LABEL_COL in feature_cols:
         raise AssertionError(
             f"feature_cols must not contain label column '{config.LABEL_COL}'"
@@ -2334,7 +2172,6 @@ def validate_edge_model_ready_splits(
             f"feature_cols not found in splits: {missing_features}"
         )
 
-    # --- Check 7: Row count conservation ---
     total_rows = (
         len(train) + len(val_select) + len(val_calib) + len(test)
     )

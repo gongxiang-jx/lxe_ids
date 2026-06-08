@@ -147,7 +147,6 @@ def run(dry_run: bool = False, datasets: list[str] | None = None,
             try:
                 res = run_one(ds, seed)
                 per_seed.append(res)
-                # Persist incremental result so partial failures preserve progress.
                 final["datasets"][ds] = aggregate(per_seed)
                 final["datasets"][ds]["per_seed_full"] = per_seed
                 write_json(out_dir / "day16_multiseed_stability.json", final)
@@ -162,7 +161,6 @@ def run(dry_run: bool = False, datasets: list[str] | None = None,
     out_path = out_dir / "day16_multiseed_stability.json"
     write_json(out_path, final)
 
-    # Flatten CSV
     rows = []
     for ds, agg in final["datasets"].items():
         for seed_str, m in agg["raw_per_seed"].items():

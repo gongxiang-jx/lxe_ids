@@ -26,7 +26,6 @@ DATA_PATH = config.OUTPUT_TABLE_DIR / "main_topk_selection_full.json"
 OUT_PNG = config.OUTPUT_FIGURE_DIR / "figure5_topk_selection_main.png"
 OUT_PDF = config.OUTPUT_FIGURE_DIR / "figure5_topk_selection_main.pdf"
 
-# --- Publication-quality rcParams ---
 plt.rcParams.update({
     "font.size": 11,
     "axes.titlesize": 13,
@@ -54,12 +53,8 @@ def main():
     lat_vals = [r["latency_mean_ms"] for r in per_k]
     lat_std = [r["latency_std_ms"] for r in per_k]
 
-    # Feature-reduction cap: Stage-2 leaves only r_star non-redundant features,
-    # so candidate budgets k > r_star are infeasible (no features left to add).
     r_star = int(data["r_star"])
     k_cands_full = data.get("k_candidates_full", k_vals)
-    # x-axis extends slightly past r_star to expose the infeasible region without
-    # squeezing the two evaluated budgets to the far left.
     x_lo = min(k_vals) - 0.7
     x_hi = r_star + 2.2
 
@@ -72,9 +67,10 @@ def main():
                 ha="center", va="center", fontsize=8.5, color="#555555",
                 rotation=0, zorder=1)
 
-    fig, (ax_top, ax_bot) = plt.subplots(2, 1, figsize=(8, 6.5))
+    fig, (ax_top, ax_bot) = plt.subplots(
+        2, 1, figsize=(8, 7.0), constrained_layout=True
+    )
 
-    # ---- Top panel: F1 + Latency ----
     color_f1 = "steelblue"
     color_lat = "darkorange"
 
@@ -95,20 +91,20 @@ def main():
     ax_top_r.set_ylabel("Single-thread latency  (ms)", color=color_lat, fontsize=12)
     ax_top_r.tick_params(axis="y", labelcolor=color_lat)
 
-    # k* vertical line with clean annotation. Here k* coincides with r*, i.e. the
-    # selected budget already uses every non-redundant feature.
     ax_top.axvline(k_star, color="#333333", linestyle="--", linewidth=1.2, alpha=0.8)
     k_idx = k_vals.index(k_star) if k_star in k_vals else 0
     y_annot = f1_vals[k_idx]
     kstar_label = (f"$k^* = r^* = {k_star}$\n(all non-redundant\nfeatures used)"
                    if k_star == r_star else f"$k^* = {k_star}$")
+    y_text = min(0.99895, y_annot + 0.0010)
     ax_top.annotate(
         kstar_label,
         xy=(k_star, y_annot),
-        xytext=(k_star - 4.2, y_annot - 0.0015),
-        fontsize=10, fontweight="bold", color="#222222",
+        xytext=(k_star, y_text),
+        fontsize=9, fontweight="bold", color="#222222",
         ha="center",
-        arrowprops=dict(arrowstyle="->", color="#555555", lw=1.2),
+        va="bottom",
+        arrowprops=dict(arrowstyle="->", color="#555555", lw=1.0),
     )
 
     ax_top.set_title(
@@ -117,13 +113,11 @@ def main():
     )
     ax_top.grid(alpha=0.25)
 
-    # Merge legends
     lines1, labels1 = ax_top.get_legend_handles_labels()
     lines2, labels2 = ax_top_r.get_legend_handles_labels()
     ax_top.legend(lines1 + lines2, labels1 + labels2, loc="lower right", fontsize=10,
                   framealpha=0.9)
 
-    # ---- Bottom panel: Score(k) curves ----
     _shade_infeasible(ax_bot)
     ax_bot.axhline(0.0, color="0.6", linewidth=0.9, linestyle=":", zorder=1)
     alpha_colors = {0.5: "#1b9e77", 0.6: "#d95f02", 0.7: "#7570b3"}
@@ -138,19 +132,25 @@ def main():
     ax_bot.annotate(
         f"$k^* = {k_star}$  ($\\alpha = 0.6$)",
         xy=(k_star, score_default["best_score"]),
-        xytext=(k_star - 3.0, score_default["best_score"] + 0.05),
-        fontsize=10, fontweight="bold", color="#222222",
-        arrowprops=dict(arrowstyle="->", color="#555555", lw=1.2),
+        xytext=(k_star + 0.35, score_default["best_score"] + 0.055),
+        fontsize=9, fontweight="bold", color="#222222",
+        arrowprops=dict(arrowstyle="->", color="#555555", lw=1.0),
     )
-    # Clarify that Score(k=5)=0 is a min--max normalization baseline, not zero
-    # detection performance.
-    k_min = min(k_vals)
-    ax_bot.annotate(
-        "min--max baseline:\nScore $=0$ by construction\n(lowest F1 and latency)",
-        xy=(k_min, 0.0),
-        xytext=(k_min + 0.35, 0.20),
-        fontsize=8.5, color="#444444",
-        arrowprops=dict(arrowstyle="->", color="#777777", lw=1.0),
+    ax_bot.text(
+        0.02,
+        0.97,
+        "min--max baseline:\nScore $=0$ at lowest $k$\n(normalization anchor)",
+        transform=ax_bot.transAxes,
+        fontsize=8.0,
+        color="#333333",
+        va="top",
+        ha="left",
+        bbox=dict(
+            boxstyle="round,pad=0.28",
+            facecolor="white",
+            edgecolor="#bbbbbb",
+            alpha=0.92,
+        ),
     )
 
     ax_bot.set_xlabel("Number of features  k", fontsize=12)
@@ -164,9 +164,6 @@ def main():
     ax_bot.legend(fontsize=10, framealpha=0.9)
     ax_bot.grid(alpha=0.25)
 
-    fig.tight_layout()
-
-    # Export
     OUT_PNG.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(OUT_PNG, dpi=300, format="png")
     print(f"Saved: {OUT_PNG}")

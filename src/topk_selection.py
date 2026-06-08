@@ -1,9 +1,9 @@
-"""Top-k scan + Score(k) + k* selection for LXE-IDS v3.1.
+"""Budget-aware k* selection over the Top-k SHAP ranking.
 
-Day 9 of the v3.1 pipeline.
-- For each k in K_eff = K_CANDIDATES intersect {k <= r*}, train LightGBM
-  on Top-k SHAP-ranked features with FIXED preliminary best_params.
-- Measure val_select macro-F1 + single-thread CPU-only latency.
+For every k in K_eff (the candidate budgets that satisfy k <= r*), a LightGBM is
+trained on the top-k SHAP-ranked features using the fixed preliminary
+best_params, and its val_select macro-F1 and single-thread CPU-only latency feed
+the Score(k) rule that picks k*.
 - Compute Score(k) = alpha*F1_norm - (1-alpha)*L_norm with alpha sweep.
 - Select k* = argmax Score(k). Generate Table 3 (NO test F1) + Figure 5.
 """
@@ -204,7 +204,7 @@ def run_topk_selection(
     output_dir = output_dir or config.OUTPUT_TABLE_DIR
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    print(f"\n[Day 9] Top-k selection for {dataset_key}")
+    print(f"\n[topk] Top-k selection for {dataset_key}")
     print("=" * 60)
 
     train_df = pd.read_csv(config.SPLIT_DIR / f"{dataset_key}_train.csv")
@@ -282,7 +282,6 @@ def run_topk_selection(
         )
         score_sweep[f"alpha_{alpha}"] = sc
 
-    # Table 3
     f1n = dict(zip(score_default["k_values"], score_default["f1_norm"]))
     ln = dict(zip(score_default["k_values"], score_default["l_norm"]))
     sd = dict(zip(score_default["k_values"], score_default["scores"]))
@@ -336,7 +335,7 @@ def run_topk_selection(
     )
     print(f"Saved Figure 5: {fig5_path}")
 
-    print("\n[Day 9] Done.")
+    print("\n[topk] Done.")
     return full_result
 
 

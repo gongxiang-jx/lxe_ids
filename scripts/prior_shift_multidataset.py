@@ -142,17 +142,14 @@ def main():
         "- `outputs/tables/day16_prior_shift.json` (TON-IoT empirical resampling, 5 seeds per prior)"
     )
 
-    # Write CSV
     csv_path = OUT_DIR / "prior_shift_multidataset.csv"
     csv_path.write_text("\n".join(csv_lines) + "\n", encoding="utf-8")
     print(f"Saved {csv_path}")
 
-    # Write report
     report_path = REPORT_DIR / "prior_shift_analysis_report.md"
     report_path.write_text("\n".join(report_lines) + "\n", encoding="utf-8")
     print(f"Saved {report_path}")
 
-    # Print summary
     print("\n=== Prior-Shift Summary ===")
     for r in rows:
         print(f"  {r['Dataset']:15s} p={r['Attack_Prior']:.3f}  "

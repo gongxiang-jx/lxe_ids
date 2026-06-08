@@ -318,9 +318,6 @@ def print_summary(results: list[ValidationResult]) -> None:
     print("=============================")
 
 
-# =============================================================================
-# Edge-IIoTset file discovery and loading
-# =============================================================================
 
 EDGE_IEEE_DATAPORT_URL = "https://ieee-dataport.org/documents/edge-iiotset"
 EDGE_KAGGLE_URL = (
@@ -413,7 +410,6 @@ def discover_edge_files() -> list[dict]:
     if not edge_dir.exists():
         edge_dir.mkdir(parents=True, exist_ok=True)
 
-    # Scan all files recursively to discover Edge-IIoTset data.
     all_items = [f for f in edge_dir.rglob("*") if f.is_file()]
     all_extensions = {f.suffix.lower() for f in all_items}
     if all_extensions and all_extensions.issubset(NON_TABULAR_EXTENSIONS):
@@ -457,7 +453,6 @@ def select_preferred_edge_csv(valid_paths: list[str]) -> list[str]:
     if not valid_paths:
         return valid_paths
 
-    # Prefer named dataset CSVs
     dataset_csv = [p for p in valid_paths
                    if "edgeiiot" in Path(p).name.lower()]
     if dataset_csv:
@@ -465,7 +460,6 @@ def select_preferred_edge_csv(valid_paths: list[str]) -> list[str]:
               if Path(p).name.lower().startswith("ml-")]
         return ml if ml else dataset_csv
 
-    # Fallback: return all valid paths unchanged
     return valid_paths
 
 
@@ -526,24 +520,19 @@ def select_and_load_edge_csv(
             "Please ensure at least one readable CSV file is present."
         )
 
-    # Phase 1: For each CSV, load header, run full normalize_all_columns(),
-    # and detect label/attack_type columns on the resolved names.
     file_infos = []  # list of dicts with resolved schema info
 
     for path in valid_paths:
         header_df = pd.read_csv(path, nrows=0, low_memory=False)
-        # Run full normalization with collision resolution on header
         resolved_df, mapping, warnings = normalize_all_columns(header_df)
         resolved_cols = list(resolved_df.columns)  # preserves order
 
-        # Detect label column from resolved names
         detected_label = None
         for candidate in config.EDGE_LABEL_CANDIDATES:
             if candidate in resolved_cols:
                 detected_label = candidate
                 break
 
-        # Detect attack_type column from resolved names
         detected_attack_type = None
         for candidate in config.EDGE_ATTACK_TYPE_CANDIDATES:
             if candidate in resolved_cols:
@@ -557,7 +546,6 @@ def select_and_load_edge_csv(
             "attack_type_col": detected_attack_type,
         })
 
-    # Phase 2: Filter to files that have a recognized label column
     labeled_files = [info for info in file_infos if info["label_col"] is not None]
 
     if not labeled_files:
@@ -568,7 +556,6 @@ def select_and_load_edge_csv(
             f"Available resolved columns in {valid_paths[0]}: {available}"
         )
 
-    # Phase 3: Single file — load and normalize
     if len(labeled_files) == 1:
         path = labeled_files[0]["path"]
         df = pd.read_csv(path, low_memory=False)
@@ -580,8 +567,6 @@ def select_and_load_edge_csv(
         }]
         return df, raw_meta
 
-    # Phase 4: Multiple files — strict schema compatibility check
-    # Resolved column lists must be identical (same names AND same order).
     reference = labeled_files[0]
     incompatible = []
     for other in labeled_files[1:]:
@@ -601,7 +586,6 @@ def select_and_load_edge_csv(
             f"Please remove incompatible files or configure which file(s) to use."
         )
 
-    # Phase 5: All compatible — load each, normalize columns, concatenate
     dfs = []
     raw_meta = []
     for info in labeled_files:
@@ -619,9 +603,6 @@ def select_and_load_edge_csv(
     return combined, raw_meta
 
 
-# =============================================================================
-# UNSW-NB15 download entry point
-# =============================================================================
 
 
 def main() -> int:

@@ -47,9 +47,6 @@ DATASET_CHOICES = ("main", "aux", "edge")
 SEED = 42
 
 
-# ---------------------------------------------------------------------------
-# mRMR MID selection (type-agnostic)
-# ---------------------------------------------------------------------------
 
 def mrmr_mid_select(
     X_train: pd.DataFrame,
@@ -80,7 +77,6 @@ def mrmr_mid_select(
 
     relevance = {f: mi_scores.get(f, 0.0) for f in candidates}
 
-    # ---- start with top-relevance feature ----
     first = max(candidates, key=lambda f: relevance[f])
     selected = [first]
     remaining = [f for f in candidates if f != first]
@@ -95,10 +91,8 @@ def mrmr_mid_select(
         best_f = remaining[0]
 
         for f in remaining:
-            # Compute redundancy as average MI to already-selected features
             total_red = 0.0
             for s in selected:
-                # type-agnostic: mutual_info_regression treats both as continuous
                 mi_val = float(mutual_info_regression(
                     X_train[[s]], X_train[f], random_state=seed,
                 )[0])
@@ -131,16 +125,12 @@ def mrmr_mid_select(
     }
 
 
-# ---------------------------------------------------------------------------
-# Main run function
-# ---------------------------------------------------------------------------
 
 def run_mrmr(dataset_key: str) -> dict:
     print(f"\n{'='*60}")
     print(f"mRMR baseline: {dataset_key}")
     print(f"{'='*60}")
 
-    # ---- Load LXE-IDS reference ----
     lxe_result = load_final_result(dataset_key)
     k_star = int(lxe_result["k_star"])
     lxe_features = lxe_result["selected_features"]
@@ -149,7 +139,6 @@ def run_mrmr(dataset_key: str) -> dict:
     lxe_latency = float(lxe_result["latency_val_select"]["mean_ms"])
     print(f"LXE-IDS: k*={k_star}, Macro-F1={lxe_macro_f1:.6f}")
 
-    # ---- Load data + coerce ----
     train_df, val_select_df, test_df = load_dataset_frames(dataset_key)
     label_col = config.LABEL_COL
     full_features = [c for c in train_df.columns if c != label_col]
@@ -166,26 +155,22 @@ def run_mrmr(dataset_key: str) -> dict:
         X_train_full, X_val_select_full, X_test_full, registry,
     )
 
-    # ---- Stage 1: MI filtering (same starting point as LXE-IDS) ----
     stage1 = adaptive_mi_filter(X_train_coerced, y_train, registry, random_state=SEED)
     mi_scores = stage1["mi_scores"]
     candidates = stage1["selected_features"]
     print(f"Stage 1: m*={len(candidates)} candidates")
 
-    # ---- mRMR selection ----
     mrmr_features, mrmr_diag = mrmr_mid_select(
         X_train_coerced, y_train, mi_scores, candidates, k_star, seed=SEED,
     )
     print(f"mRMR selected ({len(mrmr_features)}): {mrmr_features}")
 
-    # ---- Evaluate with same Final LightGBM protocol ----
     mrmr_eval = evaluate_variant(
         "mrmr", dataset_key, X_train_coerced, y_train,
         X_test_coerced, y_test, X_val_coerced,
         mrmr_features, seed=SEED,
     )
 
-    # ---- Jaccard overlap ----
     lxe_set = set(lxe_features)
     mrmr_set = set(mrmr_features)
     inter = len(lxe_set & mrmr_set)
@@ -221,7 +206,6 @@ def run_mrmr(dataset_key: str) -> dict:
         "jaccard_overlap_with_lxe": jaccard,
     }
 
-    # ---- Save per-dataset JSON ----
     json_path = config.OUTPUT_TABLE_DIR / f"mrmr_baseline_{dataset_key}.json"
     write_json(json_path, result)
     print(f"Saved: {json_path}")
@@ -229,9 +213,6 @@ def run_mrmr(dataset_key: str) -> dict:
     return result
 
 
-# ---------------------------------------------------------------------------
-# Summary
-# ---------------------------------------------------------------------------
 
 def build_summary(results: list[dict]) -> None:
     csv_path = config.OUTPUT_TABLE_DIR / "mrmr_baseline_summary.csv"
@@ -254,7 +235,6 @@ def build_summary(results: list[dict]) -> None:
     print(f"\nSaved: {csv_path}")
     print(df.to_string(index=False))
 
-    # Report
     report_path = ROOT / "outputs" / "reports" / "mrmr_baseline_report.md"
     lines = [
         "# mRMR + LightGBM Equal-Budget Baseline Report",
@@ -297,7 +277,6 @@ def build_summary(results: list[dict]) -> None:
                 f"Macro-F1 (Jaccard overlap = {jac:.2f})."
             )
 
-    # Overall analysis
     main_r = next(r for r in results if r["dataset"] == "main")
     aux_r = next(r for r in results if r["dataset"] == "aux")
     edge_r = next(r for r in results if r["dataset"] == "edge")
@@ -328,9 +307,6 @@ def build_summary(results: list[dict]) -> None:
     print(f"Saved: {report_path}")
 
 
-# ---------------------------------------------------------------------------
-# CLI
-# ---------------------------------------------------------------------------
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)

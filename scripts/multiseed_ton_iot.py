@@ -97,7 +97,6 @@ def main():
         rows.append(row)
         print(f"  Macro-F1={row['macro_f1']:.4f}, Latency={row['latency_ms_mean']:.3f}ms, Size={size_mb}MB")
 
-    # Compute mean +/- std
     summary_metrics = ["macro_f1", "recall_attack", "accuracy", "mcc", "fpr",
                        "latency_ms_mean", "model_size_mb"]
     aggregate = {}
@@ -109,13 +108,11 @@ def main():
             "values": vals,
         }
 
-    # CSV
     csv_path = out_dir / "multiseed_ton_iot.csv"
     df = pd.DataFrame(rows)
     df.to_csv(csv_path, index=False, float_format="%.4f")
     print(f"\nSaved {csv_path}")
 
-    # JSON
     result = {
         "ablation": "multiseed_stability",
         "dataset": "TON-IoT",
@@ -129,7 +126,6 @@ def main():
     json_path.write_text(json.dumps(result, indent=2), encoding="utf-8")
     print(f"Saved {json_path}")
 
-    # Report
     rpt = [
         "# Multi-Seed Stability — TON-IoT",
         "",

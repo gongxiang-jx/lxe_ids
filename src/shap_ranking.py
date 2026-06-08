@@ -1,9 +1,8 @@
-"""Preliminary LightGBM + SHAP ranking + ranking stability for LXE-IDS v3.1.
+"""Preliminary LightGBM, SHAP ranking, and ranking-stability check.
 
-Stage 8 of the v3.1 pipeline.
-- Preliminary LightGBM trained on r* features only.
-- SHAP global ranking via mean(|SHAP|) on the training set.
-- Ranking stability via stratified resampling (subset ratio ~10%, <=5 repeats).
+A preliminary LightGBM is fit on the r* redundancy survivors, features are
+ranked by mean(|SHAP|) on the training split, and ranking stability is probed by
+stratified resampling (about a 10% subset, at most five repeats).
 """
 
 from __future__ import annotations
@@ -235,7 +234,7 @@ def run_preliminary_shap_ranking(
     output_dir = output_dir or config.OUTPUT_TABLE_DIR
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    print(f"\n[Day 8] {dataset_key}")
+    print(f"\n[shap-ranking] {dataset_key}")
     print("=" * 60)
 
     r_features = load_r_star_features(dataset_key)
@@ -312,7 +311,7 @@ def run_preliminary_shap_ranking(
     with summary_path.open("w") as f:
         json.dump(prelim_summary, f, indent=2)
 
-    print("\n[Day 8] Done.")
+    print("\n[shap-ranking] Done.")
     return {
         "r_features": r_features,
         "preliminary_summary": prelim_summary,

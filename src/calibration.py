@@ -1,9 +1,7 @@
-"""Probability calibration for LXE-IDS v3.1.
+"""Probability calibration for the LXE-IDS detector.
 
-Day 11 of the v3.1 pipeline.
-- Internal 3-fold OOF-ECE selection between Platt Scaling and Isotonic
-  Regression on val_calib.
-- Refit selected calibrator on full val_calib.
+Platt scaling and isotonic regression are compared by 3-fold out-of-fold ECE on
+the val_calib split; the lower-ECE method is refit on the full val_calib split.
 - Evaluate ECE/Brier on test set BEFORE and AFTER calibration.
 - Generate Figure 4 reliability diagram.
 
@@ -230,7 +228,6 @@ def plot_reliability_diagram(
         gridspec_kw={"height_ratios": [3.0, 1.0], "hspace": 0.08},
     )
 
-    # ---- Top panel: reliability curves (marker size proportional to count) --
     ax.plot([0, 1], [0, 1], "k:", label="Perfectly calibrated", alpha=0.7)
 
     ax.plot(mp_b, fp_b, "-", color="darkorange", linewidth=1.2, alpha=0.8,
@@ -255,7 +252,6 @@ def plot_reliability_diagram(
             transform=ax.transAxes, ha="right", va="bottom",
             fontsize=7.5, style="italic", color="#555555")
 
-    # ---- Bottom panel: per-bin sample-count histogram (log scale) ----------
     axh.bar(centers - width * 0.22, np.maximum(counts_before_all, 0),
             width=width * 0.40, color="darkorange", alpha=0.85,
             label="Before", edgecolor="white", linewidth=0.3)
@@ -281,7 +277,7 @@ def run_calibration(
     output_dir = output_dir or config.OUTPUT_TABLE_DIR
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    print(f"\n[Day 11] Probability Calibration: {dataset_key}")
+    print(f"\n[calibration] Probability Calibration: {dataset_key}")
     print("=" * 60)
 
     model_path = config.MODEL_DIR / f"final_lgbm_{dataset_key}.joblib"
@@ -414,7 +410,7 @@ def run_calibration(
     panel_a_df.to_csv(panel_a_path, index=False, float_format="%.6f")
     print(f"  Saved Table 6 Panel A: {panel_a_path}")
 
-    print("\n[Day 11] Done.")
+    print("\n[calibration] Done.")
     return full_result
 
 

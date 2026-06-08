@@ -56,7 +56,6 @@ def _mcnemar_test(b: int, c: int) -> tuple[float, float, str]:
     except ImportError:
         from scipy.stats import binomtest
 
-        # Two-sided exact binomial on discordant pairs (McNemar equivalent).
         bt = binomtest(b, n=n_discordant, p=0.5, alternative="two-sided")
         stat = float((b - c) ** 2 / n_discordant) if n_discordant else 0.0
         return stat, float(bt.pvalue), "scipy.stats.binomtest (two-sided, exact)"

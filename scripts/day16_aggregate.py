@@ -99,7 +99,6 @@ def build_rows() -> list[dict]:
 
     d = safe_load(out_dir / "day16_prior_shift.json")
     if d:
-        # Pick attack_rate=0.01 as headline, retain 0.05 and 0.78 in detail
         results = d.get("results", {})
         cell = results.get("0.01") or {}
         headline = (
@@ -163,7 +162,6 @@ def build_supplementary_md() -> str:
 
     paragraphs = []
 
-    # A
     if a:
         m = a.get("test_metrics", {})
         bl = a.get("baseline", {})
@@ -192,7 +190,6 @@ def build_supplementary_md() -> str:
         )
         paragraphs.append(para)
 
-    # B
     if b:
         m = b.get("test_metrics", {})
         bl = b.get("baseline", {})
@@ -220,7 +217,6 @@ def build_supplementary_md() -> str:
         )
         paragraphs.append(para)
 
-    # C
     if c:
         winner = c.get("winner")
         max_f1 = c.get("max_macro_f1")
@@ -256,7 +252,6 @@ def build_supplementary_md() -> str:
         )
         paragraphs.append(para)
 
-    # D
     if d:
         rs = d.get("results", {})
         c001 = rs.get("0.01", {})
@@ -290,7 +285,6 @@ def build_supplementary_md() -> str:
         )
         paragraphs.append(para)
 
-    # E
     if e:
         ds_block = e.get("datasets", {})
         para = (

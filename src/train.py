@@ -1,7 +1,7 @@
-"""Baseline model training for LXE-IDS v3.1.
+"""Baseline model training.
 
-Single-thread CPU-only protocol. RandomizedSearchCV n_iter=20, cv=3,
-scoring=f1_macro.
+All baselines run under the single-thread CPU-only protocol with
+RandomizedSearchCV (n_iter=20, cv=3, scoring=f1_macro).
 """
 
 from __future__ import annotations
@@ -100,9 +100,6 @@ def get_baseline_estimator(
     if name == "lightgbm_full":
         if lgb is None:
             raise ImportError("lightgbm is not installed")
-        # is_unbalance=True is the LightGBM-native way to handle class
-        # imbalance and is more stable than sklearn class_weight="balanced"
-        # which can interact poorly with boosting objectives.
         return lgb.LGBMClassifier(
             n_jobs=1,
             is_unbalance=True,
@@ -133,8 +130,6 @@ def train_baseline(
         model_name, random_state=random_state, scale_pos_weight=spw,
     )
     param_dist = dict(PARAM_DISTS[model_name])
-    # LightGBM: is_unbalance is set on the estimator; strip class_weight
-    # from search space to avoid incompatible sklearn-style balancing.
     if model_name == "lightgbm_full":
         param_dist.pop("class_weight", None)
 

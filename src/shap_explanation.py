@@ -1,8 +1,7 @@
-"""SHAP global + local explanation for LXE-IDS v3.1.
+"""SHAP explanations for the final detector.
 
-Day 12 of the v3.1 pipeline.
-- Global: Final LightGBM on test subset, bar + beeswarm (Figure 3).
-- Local: representative TP/TN/FP/FN waterfall plots.
+Global explanations (bar plus beeswarm) come from the final LightGBM on a test
+subset; local waterfall plots cover representative TP/TN/FP/FN cases.
 """
 
 from __future__ import annotations
@@ -234,7 +233,7 @@ def run_shap_explanation(
     output_dir = output_dir or config.OUTPUT_TABLE_DIR
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    print(f"\n[Day 12] SHAP Explanation: {dataset_key}")
+    print(f"\n[shap-explain] SHAP Explanation: {dataset_key}")
     print("=" * 60)
 
     model_path = config.MODEL_DIR / f"final_lgbm_{dataset_key}.joblib"
@@ -288,7 +287,6 @@ def run_shap_explanation(
     )
     print(f"  Saved Figure 3: {fig3_path}")
 
-    # Local
     print(f"\nLocal explanation: selecting TP/TN/FP/FN...")
     X_test_full = test_df[top_features]
     y_test = test_df["label"]
@@ -325,7 +323,6 @@ def run_shap_explanation(
         json.dump(local_json, f, indent=2, default=str)
     print(f"\n  Saved: {p2}")
 
-    # Compare with Day 8 preliminary ranking
     try:
         from scipy.stats import spearmanr
 
@@ -354,7 +351,7 @@ def run_shap_explanation(
     except Exception as e:
         print(f"  (Could not compare rankings: {e})")
 
-    print("\n[Day 12] Done.")
+    print("\n[shap-explain] Done.")
     return {"global": global_json, "local": local_json}
 
 

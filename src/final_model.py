@@ -1,9 +1,7 @@
-"""Final LightGBM training + test evaluation for LXE-IDS v3.1.
+"""Final LightGBM detector: independent re-tuning and one-shot test evaluation.
 
-Day 10 of the v3.1 pipeline.
-- Independently re-tune LightGBM on Top-k* features.
-- Evaluate on test set (test used once).
-- Generate Table 2 Panel B and Figure 2 confusion matrix.
+The detector is re-tuned on the Top-k* feature set, evaluated exactly once on
+the held-out test split, and the confusion matrix and summary table are emitted.
 
 CRITICAL: is_unbalance=True, strip class_weight from search space.
 """
@@ -108,7 +106,7 @@ def run_final_evaluation(
     output_dir = output_dir or config.OUTPUT_TABLE_DIR
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    print(f"\n[Day 10] Final LightGBM + Test Evaluation: {dataset_key}")
+    print(f"\n[final-model] Final LightGBM + Test Evaluation: {dataset_key}")
     print("=" * 60)
 
     k_star, top_features = load_top_k_star_features(dataset_key)
@@ -224,7 +222,6 @@ def run_final_evaluation(
         json.dump(full_result, f, indent=2)
     print(f"\n  Saved: {full_path}")
 
-    # Table 2 (Panel A + B)
     panel_b_row = {
         "Model": "LXE-IDS",
         "n_features": k_star,
@@ -258,7 +255,7 @@ def run_final_evaluation(
     table2_df.to_csv(table2_path, index=False, float_format="%.6f")
     print(f"  Saved Table 2: {table2_path}")
 
-    print("\n[Day 10] Done.")
+    print("\n[final-model] Done.")
     return full_result
 
 

@@ -1,10 +1,10 @@
-"""LXE-IDS v3.1 Feature Selection Pipeline.
+"""Feature selection pipeline for LXE-IDS.
 
-Stage 1: Adaptive Mutual Information Filtering
-Stage 2: Type-Aware Hybrid Redundancy Filtering
-
-Consumes ``feature_type_registry`` (v3.1) from preprocess metadata JSON.
-All computation uses training split only (leakage-free).
+Two stages run on the training split only, so no test information leaks into the
+selection: Stage 1 keeps features whose mutual information with the label clears
+the mean-MI threshold, and Stage 2 drops redundant survivors using a redundancy
+metric chosen per feature-pair type. Feature types are read from the
+``feature_type_registry`` block of each dataset's preprocess metadata.
 """
 
 from __future__ import annotations
@@ -27,9 +27,6 @@ import config
 EXPECTED_REGISTRY_VERSION = "v3.1"
 
 
-# ==============================================================================
-# Registry loading and validation (Requirement 8)
-# ==============================================================================
 
 
 def load_and_validate_registry(
@@ -114,9 +111,6 @@ def load_and_validate_registry(
     return registry, type_lookup
 
 
-# ==============================================================================
-# Stage 1: Adaptive Mutual Information Filtering
-# ==============================================================================
 
 
 def adaptive_mi_filter(
@@ -153,7 +147,6 @@ def adaptive_mi_filter(
         for ft in feature_order
     ], dtype=bool)
 
-    # Encode categorical columns + handle stray object columns for sklearn MI
     X_encoded = X_train.copy()
     from sklearn.preprocessing import OrdinalEncoder
 
@@ -164,7 +157,6 @@ def adaptive_mi_filter(
             X_train[cat_cols].astype(str)
         )
 
-    # Convert any remaining object columns to numeric (e.g., string '0.0')
     for col in X_encoded.columns:
         if X_encoded[col].dtype == object:
             X_encoded[col] = pd.to_numeric(X_encoded[col], errors="coerce")
@@ -185,7 +177,6 @@ def adaptive_mi_filter(
     dropped = [col for col, score in mi_scores.items() if score <= threshold]
 
     if not selected:
-        # Deterministic safeguard: top-min(5, d) by MI when threshold selects nothing
         sorted_by_mi = sorted(mi_scores.items(), key=lambda x: x[1], reverse=True)
         selected = [col for col, _ in sorted_by_mi[:min(5, len(feature_order))]]
         dropped = [col for col in feature_order if col not in selected]
@@ -208,9 +199,6 @@ def _registry_type(feature: str, registry: list[dict]) -> str:
     return "numeric"
 
 
-# ==============================================================================
-# Metric functions (Requirements 2, 3, 4)
-# ==============================================================================
 
 
 def pearson_redundancy(series_a: pd.Series, series_b: pd.Series) -> float:
@@ -370,9 +358,6 @@ def correlation_ratio(
     return float(np.sqrt(eta_squared))
 
 
-# ==============================================================================
-# Type-Aware scheduler (Requirement 1)
-# ==============================================================================
 
 
 def compute_redundancy(
@@ -410,9 +395,6 @@ def compute_redundancy(
     return correlation_ratio(series_i, series_j), "correlation_ratio"
 
 
-# ==============================================================================
-# Stage 2: Type-aware hybrid redundancy filtering (Requirements 5, 7)
-# ==============================================================================
 
 
 def type_aware_redundancy_filter(
@@ -553,9 +535,6 @@ def _pair_label(type_i: str, type_j: str) -> str:
     return "mixed"
 
 
-# ==============================================================================
-# Sensitivity sweep (Requirement 6)
-# ==============================================================================
 
 
 def redundancy_sensitivity_sweep(
@@ -584,9 +563,6 @@ def redundancy_sensitivity_sweep(
     return results
 
 
-# ==============================================================================
-# Output writer (Requirement 9)
-# ==============================================================================
 
 
 def save_feature_selection_results(
@@ -639,9 +615,6 @@ def save_feature_selection_results(
     return paths
 
 
-# ==============================================================================
-# Pipeline orchestration and CLI
-# ==============================================================================
 
 
 def run_feature_selection(

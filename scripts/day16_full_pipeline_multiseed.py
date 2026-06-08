@@ -65,7 +65,6 @@ def load_data():
 def load_canonical_r_features() -> list[str]:
     """Load r* features from existing canonical Stage 2 output."""
     path = config.OUTPUT_TABLE_DIR / "main_redundancy_summary.json"
-    # summary doesn't have the feature list; load from existing mi+redundancy
     mi_path = config.OUTPUT_TABLE_DIR / "main_mi_filtering_result.json"
     log_path_r = config.OUTPUT_TABLE_DIR / "main_redundancy_log.json"
     mi = json.loads(mi_path.read_text(encoding="utf-8"))
@@ -88,7 +87,6 @@ def run_one_seed(seed, X_train, y_train, X_val_sel, y_val_sel, X_test, y_test,
     log(f"{'='*60}")
     t0 = time.perf_counter()
 
-    # ---- Stage 3a: Preliminary LightGBM + SHAP ----
     X_r = X_train[r_features]
     prelim_model, prelim_summary = train_preliminary_lightgbm(X_r, y_train, random_state=seed)
     log(f"[Stage 3a] Preliminary best_cv_score = {prelim_summary['best_cv_score']:.6f}")
@@ -98,7 +96,6 @@ def run_one_seed(seed, X_train, y_train, X_val_sel, y_val_sel, X_test, y_test,
     ranked_features = shap_ranking["ranked_features"]
     log(f"  SHAP top-5: {ranked_features[:5]}")
 
-    # ---- Stage 3b: k* selection ----
     r_star = len(r_features)
     k_eff = [k for k in config.K_CANDIDATES if k <= r_star]
     if r_star not in k_eff:
@@ -131,7 +128,6 @@ def run_one_seed(seed, X_train, y_train, X_val_sel, y_val_sel, X_test, y_test,
     log(f"  k* = {k_star} (score_mode={score_mode})")
     log(f"  Top-k* features: {topk_features}")
 
-    # ---- Final LightGBM + test ----
     X_train_topk = X_train[topk_features]
     X_test_topk = X_test[topk_features]
     X_val_topk = X_val_sel[topk_features]
@@ -346,7 +342,6 @@ def parse_args():
 def main():
     args = parse_args()
     REPORT_DIR.mkdir(parents=True, exist_ok=True)
-    # Truncate log
     LOG_PATH.write_text("", encoding="utf-8")
 
     if args.dry_run:

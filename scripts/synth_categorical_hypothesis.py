@@ -94,7 +94,6 @@ def generate_dataset(n_cat: int, seed: int) -> tuple[pd.DataFrame, list[dict]]:
     registry: list[dict] = []
     logit = np.zeros(N_SAMPLES)
 
-    # Numeric groups: latent ~ N(0,1); copy = latent + small noise.
     for g in range(n_num):
         latent = rng.standard_normal(N_SAMPLES)
         beta = 1.25 + 0.1 * rng.standard_normal()
@@ -106,8 +105,6 @@ def generate_dataset(n_cat: int, seed: int) -> tuple[pd.DataFrame, list[dict]]:
             {"feature": f"num{g}_dup", "final_type": "numeric"},
         ]
 
-    # Categorical groups: latent category in {0..K-1} with a random per-category
-    # effect on the logit; copy = non-monotone bijection of the latent category.
     for g in range(n_cat):
         cat = rng.integers(0, K, size=N_SAMPLES)
         effect = rng.standard_normal(K)
@@ -123,7 +120,6 @@ def generate_dataset(n_cat: int, seed: int) -> tuple[pd.DataFrame, list[dict]]:
             {"feature": f"cat{g}_dup", "final_type": "categorical"},
         ]
 
-    # Calibrate to a roughly balanced label with sub-perfect separability.
     logit = (logit - logit.mean()) / (logit.std() + 1e-9)
     p = 1.0 / (1.0 + np.exp(-2.3 * logit))
     y = (rng.random(N_SAMPLES) < p).astype(int)
@@ -183,23 +179,16 @@ def run_setting(n_cat: int, seed: int) -> dict:
     X_test = test_df[feat_cols].reset_index(drop=True)
     y_test = test_df[LABEL].astype(int).reset_index(drop=True)
 
-    # We compute MI scores with the same estimator, but deliberately use the
-    # FULL feature set as the post-Stage-1 candidate space. Hypothesis H concerns
-    # the redundancy filter's behaviour on a given candidate space; the adaptive
-    # MI threshold would otherwise drop a varying number of numeric vs.
-    # categorical features and confound the single swept variable.
     stage1 = adaptive_mi_filter(X_train, y_train, registry, random_state=seed)
     mi_scores = stage1["mi_scores"]
     candidates = list(feat_cols)
     cat_frac = categorical_pair_fraction(candidates, type_lookup)
 
-    # Type-aware redundancy (the real LXE-IDS Stage 2), then MI top-k.
     ta = type_aware_redundancy_filter(
         X_train, candidates, registry, mi_scores, tau=TAU,
     )
     ta_sel = mi_top_k(ta["kept_features"], mi_scores, G)
 
-    # Forced-Pearson redundancy (the ablation baseline), then MI top-k.
     fp_kept = pearson_only_redundancy_filter(
         X_train, candidates, mi_scores, type_lookup, tau=TAU,
     )
@@ -219,7 +208,6 @@ def run_setting(n_cat: int, seed: int) -> dict:
     f1_ta = eval_set(ta_sel)
     f1_fp = eval_set(fp_sel)
 
-    # Count distinct groups covered by each selection (a group is a num*/cat* id).
     def groups_covered(sel: list[str]) -> int:
         return len({s.split("_dup")[0] for s in sel})
 

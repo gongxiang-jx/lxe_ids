@@ -45,7 +45,6 @@ def stratified_subset(df: pd.DataFrame, n: int) -> pd.DataFrame:
 
 
 def main():
-    # Load model and features
     model_path = config.MODEL_DIR / "final_lgbm_main.joblib"
     model = joblib.load(model_path)
 
@@ -58,7 +57,6 @@ def main():
     subset = stratified_subset(test_df, SUBSET_SIZE)
     X = subset[features]
 
-    # Compute SHAP
     explainer = shap.TreeExplainer(model)
     shap_vals = explainer.shap_values(X)
     if isinstance(shap_vals, list):
@@ -68,7 +66,6 @@ def main():
     else:
         sv = shap_vals
 
-    # Mean |SHAP| ranking
     mean_abs = np.mean(np.abs(sv), axis=0)
     sort_idx = np.argsort(-mean_abs)
     sorted_features = [features[i] for i in sort_idx]
@@ -83,11 +80,9 @@ def main():
 
     rng = np.random.default_rng(RANDOM_STATE)
 
-    # ---- Plot ----
     fig = plt.figure(figsize=(12, 5), constrained_layout=True)
     gs = fig.add_gridspec(1, 2, wspace=0.45)
 
-    # (a) Mean |SHAP| bar chart
     ax_bar = fig.add_subplot(gs[0, 0])
     y_pos = np.arange(len(sorted_features))
     ax_bar.barh(y_pos, sorted_mean, color="#2c7bb6", height=0.65, edgecolor="white", linewidth=0.3)
@@ -99,20 +94,16 @@ def main():
     ax_bar.tick_params(axis="x", labelsize=8)
     ax_bar.grid(axis="x", alpha=0.3, linestyle="--")
 
-    # (b) Beeswarm
     ax_swarm = fig.add_subplot(gs[0, 1])
-    # Manual beeswarm: for each feature, scatter points with jitter
     n_samples, n_feats = sorted_sv.shape
     for j in range(n_feats):
         vals = sorted_sv[:, j]
         feature_vals = sorted_X.iloc[:, j].values
-        # Normalize feature values to [0,1] for color mapping
         vmin, vmax = feature_vals.min(), feature_vals.max()
         if vmax > vmin:
             normed = (feature_vals - vmin) / (vmax - vmin)
         else:
             normed = np.zeros_like(feature_vals)
-        # Vertical jitter
         y_jitter = np.full(n_samples, j) + rng.uniform(-0.25, 0.25, n_samples)
         colors = plt.cm.RdYlBu_r(0.2 + 0.6 * normed)
         ax_swarm.scatter(vals, y_jitter, c=colors, s=4, alpha=0.6, linewidths=0,
@@ -127,7 +118,6 @@ def main():
     ax_swarm.tick_params(axis="x", labelsize=8)
     ax_swarm.grid(axis="x", alpha=0.3, linestyle="--")
 
-    # Colorbar
     sm = plt.cm.ScalarMappable(
         cmap="RdYlBu_r",
         norm=plt.Normalize(vmin=0, vmax=1),
@@ -136,7 +126,6 @@ def main():
     cbar.set_label("Feature value (low to high)", fontsize=8)
     cbar.ax.tick_params(labelsize=7)
 
-    # Save
     for d in (OUT_FIG, PAPER_FIG):
         d.mkdir(parents=True, exist_ok=True)
         fig.savefig(d / "figure3_shap_global_main.png", dpi=200, bbox_inches="tight",

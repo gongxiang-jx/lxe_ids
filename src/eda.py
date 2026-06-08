@@ -130,7 +130,6 @@ def load_edge_iiot() -> tuple[pd.DataFrame, str, str, str | None]:
             "under the configured EDGE_RAW_DIR before running Edge EDA."
         ) from exc
 
-    # Defensive normalization (select_and_load_edge_csv normalizes internally)
     df, original_to_normalized, warnings = normalize_all_columns(df)
 
     normalized_cols = list(df.columns)

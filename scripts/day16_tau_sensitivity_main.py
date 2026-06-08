@@ -74,13 +74,11 @@ def load_all_pairwise_scores():
     log_path = config.OUTPUT_TABLE_DIR / "main_redundancy_log.json"
     log_entries = json.loads(log_path.read_text(encoding="utf-8"))
 
-    # Build dict: sorted_tuple(pair) -> (score, metric_name)
     scores = {}
     for e in log_entries:
         key = tuple(sorted(e["pair"]))
         scores[key] = (e["metric_value"], e["metric_name"])
 
-    # Add missing
     for fi, fj, metric, val in MISSING_PAIRS:
         key = tuple(sorted([fi, fj]))
         if key not in scores:
@@ -122,7 +120,6 @@ def filter_by_tau(candidate_features, mi_scores, pairwise_scores, tau):
                 elif mi_j > mi_i:
                     drop = f_i
                 else:
-                    # deterministic tie-break: drop later in sorted order
                     drop = f_j if order_idx[f_i] < order_idx[f_j] else f_i
                 dropped_set.add(drop)
 
@@ -137,12 +134,10 @@ def run_one_tau(tau, X_train, y_train, X_val_sel, y_val_sel, X_test, y_test,
     log(f"{'='*60}")
     t0 = time.perf_counter()
 
-    # Filter using pre-computed scores
     r_features = filter_by_tau(candidate_features, mi_scores, pairwise_scores, tau)
     r_star = len(r_features)
     log(f"[Filter] r* = {r_star}, kept: {r_features}")
 
-    # Stage 3a: Preliminary LightGBM + SHAP
     X_r = X_train[r_features]
     prelim_model, prelim_summary = train_preliminary_lightgbm(
         X_r, y_train, random_state=SEED)
@@ -152,7 +147,6 @@ def run_one_tau(tau, X_train, y_train, X_val_sel, y_val_sel, X_test, y_test,
     shap_ranking = compute_shap_ranking(prelim_model, X_r)
     ranked_features = shap_ranking["ranked_features"]
 
-    # Stage 3b: k* selection
     k_eff = [k for k in config.K_CANDIDATES if k <= r_star]
     if r_star not in k_eff:
         k_eff = sorted(set(k_eff + [r_star]))
@@ -173,7 +167,6 @@ def run_one_tau(tau, X_train, y_train, X_val_sel, y_val_sel, X_test, y_test,
     topk_features = ranked_features[:k_star]
     log(f"  k* = {k_star} ({score_mode}), topk: {topk_features}")
 
-    # Final + test
     final_model, _ = train_final_lightgbm(
         X_train[topk_features], y_train, random_state=SEED)
     y_pred = final_model.predict(X_test[topk_features])
@@ -208,7 +201,6 @@ def run_one_tau(tau, X_train, y_train, X_val_sel, y_val_sel, X_test, y_test,
     }
 
 
-# ---- Persistence ----
 
 def load_existing():
     if not OUTPUT_JSON.exists():
@@ -296,7 +288,6 @@ def update_status(data):
     log(f"Updated: {STATUS_JSON}")
 
 
-# ---- CLI ----
 
 def parse_args():
     p = argparse.ArgumentParser()
@@ -329,7 +320,6 @@ def main():
     pairwise_scores = load_all_pairwise_scores()
     log(f"Loaded {len(pairwise_scores)} pairwise scores.")
 
-    # Load MI survivors + scores from canonical
     mi_path = config.OUTPUT_TABLE_DIR / "main_mi_filtering_result.json"
     mi_data = json.loads(mi_path.read_text(encoding="utf-8"))
     candidate_features = sorted(mi_data["selected_features"])

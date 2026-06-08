@@ -177,7 +177,6 @@ def main():
     print(f"  Categorical: {(kept.final_type_if_kept=='categorical').sum()}")
     print(f"  Human review: {audit.human_review_required.sum()}")
 
-    # Forbidden check
     forbidden_check = []
     for fld in REQUIRED_FORBIDDEN:
         row = audit[audit.raw_column_name == fld]
@@ -208,19 +207,16 @@ def main():
     for k in kept_risky:
         print(f"    {k['field']}: {k['reason']}")
 
-    # Print categorical features
     cats = kept[kept.final_type_if_kept == "categorical"]
     print(f"\nCategorical features ({len(cats)}):")
     for _, r in cats.iterrows():
         print(f"  {r.raw_column_name}: unique={r.unique_count}, {r.final_type_reason}")
 
-    # Print removed columns
     removed = audit[audit.final_decision == "remove"]
     print(f"\nRemoved columns ({len(removed)}):")
     for _, r in removed.iterrows():
         print(f"  {r.raw_column_name}: {r.final_type_reason}")
 
-    # Export feature type registry for kept columns
     registry = []
     for _, r in kept.iterrows():
         registry.append({

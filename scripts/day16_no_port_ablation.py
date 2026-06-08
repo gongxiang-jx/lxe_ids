@@ -77,7 +77,6 @@ def run(dry_run: bool = False, seed: int = 42) -> dict:
     out_dir = config.OUTPUT_TABLE_DIR
     status_path = out_dir / "day16_status.json"
 
-    # Load splits
     train_df = pd.read_csv(config.SPLIT_DIR / f"{DATASET}_train.csv")
     val_select_df = pd.read_csv(config.SPLIT_DIR / f"{DATASET}_val_select.csv")
     val_calib_df = pd.read_csv(config.SPLIT_DIR / f"{DATASET}_val_calib.csv")
@@ -92,7 +91,6 @@ def run(dry_run: bool = False, seed: int = 42) -> dict:
     if dry_run:
         return {"plan": "no_port_ablation", "kept_features": keep_features}
 
-    # Filter registry to keep_features only
     meta_path = config.SPLIT_DIR / f"{DATASET}_preprocess_metadata.json"
     full_registry, _ = load_and_validate_registry(
         meta_path, train_df[full_features]
@@ -109,13 +107,11 @@ def run(dry_run: bool = False, seed: int = 42) -> dict:
     X_test = test_df[keep_features]
     y_test = test_df[label_col].astype(int)
 
-    # ---------- Stage 1 ----------
     t0 = time.perf_counter()
     stage1 = adaptive_mi_filter(X_train, y_train, registry, random_state=seed)
     print(f"[A] Stage 1: m*={stage1['m_star']} "
           f"(threshold={stage1['threshold']:.6f})")
 
-    # ---------- Stage 2 ----------
     stage2 = type_aware_redundancy_filter(
         X_train,
         stage1["selected_features"],
@@ -126,7 +122,6 @@ def run(dry_run: bool = False, seed: int = 42) -> dict:
     r_features = stage2["kept_features"]
     print(f"[A] Stage 2: r*={stage2['r_star']} (tau={TAU})")
 
-    # ---------- Stage 3a: Preliminary LightGBM + SHAP ranking ----------
     X_train_r = X_train[r_features]
     prelim_model, prelim_summary = train_preliminary_lightgbm(
         X_train_r, y_train, random_state=seed,
@@ -136,7 +131,6 @@ def run(dry_run: bool = False, seed: int = 42) -> dict:
     print(f"[A] Preliminary best_params: {prelim_summary['best_params']}")
     print(f"[A] SHAP ranked: {ranked}")
 
-    # ---------- Stage 3b: Top-k scan ----------
     k_candidates = list(config.K_CANDIDATES)
     k_eff = sorted(set([k for k in k_candidates if k <= len(ranked)] + [len(ranked)]))
     base_params = prelim_summary["best_params"]
@@ -166,7 +160,6 @@ def run(dry_run: bool = False, seed: int = 42) -> dict:
     selected_features = ranked[:k_star]
     print(f"[A] k* = {k_star} (mode={score['score_mode']})")
 
-    # ---------- Final LightGBM ----------
     Xtr_final = X_train_r[selected_features]
     final_model, final_summary = train_final_lightgbm(
         Xtr_final, y_train, random_state=seed,
@@ -178,17 +171,14 @@ def run(dry_run: bool = False, seed: int = 42) -> dict:
     print(f"[A] Final best_params: {final_summary['best_params']} "
           f"size={size_mb} MB")
 
-    # ---------- Test once: predict + predict_proba ----------
     Xte = X_test[selected_features]
     y_pred = final_model.predict(Xte)
     y_proba = final_model.predict_proba(Xte)[:, 1]
     metrics = compute_detection_metrics(y_test, y_pred, y_proba)
 
-    # Latency on val_select
     Xva_final = X_val_select[selected_features]
     latency = measure_inference_latency(final_model, Xva_final)
 
-    # ---------- Calibration ----------
     raw_calib = final_model.predict_proba(X_val_calib[selected_features])[:, 1]
     selection = select_calibration_method(raw_calib, y_val_calib)
     method = selection["selected_method"]
@@ -203,7 +193,6 @@ def run(dry_run: bool = False, seed: int = 42) -> dict:
     print(f"[A] Calibration: method={method}, "
           f"ECE {ece_before:.6f} -> {ece_after:.6f}")
 
-    # Baseline comparison
     baseline = json.loads(
         (config.OUTPUT_TABLE_DIR / "main_final_evaluation.json").read_text()
     )
@@ -232,7 +221,6 @@ def run(dry_run: bool = False, seed: int = 42) -> dict:
         "brier_after": round(brier_after, 6),
     }
 
-    # Determine headline
     if delta["macro_f1"] >= 0.005:
         headline = "ports carry meaningful signal"
     else:

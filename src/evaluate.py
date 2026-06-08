@@ -1,6 +1,7 @@
-"""Baseline model evaluation for LXE-IDS v3.1.
+"""Baseline model evaluation.
 
-Single-thread CPU-only edge-oriented proxy latency protocol.
+Latency is measured under the single-thread CPU-only edge-oriented proxy
+protocol.
 """
 
 from __future__ import annotations

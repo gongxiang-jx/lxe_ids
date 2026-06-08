@@ -34,8 +34,6 @@ from day16_common import update_status, write_json
 from final_model import load_top_k_star_features
 import calibration as _calibration_mod
 
-# The calibrator joblib was saved when ``calibration.py`` was executed as
-# ``__main__``; expose its custom classes on ``__main__`` so unpickling works.
 _main_mod = sys.modules.get("__main__")
 for _cls_name in ("IsotonicCalibrator", "PlattCalibrator"):
     if _main_mod is not None and not hasattr(_main_mod, _cls_name):
@@ -70,7 +68,6 @@ def resample_at_rate(
 
     attack_idx = np.where(y == 1)[0]
     normal_idx = np.where(y == 0)[0]
-    # Sample without replacement when supply allows; otherwise with replacement.
     replace_a = n_attack > len(attack_idx)
     replace_n = n_normal > len(normal_idx)
     sel_a = rng.choice(attack_idx, size=n_attack, replace=replace_a)
@@ -109,7 +106,6 @@ def run(dry_run: bool = False) -> dict:
     out_dir = config.OUTPUT_TABLE_DIR
     status_path = out_dir / "day16_status.json"
 
-    # Load fixed Final LightGBM model
     final_model_path = config.MODEL_DIR / f"final_lgbm_{DATASET}.joblib"
     calibrator_path = config.MODEL_DIR / f"calibrator_{DATASET}_isotonic.joblib"
     print(f"[D] Loading final model: {final_model_path}")
@@ -125,20 +121,17 @@ def run(dry_run: bool = False) -> dict:
     final_model = joblib.load(final_model_path)
     calibrator = joblib.load(calibrator_path)
 
-    # Load top-k* features and test split
     k_star, top_features = load_top_k_star_features(DATASET)
     test_df = pd.read_csv(config.SPLIT_DIR / f"{DATASET}_test.csv")
     X_test = test_df[top_features]
     y_test = test_df[config.LABEL_COL].astype(int).values
 
-    # Test set predict_proba ONCE
     raw = final_model.predict_proba(X_test)[:, 1]
     calibrated = calibrator.predict_proba(raw)
     print(f"[D] Test set: {len(y_test)} rows, "
           f"native attack rate={y_test.mean():.4f}")
     print(f"[D] Predict_proba called once; using calibrated probabilities.")
 
-    # Loop attack_rates x seeds
     results = {}
     for ar in ATTACK_RATES:
         per_seed = []
@@ -148,7 +141,6 @@ def run(dry_run: bool = False) -> dict:
             )
             m = metrics_at_threshold(sel_y, sel_proba, THRESHOLD)
             per_seed.append({"seed": seed, **m})
-        # Aggregate
         agg = {}
         for k in ["accuracy", "precision_attack", "recall_attack",
                   "fpr", "ppv_normal", "support_normal", "support_attack"]:

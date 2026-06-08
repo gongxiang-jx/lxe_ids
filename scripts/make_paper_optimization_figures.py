@@ -25,9 +25,6 @@ TABLE_DIR = ROOT / "outputs" / "tables"
 OUT_FIG_DIR = ROOT / "outputs" / "figures"
 PAPER_FIG_DIR = ROOT / "paper" / "figures"
 
-# ---------------------------------------------------------------------------
-# Data loaders
-# ---------------------------------------------------------------------------
 
 def _read_csv(path: Path) -> list[dict]:
     with open(path, newline="", encoding="utf-8") as f:
@@ -103,9 +100,6 @@ def load_no_protoshortcut_ablation() -> dict:
     }
 
 
-# ---------------------------------------------------------------------------
-# Style helpers
-# ---------------------------------------------------------------------------
 
 DATASET_LABELS = ["TON-IoT", "UNSW-NB15", "Edge-IIoTset"]
 DATASET_SHORT = ["TON-IoT", "UNSW-NB15", "Edge-IIoTset"]
@@ -141,9 +135,6 @@ def _ece_arrow(before: float, after: float) -> str:
     return "down"     # ECE decreased (better)
 
 
-# ---------------------------------------------------------------------------
-# Figure 1: Multi-benchmark performance-lightweight overview
-# ---------------------------------------------------------------------------
 
 def make_multibench_overview():
     """Horizontal grouped bar chart: Macro-F1, Reduction%, Latency, Size, ECE."""
@@ -182,9 +173,6 @@ def make_multibench_overview():
     plt.close(fig)
 
 
-# ---------------------------------------------------------------------------
-# Figure 2: ECE before/after calibration (three datasets)
-# ---------------------------------------------------------------------------
 
 def make_ece_before_after():
     """Grouped bar: ECE before vs after calibration for each dataset."""
@@ -202,12 +190,10 @@ def make_ece_before_after():
     bars2 = ax.bar(x + width/2, after_vals, width, label="ECE After Calibration (Isotonic)",
                    color="#2c7bb6", edgecolor="white", linewidth=0.6)
 
-    # Annotate before bars
     for bar, v in zip(bars1, before_vals):
         ax.text(bar.get_x() + bar.get_width()/2, bar.get_height(),
                 f"{v:.4f}", ha="center", va="bottom", fontsize=8.5, fontweight="bold")
 
-    # Annotate after bars with direction vs corresponding before value
     for i, (bar, after_v) in enumerate(zip(bars2, after_vals)):
         before_v = before_vals[i]
         direction = _ece_arrow(before_v, after_v)
@@ -227,7 +213,6 @@ def make_ece_before_after():
     ax.legend(fontsize=9, loc="upper left")
     ax.grid(axis="y", alpha=0.3, linestyle="--")
 
-    # Annotation for UNSW worsening -- values read from data, not hardcoded
     unsw_before = ece["UNSW-NB15"]["ece_before"]
     unsw_after = ece["UNSW-NB15"]["ece_after"]
     annot_text = (
@@ -248,9 +233,6 @@ def make_ece_before_after():
     plt.close(fig)
 
 
-# ---------------------------------------------------------------------------
-# Figure 3: Shortcut robustness (TON-IoT no-port ablation only)
-# ---------------------------------------------------------------------------
 
 def make_shortcut_robustness():
     """Two-row shortcut robustness figure:
@@ -268,7 +250,6 @@ def make_shortcut_robustness():
     ablation_color = "#fdae61"
 
     def _row(axrow, data, cats, title, f1_lo):
-        # Panel A: Macro-F1
         ax = axrow[0]
         vals = [data["baseline_macro_f1"], data["ablation_macro_f1"]]
         bars = ax.bar(cats, vals, color=[baseline_color, ablation_color], edgecolor="white")
@@ -281,7 +262,6 @@ def make_shortcut_robustness():
         ax.text(0.5, 0.04, f"Delta = {delta:.4f}", ha="center", fontsize=9,
                 color="#666666", transform=ax.transAxes)
 
-        # Panel B: ECE after calibration
         ax = axrow[1]
         vals_ece = [data["baseline_ece_after"], data["ablation_ece_after"]]
         bars = ax.bar(cats, vals_ece, color=[baseline_color, ablation_color], edgecolor="white")
@@ -290,7 +270,6 @@ def make_shortcut_robustness():
                     f" {v:.6f}", ha="center", va="bottom", fontsize=10, fontweight="bold")
         ax.set_title(f"{title}: ECE (after calibration)", fontsize=10, fontweight="bold")
 
-        # Panel C: Feature count
         ax = axrow[2]
         vals_k = [data["baseline_k_star"], data["ablation_k_star"]]
         bars = ax.bar(cats, vals_k, color=[baseline_color, ablation_color], edgecolor="white")
@@ -315,9 +294,6 @@ def make_shortcut_robustness():
     plt.close(fig)
 
 
-# ---------------------------------------------------------------------------
-# Main
-# ---------------------------------------------------------------------------
 
 def main():
     print("Generating paper-optimization figures from existing artifacts...")

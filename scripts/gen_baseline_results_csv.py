@@ -63,7 +63,6 @@ def measure_latency(estimator, X_sample: pd.DataFrame) -> dict:
         estimator.predict(X_sample)
         elapsed = (time.perf_counter() - t0) * 1000.0
         times_ms.append(elapsed)
-    # Drop warm-up (first run)
     kept = times_ms[1:]
     return {
         "mean_ms": float(np.mean(kept)),
@@ -123,7 +122,6 @@ def main():
     df.to_csv(out_path, index=False)
     print(f"\nSaved {out_path} ({len(rows)} rows)")
 
-    # Also write a compact JSON summary
     summary = {
         "dataset": "main",
         "test_samples": len(y_test),

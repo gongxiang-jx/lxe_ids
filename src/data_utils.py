@@ -62,29 +62,23 @@ def normalize_all_columns(
     if attack_type_candidates is None:
         attack_type_candidates = config.EDGE_ATTACK_TYPE_CANDIDATES
 
-    # Build set of critical column names (normalized forms of candidates)
     critical_names = set(label_candidates) | set(attack_type_candidates)
 
-    # First pass: compute normalized name for each original column
     original_columns = list(df.columns)
     normalized_names = [normalize_column_name(col) for col in original_columns]
 
-    # Detect collisions: group originals by their normalized name
     norm_to_originals: dict[str, list[int]] = {}
     for idx, norm_name in enumerate(normalized_names):
         norm_to_originals.setdefault(norm_name, []).append(idx)
 
-    # Resolve collisions
     warnings: list[str] = []
     final_names: list[str] = list(normalized_names)
-    # Track all names that are already "taken" to avoid suffix conflicts
     used_names: set[str] = set(normalized_names)
 
     for norm_name, indices in norm_to_originals.items():
         if len(indices) <= 1:
             continue
 
-        # Collision detected — check if it involves a critical column
         if norm_name in critical_names:
             colliding_originals = [original_columns[i] for i in indices]
             raise ValueError(
@@ -94,13 +88,9 @@ def normalize_all_columns(
                 f"Please resolve this conflict manually."
             )
 
-        # Non-critical collision: first occurrence keeps the name,
-        # subsequent occurrences get _2, _3, ... suffixes.
-        # Must check that the generated suffix name doesn't already exist.
         for idx in indices[1:]:
             suffix_num = 2
             resolved_name = f"{norm_name}_{suffix_num}"
-            # Keep incrementing until we find a name not already taken
             while resolved_name in used_names:
                 suffix_num += 1
                 resolved_name = f"{norm_name}_{suffix_num}"
@@ -113,7 +103,6 @@ def normalize_all_columns(
                 f"(both → '{norm_name}'). Resolved as '{resolved_name}'."
             )
 
-    # Build mapping and rename DataFrame
     original_to_normalized = {
         original_columns[i]: final_names[i] for i in range(len(original_columns))
     }

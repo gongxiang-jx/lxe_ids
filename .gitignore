@@ -30,6 +30,9 @@ review_response_matrix.md
 agent-transcripts/
 edge_iiotset_preprocess_final_report.md
 paper/
+outputs/race_ids/
+outputs/revision/
+scripts/race_ids/
 
 # LaTeX build artifacts
 paper/*.aux
