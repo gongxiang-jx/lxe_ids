@@ -7,7 +7,7 @@ Stages 1+2 and only varies Stage 3 Preliminary + SHAP + k* + Final with the seed
 Usage:
   python scripts/day16_full_pipeline_multiseed.py --dry-run
   python scripts/day16_full_pipeline_multiseed.py --seed 42
-  python scripts/day16_full_pipeline_multiseed.py               # all three
+  python scripts/day16_full_pipeline_multiseed.py               # 运行全部三个数据集
 """
 
 from __future__ import annotations

@@ -15,26 +15,24 @@ venv/
 
 .DS_Store
 
-# IDE / agent tooling
-.kiro/
-.claude/
-.cursor/
+# 开发缓存
 .pytest_cache/
 .hypothesis/
+tmp/
+pytest-cache-files-*/
 
-# Internal review / audit artifacts (not part of the code release)
+# 内部审阅与验收产物（不属于代码发布内容）
 revision_report.md
 teacher_review*.md
 audit_report.md
 review_response_matrix.md
-agent-transcripts/
 edge_iiotset_preprocess_final_report.md
 paper/
 outputs/race_ids/
 outputs/revision/
 scripts/race_ids/
 
-# LaTeX build artifacts
+# LaTeX 构建产物
 paper/*.aux
 paper/*.log
 paper/*.out
@@ -46,3 +44,7 @@ paper/_*.log
 paper/.verification_report.json
 scripts/revision_experiments/run_tau_sensitivity_full_rerun_aux_edge.py
 check_citations.py
+
+# 本地补充实验过程文件
+outputs/final_comparison_round4/
+outputs/shift_calibration_round3/

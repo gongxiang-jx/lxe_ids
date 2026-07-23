@@ -55,7 +55,7 @@ def test_collision_on_label_candidate_raises_valueerror(prefix: str, variant: st
         col_variant = prefix.upper()
     elif variant == "space":
         col_variant = prefix.replace("_", " ")
-    else:  # hyphen
+    else:  # 连字符
         col_variant = prefix.replace("_", "-")
 
     if col_variant == prefix:
@@ -89,7 +89,7 @@ def test_noncritical_collision_produces_unique_names(base_name: str, n_duplicate
     colliding_cols = [c for c, n in zip(columns, normalized) if n == base_name]
 
     if len(colliding_cols) < 2:
-        return  # No actual collision to test
+        return  # 当前样本未形成可测试的真实冲突
 
     df = pd.DataFrame({col: range(3) for col in colliding_cols})
 
@@ -116,7 +116,7 @@ def test_no_collision_no_warnings(col_names: list[str]):
     """When all columns have unique normalized names, no warnings are produced."""
     normalized = [normalize_column_name(c) for c in col_names]
     if len(set(normalized)) != len(normalized):
-        return  # Skip if there happen to be collisions
+        return  # 若样本恰好产生冲突则跳过该性质断言
 
     df = pd.DataFrame({col: range(3) for col in col_names})
     renamed_df, mapping, warnings = normalize_all_columns(df)

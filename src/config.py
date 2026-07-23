@@ -62,16 +62,16 @@ MAX_LATENCY_MS = 10
 MAX_MODEL_SIZE_MB = 5
 
 
-INFERENCE_N_JOBS = 1  # all inference must run single-thread
-LATENCY_REPETITIONS = 10  # minimum repeated measurements per candidate
-LATENCY_DROP_WARMUP = True  # drop the first run as warm-up
+INFERENCE_N_JOBS = 1  # 所有推理固定为单线程
+LATENCY_REPETITIONS = 10  # 每个候选方案的最少重复测量次数
+LATENCY_DROP_WARMUP = True  # 丢弃第一次预热测量
 
 
-REDUNDANCY_TAU = 0.90  # default threshold for redundancy decision
-REDUNDANCY_TAU_SWEEP = [0.85, 0.90, 0.95]  # sensitivity sweep
-REDUNDANCY_METRIC_NUMERIC = "pearson"  # alternative: "spearman" for skewed
-REDUNDANCY_METRIC_CATEGORICAL = "cramers_v"  # alternative: "theils_u" for asymmetric
-REDUNDANCY_METRIC_MIXED = "correlation_ratio"  # numeric-categorical pairs
+REDUNDANCY_TAU = 0.90  # 冗余判定的默认阈值
+REDUNDANCY_TAU_SWEEP = [0.85, 0.90, 0.95]  # 敏感性分析取值
+REDUNDANCY_METRIC_NUMERIC = "pearson"  # 偏态数据可切换为 Spearman
+REDUNDANCY_METRIC_CATEGORICAL = "cramers_v"  # 非对称关系可切换为 Theil's U
+REDUNDANCY_METRIC_MIXED = "correlation_ratio"  # 数值与类别特征对
 
 CORR_THRESHOLD = REDUNDANCY_TAU
 CORR_THRESHOLD_SWEEP = REDUNDANCY_TAU_SWEEP
@@ -100,7 +100,7 @@ SHAP_INTERACTION_SAMPLE = 500
 
 
 CALIBRATION_CANDIDATES = ["platt", "isotonic"]
-CALIBRATION_INTERNAL_FOLDS = 3  # OOF-ECE selection inside val_calib
+CALIBRATION_INTERNAL_FOLDS = 3  # 在 val_calib 内通过 OOF-ECE 选择校准器
 CALIB_CV_FOLDS = 3
 
 
@@ -153,9 +153,9 @@ EDGE_LABEL_CANDIDATES = ["attack_label", "label", "class", "attack"]
 EDGE_ATTACK_TYPE_CANDIDATES = ["attack_type", "category", "attack_cat"]
 
 
-HIGH_CARDINALITY_UNIQUE_RATIO = 0.5  # unique_values / total_rows
-HIGH_CARDINALITY_UNIQUE_COUNT = 1000  # absolute unique value count
-MIN_SAMPLES_PER_STRATUM = 10  # minimum samples per stratum for composite stratification
+HIGH_CARDINALITY_UNIQUE_RATIO = 0.5  # 唯一值数与总行数之比
+HIGH_CARDINALITY_UNIQUE_COUNT = 1000  # 唯一值数量的绝对阈值
+MIN_SAMPLES_PER_STRATUM = 10  # 复合分层中每个层的最少样本数
 
 
 MISSING_LIKE_TOKENS = ["-", "", "NaN", "nan", "NAN", "null", "NULL", "Null", "None", "none", "?"]

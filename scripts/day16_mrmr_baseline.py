@@ -15,7 +15,7 @@ Usage:
   python scripts/day16_mrmr_baseline.py --dataset main
   python scripts/day16_mrmr_baseline.py --dataset aux
   python scripts/day16_mrmr_baseline.py --dataset edge
-  python scripts/day16_mrmr_baseline.py                    # all three
+  python scripts/day16_mrmr_baseline.py                    # 运行全部三个数据集
 """
 
 from __future__ import annotations
@@ -71,7 +71,7 @@ def mrmr_mid_select(
     -------
     (selected_features, diagnostics_dict)
     """
-    candidates = sorted(candidate_features)  # deterministic order
+    candidates = sorted(candidate_features)  # 使用确定性顺序
     if not candidates:
         raise ValueError("No candidate features")
 

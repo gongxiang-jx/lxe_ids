@@ -184,7 +184,7 @@ def run(dry_run: bool = False, seed: int = 42) -> dict:
     method = selection["selected_method"]
     calibrator = fit_final_calibrator(method, raw_calib, y_val_calib)
 
-    raw_test = y_proba  # already computed once on test
+    raw_test = y_proba  # 测试集概率已计算一次，直接复用
     calibrated_test = calibrator.predict_proba(raw_test)
     ece_before = compute_ece(y_test.values, raw_test)
     ece_after = compute_ece(y_test.values, calibrated_test)

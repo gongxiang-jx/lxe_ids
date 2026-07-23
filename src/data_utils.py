@@ -140,7 +140,7 @@ def compute_file_sha256(filepath: str | Path) -> str:
     sha256 = hashlib.sha256()
     with open(filepath, "rb") as f:
         while True:
-            chunk = f.read(65536)  # 64 KiB
+            chunk = f.read(65536)  # 每次读取 64 KiB
             if not chunk:
                 break
             sha256.update(chunk)

@@ -177,7 +177,7 @@ class TestSelectAndLoadEdgeCsv:
 
         df, raw_meta = select_and_load_edge_csv([str(csv1), str(csv2)])
 
-        assert len(df) == 12  # 5 + 7
+        assert len(df) == 12  # 两个输入文件分别包含 5 行和 7 行
         assert len(raw_meta) == 2
 
     def test_multiple_incompatible_csvs_raise_valueerror(self, edge_dir):

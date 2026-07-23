@@ -25,6 +25,8 @@ import config
 DATA_PATH = config.OUTPUT_TABLE_DIR / "main_topk_selection_full.json"
 OUT_PNG = config.OUTPUT_FIGURE_DIR / "figure5_topk_selection_main.png"
 OUT_PDF = config.OUTPUT_FIGURE_DIR / "figure5_topk_selection_main.pdf"
+PAPER_PNG = config.PAPER_DIR / "figures" / "figure5_topk_selection_main.png"
+PAPER_PDF = config.PAPER_DIR / "figures" / "figure5_topk_selection_main.pdf"
 
 plt.rcParams.update({
     "font.size": 11,
@@ -56,7 +58,7 @@ def main():
     r_star = int(data["r_star"])
     k_cands_full = data.get("k_candidates_full", k_vals)
     x_lo = min(k_vals) - 0.7
-    x_hi = r_star + 2.2
+    x_hi = r_star + 3.0
 
     def _shade_infeasible(ax):
         ax.axvspan(r_star, x_hi, facecolor="0.90", edgecolor="0.65",
@@ -94,15 +96,13 @@ def main():
     ax_top.axvline(k_star, color="#333333", linestyle="--", linewidth=1.2, alpha=0.8)
     k_idx = k_vals.index(k_star) if k_star in k_vals else 0
     y_annot = f1_vals[k_idx]
-    kstar_label = (f"$k^* = r^* = {k_star}$\n(all non-redundant\nfeatures used)"
-                   if k_star == r_star else f"$k^* = {k_star}$")
-    y_text = min(0.99895, y_annot + 0.0010)
+    kstar_label = f"$k^* = {k_star}$"
     ax_top.annotate(
         kstar_label,
         xy=(k_star, y_annot),
-        xytext=(k_star, y_text),
+        xytext=(k_star - 0.45, y_annot + 0.00075),
         fontsize=9, fontweight="bold", color="#222222",
-        ha="center",
+        ha="right",
         va="bottom",
         arrowprops=dict(arrowstyle="->", color="#555555", lw=1.0),
     )
@@ -132,24 +132,24 @@ def main():
     ax_bot.annotate(
         f"$k^* = {k_star}$  ($\\alpha = 0.6$)",
         xy=(k_star, score_default["best_score"]),
-        xytext=(k_star + 0.35, score_default["best_score"] + 0.055),
+        xytext=(k_star - 0.55, score_default["best_score"] + 0.07),
         fontsize=9, fontweight="bold", color="#222222",
         arrowprops=dict(arrowstyle="->", color="#555555", lw=1.0),
     )
     ax_bot.text(
-        0.02,
-        0.97,
-        "min--max baseline:\nScore $=0$ at lowest $k$\n(normalization anchor)",
+        0.98,
+        0.03,
+        "Score $=0$ at lowest $k$ (min--max normalization)",
         transform=ax_bot.transAxes,
         fontsize=8.0,
-        color="#333333",
-        va="top",
-        ha="left",
+        color="#555555",
+        va="bottom",
+        ha="right",
         bbox=dict(
-            boxstyle="round,pad=0.28",
+            boxstyle="round,pad=0.22",
             facecolor="white",
-            edgecolor="#bbbbbb",
-            alpha=0.92,
+            edgecolor="#cccccc",
+            alpha=0.90,
         ),
     )
 
@@ -169,6 +169,11 @@ def main():
     print(f"Saved: {OUT_PNG}")
     fig.savefig(OUT_PDF, format="pdf")
     print(f"Saved: {OUT_PDF}")
+    PAPER_PNG.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(PAPER_PNG, dpi=300, format="png")
+    print(f"Saved: {PAPER_PNG}")
+    fig.savefig(PAPER_PDF, format="pdf")
+    print(f"Saved: {PAPER_PDF}")
     print(f"k* = {k_star}, {len(k_vals)} data points")
     plt.close(fig)
 

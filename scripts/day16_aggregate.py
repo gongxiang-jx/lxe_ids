@@ -210,7 +210,7 @@ def build_supplementary_md() -> str:
             f"test ECE {fmt(m.get('ece_before'))} -> {fmt(m.get('ece_after'))}. "
             f"Latency mean {fmt(b.get('latency_ms', {}).get('mean'))} ms.\n"
             f"**Interpretation**: {b.get('headline_finding')}. This evidence "
-            "directly addresses the most likely reviewer concern about Risk 12 "
+            "directly addresses the main concern about Risk 12 "
             "(Edge perfect Macro-F1 = 1.0): the result quantifies how much of the "
             "perfect score is attributable to the dominant MQTT protocol-name signal "
             "versus the residual TCP/UDP and timing features."

@@ -180,7 +180,7 @@ class TestIdentifyHighCardinalityColumns:
         n_rows = 2000
         df = pd.DataFrame({
             "low_card": [f"val_{i % 3}" for i in range(n_rows)],
-            "high_card": [f"val_{i}" for i in range(n_rows)],  # 2000 unique in 2000 rows
+            "high_card": [f"val_{i}" for i in range(n_rows)],  # 2000 行对应 2000 个唯一值
         })
         df["low_card"] = df["low_card"].astype("object")
         df["high_card"] = df["high_card"].astype("object")
@@ -217,7 +217,7 @@ class TestIdentifyEdgeFeatureColumns:
             original_to_normalized=mapping,
         )
 
-        assert "tcp.srcport" not in features  # v3.1: ports removed
+        assert "tcp.srcport" not in features  # v3.1 规则会移除端口字段
         assert "ip.proto" in features
         assert "ip.src_host" not in features
         assert "attack_label" not in features

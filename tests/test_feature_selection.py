@@ -1,4 +1,4 @@
-"""Tests for LXE-IDS v3.1 Stage 1 + Stage 2 feature selection."""
+"""LXE-IDS 阶段 1 与阶段 2 特征选择测试。"""
 
 import json
 import sys
@@ -12,6 +12,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 from feature_selection import (
     adaptive_mi_filter,
+    calibrate_tau_per_pair_type,
+    calibrate_tau_per_pair_type_from_log,
     compute_redundancy,
     correlation_ratio,
     cramers_v,
@@ -20,7 +22,61 @@ from feature_selection import (
     spearman_redundancy,
     theils_u,
     type_aware_redundancy_filter,
+    replay_redundancy_filter,
 )
+
+
+class TestPerPairTau:
+    def test_log_calibration_preserves_all_pair_types(self):
+        log = [
+            {"type_pair": "numeric_numeric", "metric_value": 0.95},
+            {"type_pair": "numeric_numeric", "metric_value": 0.20},
+            {"type_pair": "categorical_categorical", "metric_value": 0.80},
+        ]
+
+        result = calibrate_tau_per_pair_type_from_log(log, uniform_tau=0.90)
+
+        assert set(result) == {
+            "numeric_numeric", "categorical_categorical", "mixed",
+        }
+        assert result["mixed"] == pytest.approx(0.90)
+
+    def test_replay_uses_pair_specific_threshold(self):
+        log = [{
+            "pair": ["a", "b"],
+            "type_pair": "mixed",
+            "metric_value": 0.85,
+        }]
+
+        uniform = replay_redundancy_filter(
+            log, ["a", "b"], {"a": 0.8, "b": 0.2}, tau=0.90,
+        )
+        per_pair = replay_redundancy_filter(
+            log, ["a", "b"], {"a": 0.8, "b": 0.2}, tau=0.90,
+            tau_by_pair={"mixed": 0.80},
+        )
+
+        assert uniform["kept_features"] == ["a", "b"]
+        assert per_pair["kept_features"] == ["a"]
+        assert per_pair["dropped_features"] == ["b"]
+
+    @pytest.mark.parametrize(
+        ("kwargs", "message"),
+        [
+            ({"null_quantile": 1.0}, "null_quantile"),
+            ({"n_perm_samples": 0}, "n_perm_samples"),
+            ({"uniform_tau": 0.0}, "uniform_tau"),
+        ],
+    )
+    def test_permutation_calibration_rejects_invalid_settings(self, kwargs, message):
+        X = pd.DataFrame({"a": [0.0, 1.0], "b": [1.0, 0.0]})
+        registry = [
+            {"feature": "a", "final_type": "numeric"},
+            {"feature": "b", "final_type": "numeric"},
+        ]
+
+        with pytest.raises(ValueError, match=message):
+            calibrate_tau_per_pair_type(X, ["a", "b"], registry, **kwargs)
 
 
 class TestPearsonRedundancy:
@@ -35,7 +91,7 @@ class TestPearsonRedundancy:
         a = pd.Series(np.random.randn(500))
         b = pd.Series(np.random.randn(500))
         r = pearson_redundancy(a, b)
-        assert r < 0.3  # ~0 for independent
+        assert r < 0.3  # 独立变量的相关度应接近零
 
     def test_negative_correlation(self):
         r = pearson_redundancy(

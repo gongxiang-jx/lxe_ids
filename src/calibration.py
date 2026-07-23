@@ -1,12 +1,8 @@
-"""Probability calibration for the LXE-IDS detector.
+"""LXE-IDS 检测器的概率校准与部署先验修正。
 
-Platt scaling and isotonic regression are compared by 3-fold out-of-fold ECE on
-the val_calib split; the lower-ECE method is refit on the full val_calib split.
-- Evaluate ECE/Brier on test set BEFORE and AFTER calibration.
-- Generate Figure 4 reliability diagram.
-
-CRITICAL: test set used for ECE/Brier evaluation ONLY, not for method
-selection or fitting.
+在 ``val_calib`` 内通过三折 OOF-ECE 比较 Platt 与等距回归，再用完整
+``val_calib`` 重拟合获胜方法。测试集只用于最终 ECE/Brier 评估，不参与
+校准方法选择、拟合或目标先验估计。
 """
 
 from __future__ import annotations
@@ -154,6 +150,129 @@ def fit_final_calibrator(
     cal = make_calibrator(method)
     cal.fit(np.asarray(raw_proba), np.asarray(y_calib))
     return cal
+
+
+def prior_correct_binary(
+    proba: np.ndarray,
+    pi_source: float,
+    pi_target: float,
+    eps: float = 1e-6,
+) -> np.ndarray:
+    """对二分类攻击概率执行贝叶斯先验偏移修正。"""
+    p = np.clip(np.asarray(proba, dtype=float), eps, 1.0 - eps)
+    pi_s = float(np.clip(pi_source, eps, 1.0 - eps))
+    pi_t = float(np.clip(pi_target, eps, 1.0 - eps))
+    odds = p / (1.0 - p)
+    odds *= (pi_t / (1.0 - pi_t)) / (pi_s / (1.0 - pi_s))
+    return odds / (1.0 + odds)
+
+
+def em_prior_estimation(
+    scores: np.ndarray,
+    pi_s: float,
+    pi_init: float | None = None,
+    max_iter: int = 1000,
+    tol: float = 1e-8,
+    eps: float = 1e-8,
+) -> dict:
+    """使用 EM/MLLS 从无标签目标分数估计攻击先验。
+
+    ``scores`` 为源域后验概率，``pi_s`` 为已知源域攻击先验。该方法只在
+    标签偏移假设下使用目标域分数，不读取目标标签。
+    """
+    if not isinstance(max_iter, int) or isinstance(max_iter, bool) or max_iter < 1:
+        raise ValueError("max_iter 必须是正整数")
+    if not np.isfinite(tol) or tol <= 0.0:
+        raise ValueError("tol 必须是有限正数")
+    if not np.isfinite(eps) or not (0.0 < eps < 0.5):
+        raise ValueError("eps 必须位于 (0, 0.5)")
+
+    eta = np.asarray(scores, dtype=float)
+    if eta.ndim != 1 or len(eta) < 2:
+        raise ValueError("scores 必须是一维且至少包含两个样本")
+    if not np.all(np.isfinite(eta)):
+        raise ValueError("scores 包含 NaN 或无穷值")
+    if np.any((eta < 0.0) | (eta > 1.0)):
+        raise ValueError("scores 必须位于 [0, 1]")
+    if not np.isfinite(pi_s):
+        raise ValueError("pi_s 必须是有限数值")
+    if not (eps < pi_s < 1.0 - eps):
+        raise ValueError(f"pi_s 必须位于 ({eps}, {1.0 - eps})")
+    if pi_init is not None:
+        if not np.isfinite(pi_init) or not (eps < pi_init < 1.0 - eps):
+            raise ValueError(f"pi_init 必须位于 ({eps}, {1.0 - eps})")
+
+    eta = np.clip(eta, eps, 1.0 - eps)
+    pi_s = float(np.clip(pi_s, eps, 1.0 - eps))
+    pi = pi_s if pi_init is None else float(pi_init)
+    history = [pi]
+    log_likelihood = []
+    converged = False
+
+    for iteration in range(max_iter):
+        # E 步：根据当前目标先验更新每个样本的后验成员概率。
+        weight_attack = pi / pi_s
+        weight_normal = (1.0 - pi) / (1.0 - pi_s)
+        numerator = eta * weight_attack
+        denominator = numerator + (1.0 - eta) * weight_normal
+        posterior = numerator / denominator
+
+        # M 步：以后验成员概率的均值更新目标先验。
+        pi_new = float(np.clip(np.mean(posterior), eps, 1.0 - eps))
+        history.append(pi_new)
+        log_likelihood.append(float(np.sum(np.log(denominator))))
+        if abs(pi_new - pi) < tol:
+            pi = pi_new
+            converged = True
+            break
+        pi = pi_new
+
+    return {
+        "estimated_prior": round(pi, 6),
+        "n_iterations": iteration + 1,
+        "converged": converged,
+        "history": [round(value, 6) for value in history],
+        "log_likelihood": [round(value, 6) for value in log_likelihood],
+    }
+
+
+def select_calibration_shift_aware(
+    raw_proba: np.ndarray,
+    y_calib: np.ndarray,
+    pi_calib: float,
+    pi_monitor: float,
+    prior_shift_threshold: float = 0.10,
+    pi_deploy_est: float | None = None,
+    n_folds: int | None = None,
+) -> dict:
+    """在不访问测试标签的前提下选择带先验偏移保护的校准方案。
+
+    当部署先验估计与校准集先验之差超过阈值时推荐使用原始分数；否则使用
+    OOF-ECE 在 Platt 与等距回归之间选择的校准器。
+    """
+    selection = select_calibration_method(
+        raw_proba, y_calib, n_folds=n_folds,
+    )
+    pi_ref = pi_deploy_est if pi_deploy_est is not None else pi_monitor
+    shift_pp = abs(float(pi_ref) - float(pi_calib))
+    if shift_pp > prior_shift_threshold:
+        return {
+            **selection,
+            "deploy_method": "raw",
+            "prior_shift_pp": shift_pp,
+            "prior_shift_threshold": prior_shift_threshold,
+            "rationale": (
+                "Monitored attack prior differs from val_calib by more than "
+                f"{prior_shift_threshold:.0%}; skip post-hoc calibration."
+            ),
+        }
+    return {
+        **selection,
+        "deploy_method": selection["selected_method"],
+        "prior_shift_pp": shift_pp,
+        "prior_shift_threshold": prior_shift_threshold,
+        "rationale": "Prior shift within threshold; use OOF-selected calibrator.",
+    }
 
 
 def _reliability_bin_stats(

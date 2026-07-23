@@ -50,7 +50,7 @@ MODEL_LABELS = {
     "lightgbm_full": "LightGBM-full",
 }
 
-N_REPETITIONS = 12          # >= 10 kept after warm-up drop
+N_REPETITIONS = 12          # 丢弃预热后仍保留不少于 10 次测量
 MODEL_DIR = config.MODEL_DIR
 OUT_DIR = config.OUTPUT_TABLE_DIR
 

@@ -1,7 +1,7 @@
 """Generate paper-optimization figures from existing output artifacts.
 
 Figures produced:
-  1. fig_multibench_overview.png  -- 3-dataset performance-lightweight overview
+  1. fig_multibench_overview_revised.png -- 3-dataset compact-protocol overview
   2. fig_ece_before_after.png     -- 3-dataset ECE before/after calibration
   3. fig_shortcut_robustness.png  -- TON-IoT no-port ablation (only completed ablation)
 
@@ -102,15 +102,19 @@ def load_no_protoshortcut_ablation() -> dict:
 
 
 DATASET_LABELS = ["TON-IoT", "UNSW-NB15", "Edge-IIoTset"]
-DATASET_SHORT = ["TON-IoT", "UNSW-NB15", "Edge-IIoTset"]
-COLORS = ["#2c7bb6", "#d7191c", "#fdae61"]  # blue, red, orange
+DATASET_SHORT = ["TON-IoT", "UNSW-NB15", "Edge\nMQTT"]
+COLORS = ["#2c7bb6", "#d7191c", "#fdae61"]  # 蓝、红、橙
 
 
 def _save_and_copy(fname: str):
     """Save current figure to both outputs/figures/ and paper/figures/."""
-    for d in (OUT_FIG_DIR, PAPER_FIG_DIR):
-        d.mkdir(parents=True, exist_ok=True)
-        plt.savefig(d / fname, dpi=200, bbox_inches="tight", pad_inches=0.15)
+    OUT_FIG_DIR.mkdir(parents=True, exist_ok=True)
+    plt.savefig(OUT_FIG_DIR / fname, dpi=200, bbox_inches="tight", pad_inches=0.15)
+    try:
+        PAPER_FIG_DIR.mkdir(parents=True, exist_ok=True)
+        plt.savefig(PAPER_FIG_DIR / fname, dpi=200, bbox_inches="tight", pad_inches=0.15)
+    except PermissionError as exc:
+        print(f"  Warning: could not copy {fname} to paper/figures ({exc})")
     print(f"  Saved {fname}")
 
 
@@ -129,16 +133,18 @@ def _ece_arrow(before: float, after: float) -> str:
     """Return ASCII arrow indicating direction of change."""
     diff = after - before
     if abs(diff) < 1e-6:
-        return "->"  # no meaningful change
+        return "->"  # 无实质变化
     if diff > 0:
-        return "up"   # ECE increased (worse)
-    return "down"     # ECE decreased (better)
+        return "up"   # ECE 上升，校准变差
+    return "down"     # ECE 下降，校准改善
 
 
 
 def make_multibench_overview():
     """Horizontal grouped bar chart: Macro-F1, Reduction%, Latency, Size, ECE."""
     mb = load_multibench()
+    no_proto = load_no_protoshortcut_ablation()
+    edge_stress_f1 = no_proto["ablation_macro_f1"]
 
     metrics = [
         ("Macro-F1", [mb[d]["macro_f1"] for d in DATASET_LABELS], None),
@@ -150,11 +156,26 @@ def make_multibench_overview():
     ]
 
     fig, axes = plt.subplots(1, 5, figsize=(16, 4.2))
-    fig.suptitle("LXE-IDS Multi-Benchmark Performance and Lightweight Overview",
+    fig.suptitle("LXE-IDS Multi-Benchmark Protocol Summary",
                  fontsize=13, fontweight="bold", y=1.02)
 
     for ax, (title, vals, errs) in zip(axes, metrics):
         bars = ax.bar(DATASET_SHORT, vals, color=COLORS, edgecolor="white", linewidth=0.6)
+        if title == "Macro-F1":
+            bars[2].set_hatch("//")
+            bars[2].set_edgecolor("#555555")
+            bars[2].set_linewidth(0.8)
+            ax.scatter(
+                [2], [edge_stress_f1],
+                marker="D", s=44, facecolors="white", edgecolors="#333333",
+                linewidths=1.0, zorder=4, label="Edge no-MQTT stress"
+            )
+            ax.text(
+                2.0, edge_stress_f1 - 0.045,
+                f"no-MQTT\n{edge_stress_f1:.4f}",
+                ha="center", va="top", fontsize=7.5, color="#333333",
+            )
+            ax.legend(fontsize=6.8, loc="lower left", framealpha=0.9)
         if errs is not None:
             ax.errorbar(range(3), vals, yerr=errs, fmt="none", ecolor="#333333",
                         capsize=6, linewidth=1.0)
@@ -165,11 +186,14 @@ def make_multibench_overview():
                     fontweight="bold")
         ax.set_title(title, fontsize=10, fontweight="bold")
         ymax = max(vals) if max(vals) > 0 else 1
-        ax.set_ylim(0, ymax * 1.22)
+        if title == "Macro-F1":
+            ax.set_ylim(0, 1.18)
+        else:
+            ax.set_ylim(0, ymax * 1.22)
         ax.tick_params(axis="x", labelsize=8, rotation=20)
 
     fig.tight_layout()
-    _save_and_copy("fig_multibench_overview.png")
+    _save_and_copy("fig_multibench_overview_revised.png")
     plt.close(fig)
 
 

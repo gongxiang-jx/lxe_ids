@@ -64,7 +64,7 @@ def test_fallback_to_binary_when_category_too_small(monkeypatch):
     df = pd.concat([
         _make_rows(0, "Normal", 10),
         _make_rows(1, "DDoS", 10),
-        _make_rows(1, "PortScan", 3),  # too small
+        _make_rows(1, "PortScan", 3),  # 该分层样本数不足
     ], ignore_index=True)
     import config
     monkeypatch.setattr(config, "MIN_SAMPLES_PER_STRATUM", 5)

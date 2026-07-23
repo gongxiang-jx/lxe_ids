@@ -33,10 +33,10 @@ def _discordant_counts(
 ) -> dict[str, int]:
     lxe_ok = y_pred_lxe == y_true
     full_ok = y_pred_full == y_true
-    b = int(np.sum(lxe_ok & ~full_ok))   # only LXE correct
-    c = int(np.sum(~lxe_ok & full_ok))   # only full correct
-    a = int(np.sum(lxe_ok & full_ok))    # both correct
-    d = int(np.sum(~lxe_ok & ~full_ok))  # both wrong
+    b = int(np.sum(lxe_ok & ~full_ok))   # 仅 LXE-IDS 判断正确
+    c = int(np.sum(~lxe_ok & full_ok))   # 仅全特征模型判断正确
+    a = int(np.sum(lxe_ok & full_ok))    # 两者均判断正确
+    d = int(np.sum(~lxe_ok & ~full_ok))  # 两者均判断错误
     return {"both_correct": a, "only_lxe_correct": b, "only_full_correct": c, "both_wrong": d}
 
 

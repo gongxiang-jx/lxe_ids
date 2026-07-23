@@ -21,7 +21,7 @@ try:
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-except ImportError:  # pragma: no cover - handled at runtime for clearer CLI output.
+except ImportError:  # pragma: no cover - 在运行时给出更清晰的命令行提示
     plt = None
 
 

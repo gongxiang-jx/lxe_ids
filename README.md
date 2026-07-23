@@ -1,186 +1,138 @@
 # LXE-IDS
 
-Lightweight and Explainable Intrusion Detection Framework (LXE-IDS) for IoT/IIoT edge networks, evaluated on TON-IoT (primary), Edge-IIoTset (secondary IoT/IIoT validation), and UNSW-NB15 (auxiliary general NIDS benchmark).
+本仓库提供论文 **LXE-IDS: Leakage-Controlled Evaluation for Explainable and
+Calibrated IoT/IIoT Intrusion Detection** 的实验代码与可复现结果。
 
-Current project baseline:
+LXE-IDS 面向第一阶段二分类 IoT/IIoT 入侵检测，重点约束数据泄漏、训练/验证/测试边界、
+混合类型特征冗余、验证集特征预算、概率校准和部署先验偏移。仓库不包含原始数据、训练后模型或论文源文件。
 
-- Primary experimental IoT dataset: TON-IoT Network Traffic (`dataset_key=main`).
-- Secondary IoT/IIoT validation dataset: Edge-IIoTset (`dataset_key=edge`).
-- Auxiliary general NIDS benchmark: UNSW-NB15 official Training and Testing Sets (`dataset_key=aux`).
-- Binary label mapping: `label=0` is Normal, `label=1` is Attack.
-- TON-IoT uses the v2.11-final four-way split: `train`, `val_select`, `val_calib`, and `test`.
-- UNSW-NB15 has already been downloaded and validated against the official row counts; it is retained as an auxiliary general NIDS benchmark.
-- For UNSW-NB15, the official training set can be split internally into `train`, `val_select`, and `val_calib`, while the official testing set is preserved as the final held-out test set.
-- TON-IoT `src_ip` and `dst_ip` are excluded from model inputs to avoid IP-role leakage.
-- TON-IoT `label` and `type` are excluded from model inputs; `type` is retained only for EDA and stratification reference.
-- UNSW-NB15 `id`, `attack_cat`, and `label` are excluded from model inputs.
-- For TON-IoT, candidate features after excluding IPs and labels: 40.
-- For TON-IoT, model input features after excluding high-cardinality text columns: 35.
-- For UNSW-NB15, after excluding id, attack_cat, and label, the current model input feature count is 42.
+## 数据集角色
 
-### Dataset Roles
-
-| Dataset | Role | dataset_key |
+| `dataset_key` | 数据集 | 评估角色 |
 |---|---|---|
-| TON-IoT | Primary experimental IoT dataset | `main` |
-| Edge-IIoTset | Secondary IoT/IIoT validation dataset | `edge` |
-| UNSW-NB15 | Auxiliary general NIDS benchmark (not an IoT dataset) | `aux` |
+| `main` | TON-IoT | 主要的紧凑检测基准 |
+| `aux` | UNSW-NB15 | 保留官方测试集的先验偏移困难场景 |
+| `edge` | Edge-IIoTset | 协议字段可分性诊断场景 |
 
-## Data preparation
+二分类标签统一为：`0` 表示正常流量，`1` 表示攻击流量。
 
-Raw dataset locations:
+## 仓库结构
 
-- Main TON-IoT Network Traffic CSV:
-  - `data/raw/ton_iot/train_test_network.csv`
-- Auxiliary UNSW-NB15 official CSV files:
-  - `data/raw/UNSW_NB15_training-set.csv`
-  - `data/raw/UNSW_NB15_testing-set.csv`
-- Edge-IIoTset secondary IoT/IIoT validation dataset:
-  - `data/raw/edge/` — place downloaded CSV files here.
-  - Official citation source: https://ieee-dataport.org/documents/edge-iiotset
-  - Kaggle mirror (optional): https://www.kaggle.com/datasets/mohamedamineferrag/edgeiiotset-cyber-security-dataset-of-iot-iiot
-  - Note: only CSV/tabular files are supported. PCAP files are not processed by this pipeline.
+```text
+src/                         核心数据处理、特征选择、训练、校准和解释代码
+scripts/                     主实验与汇总脚本
+scripts/revision_experiments/论文补充实验的独立复现脚本
+tests/                       单元测试与性质测试
+outputs/tables/              论文使用的结构化结果
+outputs/figures/             论文使用的图形结果
+notebooks/                   EDA 与预处理示例
+```
 
-Run the data preparation steps from the project root:
+## 环境安装
+
+建议使用 Python 3.12，并在项目根目录执行：
+
+```bash
+python -m venv .venv
+# Windows PowerShell
+.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
+
+## 数据准备
+
+原始文件放置路径：
+
+```text
+data/raw/ton_iot/train_test_network.csv
+data/raw/UNSW_NB15_training-set.csv
+data/raw/UNSW_NB15_testing-set.csv
+data/raw/edge/*.csv
+```
+
+Edge-IIoTset 仅处理 CSV/表格文件，不处理 PCAP。原始数据和生成的划分均由 `.gitignore` 排除。
+
+依次执行：
 
 ```bash
 python src/download_data.py
+
 python src/eda.py --dataset main
 python src/eda.py --dataset aux
 python src/eda.py --dataset edge
+
 python src/preprocess.py --dataset main
 python src/preprocess.py --dataset aux
 python src/preprocess.py --dataset edge
 ```
 
-Current TON-IoT preprocessing notes:
+TON-IoT 与 Edge-IIoTset 使用 `train/val_select/val_calib/test = 60/15/10/15`；
+UNSW-NB15 保留官方测试文件，仅在官方训练文件内部构造三个训练侧划分。
 
-- Duplicate rows are removed before any split.
-- High-cardinality text columns are excluded from model inputs: `dns_query`, `ssl_subject`, `ssl_issuer`, `http_uri`, and `http_user_agent`.
-- Categorical encoder is fitted on the training split only.
-- Numeric missing-value imputation uses training-split medians only, then applies those medians to `val_select`, `val_calib`, and `test`.
-- The test set is never used for preprocessing parameter fitting.
-- Model-ready splits contain only selected input features plus `label`; forbidden identifiers and category-reference columns are not saved in model-ready split files.
+## 主流程
 
-### Edge-IIoTset preprocessing notes
-
-Edge-IIoTset is used as the secondary IoT/IIoT validation dataset with `dataset_key=edge`.
-
-- The Edge pipeline uses the same four-way split protocol as the main and auxiliary pipelines: train / val_select / val_calib / test = 60 / 15 / 10 / 15.
-- Column names are normalized by trimming whitespace, lowercasing, and replacing spaces or hyphens with underscores.
-- The label column is automatically detected from candidates: `Attack_label` / `label` / `class` / `attack`.
-- The attack_type column is automatically detected from candidates: `Attack_type` / `attack_type` / `category` / `attack_cat`.
-- If no attack_type column is detected, the EDA step degrades gracefully by producing an empty attack category distribution table and recording a warning instead of failing.
-- Forbidden column detection is segment-based and includes IP, MAC, timestamp, flow ID, and protocol-address identifier fields. `eth.src` and `eth.dst` are treated as MAC-address fields and excluded.
-- Numeric type inference uses `pd.to_numeric(errors="coerce")`; columns with at least 90% conversion success are treated as numeric.
-- Missing-like tokens such as `"-"`, `""`, `"NaN"`, `"null"`, `"None"`, and `"?"` are converted to NaN before type inference.
-- Composite stratification maps normal samples to `"normal"` and attack samples to their attack_type string; if any stratum has fewer than 10 samples, the split falls back to binary-label stratification.
-- Numeric median imputation is fitted on the training split only.
-- Categorical OrdinalEncoder is fitted on the training split only.
-- Unseen categorical values in validation or test splits are encoded as -1.
-
-Preprocessing outputs:
-
-- `data/splits/edge_train.csv`
-- `data/splits/edge_val_select.csv`
-- `data/splits/edge_val_calib.csv`
-- `data/splits/edge_test.csv`
-- `data/splits/edge_preprocess_metadata.json`
-
-EDA outputs:
-
-- `outputs/tables/edge_iiot_*.csv`
-- `outputs/figures/edge_iiot_*.png`
-
-For the auxiliary UNSW-NB15 benchmark, if both official CSV files already exist in `data/raw/`, `download_data.py` acts as a validator and will not download them again.
-
-If automatic download fails, manually visit the UNSW official dataset page:
-
-https://research.unsw.edu.au/projects/unsw-nb15-dataset
-
-Download:
-
-- UNSW_NB15_training-set.csv
-- UNSW_NB15_testing-set.csv
-
-Place both files in:
-
-```text
-data/raw/
-```
-
-Then rerun:
+对每个 `dataset_key` 依次运行：
 
 ```bash
-python src/download_data.py
-python src/eda.py --dataset aux
+python src/feature_selection.py --dataset main
+python src/shap_ranking.py --dataset main
+python src/topk_selection.py --dataset main
+python src/final_model.py --dataset main
+python src/calibration.py --dataset main
+python src/shap_explanation.py --dataset main
 ```
 
-EDA outputs are written to:
+将 `main` 替换为 `aux` 或 `edge` 可运行另外两个独立实例。所有预处理器、特征统计、
+校准器和候选预算仅使用相应训练侧数据；测试标签只用于最终一次评估。
 
-```text
-outputs/tables/
-outputs/figures/
-```
+## 论文补充实验
 
-Model-ready preprocessing outputs are written to:
-
-```text
-data/splits/main_train.csv
-data/splits/main_val_select.csv
-data/splits/main_val_calib.csv
-data/splits/main_test.csv
-data/splits/main_preprocess_metadata.json
-data/splits/aux_train.csv
-data/splits/aux_val_select.csv
-data/splits/aux_val_calib.csv
-data/splits/aux_test.csv
-data/splits/aux_preprocess_metadata.json
-data/splits/edge_train.csv
-data/splits/edge_val_select.csv
-data/splits/edge_val_calib.csv
-data/splits/edge_test.csv
-data/splits/edge_preprocess_metadata.json
-```
-
-`python src/preprocess.py --dataset main` generates:
-
-- `data/splits/main_train.csv`
-- `data/splits/main_val_select.csv`
-- `data/splits/main_val_calib.csv`
-- `data/splits/main_test.csv`
-- `data/splits/main_preprocess_metadata.json`
-
-`python src/preprocess.py --dataset aux` generates:
-
-- `data/splits/aux_train.csv`
-- `data/splits/aux_val_select.csv`
-- `data/splits/aux_val_calib.csv`
-- `data/splits/aux_test.csv`
-- `data/splits/aux_preprocess_metadata.json`
-
-`python src/preprocess.py --dataset edge` generates:
-
-- `data/splits/edge_train.csv`
-- `data/splits/edge_val_select.csv`
-- `data/splits/edge_val_calib.csv`
-- `data/splits/edge_test.csv`
-- `data/splits/edge_preprocess_metadata.json`
-
-Notebook status:
-
-- `notebooks/01_eda.ipynb` contains the Day 1 EDA record.
-- `notebooks/02_preprocess.ipynb` contains the Day 2 preprocessing record.
-- `notebooks/03_feature_selection.ipynb` through `notebooks/08_cross_dataset.ipynb` are reserved for later pipeline stages.
-
-## Code availability
-
-Public repository: https://github.com/gongxiang-jx/lxe_ids
-
-## Environment
-
-Install Python dependencies with:
+下列脚本对应论文中的主要诊断和消融：
 
 ```bash
-python -m pip install -r requirements.txt
+# 等预算特征选择与 mRMR 基线
+python scripts/day16_equal_budget_fs.py
+python scripts/day16_mrmr_baseline.py
+
+# 类型感知冗余的合成压力测试
+python scripts/synth_categorical_hypothesis.py
+
+# Top-k、alpha 和 tau 敏感性
+python scripts/redraw_figure5_main.py
+python scripts/revision_experiments/run_alpha_sensitivity_multibench.py
+python scripts/revision_experiments/run_per_metric_tau.py
+
+# 延迟、同协议基线与显著性
+python scripts/revision_experiments/run_latency_profile.py
+python scripts/revision_experiments/run_leakage_aware_baseline_kasongo.py
+python scripts/revision_experiments/run_leakage_aware_baseline_disha.py
+python scripts/revision_experiments/run_round2_significance.py
+
+# 校准、阈值和协议字段诊断
+python scripts/run_shift_calibration_round3.py --dataset unsw
+python scripts/revision_experiments/run_threshold_val_select.py
+python scripts/revision_experiments/run_shortcut_feature_diagnostics.py
 ```
+
+部分脚本需要先完成主流程并生成 `data/splits/` 与 `outputs/models/`。随机种子、单线程推理和输出路径均在代码中显式记录。
+
+## 测试
+
+```bash
+python -m pytest -q
+```
+
+测试覆盖数据发现、字段规范化、禁用字段审计、仅训练集拟合、分层划分、类型感知冗余、
+Top-k 选择、最终模型、概率校准和 SHAP 输出。
+
+## 数据与泄漏控制
+
+- 标签、攻击类别、记录标识符以及数据集特定的泄漏字段不会进入模型输入。
+- 缺失值填充器、类别编码器和类型注册表只在训练划分上拟合。
+- `val_select` 仅用于特征预算和阈值选择；`val_calib` 仅用于校准器选择。
+- UNSW-NB15 官方测试标签不参与校准器拟合或 EM/MLLS 目标先验估计。
+- Edge-IIoTset 的 MQTT 字段结果应与 no-MQTT 压力测试共同解读。
+
+## 代码可用性
+
+公开仓库：<https://github.com/gongxiang-jx/lxe_ids>

@@ -397,12 +397,200 @@ def compute_redundancy(
 
 
 
+def calibrate_tau_per_pair_type_from_log(
+    redundancy_log: list[dict],
+    uniform_tau: float = 0.90,
+) -> dict[str, float]:
+    """按特征对类型设置阈值，使删除率与统一数值阈值的基准一致。"""
+    obs_by_type: dict[str, list[float]] = {
+        "numeric_numeric": [],
+        "categorical_categorical": [],
+        "mixed": [],
+    }
+    for entry in redundancy_log:
+        obs_by_type[entry["type_pair"]].append(float(entry["metric_value"]))
+
+    nn = np.asarray(obs_by_type.get("numeric_numeric", []), dtype=float)
+    if len(nn) > 0:
+        target_rate = float(np.mean(nn > uniform_tau))
+    else:
+        target_rate = 0.01
+    target_rate = float(np.clip(target_rate, 1e-4, 0.5))
+
+    tau_by_pair: dict[str, float] = {}
+    for pair_type, scores in obs_by_type.items():
+        if len(scores) == 0:
+            tau_by_pair[pair_type] = uniform_tau
+            continue
+        arr = np.asarray(scores, dtype=float)
+        tau_m = float(np.quantile(arr, 1.0 - target_rate))
+        if tau_m < uniform_tau * 0.5:
+            tau_by_pair[pair_type] = uniform_tau
+        else:
+            tau_by_pair[pair_type] = tau_m
+    return tau_by_pair
+
+
+def replay_redundancy_filter(
+    redundancy_log: list[dict],
+    candidate_features: list[str],
+    mi_scores: dict[str, float],
+    tau: float = 0.90,
+    tau_by_pair: dict[str, float] | None = None,
+) -> dict:
+    """使用已保存的度量值重放第二阶段决策，不重新计算原始数据。"""
+    log_lookup = {tuple(e["pair"]): e for e in redundancy_log}
+    stable_order = sorted(candidate_features)
+    order_index = {f: i for i, f in enumerate(stable_order)}
+    dropped_set: set[str] = set()
+    new_log: list[dict] = []
+
+    for i_idx, f_i in enumerate(stable_order):
+        if f_i in dropped_set:
+            continue
+        for f_j in stable_order[i_idx + 1:]:
+            if f_j in dropped_set:
+                continue
+            entry = log_lookup.get((f_i, f_j))
+            if entry is None:
+                continue
+            score = float(entry["metric_value"])
+            type_pair = entry["type_pair"]
+            tau_eff = (
+                tau_by_pair.get(type_pair, tau)
+                if tau_by_pair is not None
+                else tau
+            )
+            log_entry = {
+                **entry,
+                "tau": tau_eff,
+                "decision": "kept",
+                "dropped_feature": None,
+                "kept_feature": None,
+            }
+            if score > tau_eff:
+                mi_i = mi_scores.get(f_i, 0.0)
+                mi_j = mi_scores.get(f_j, 0.0)
+                if mi_i > mi_j:
+                    drop, keep = f_j, f_i
+                elif mi_j > mi_i:
+                    drop, keep = f_i, f_j
+                else:
+                    pos_i = order_index.get(f_i, 0)
+                    pos_j = order_index.get(f_j, 0)
+                    if pos_i < pos_j:
+                        drop, keep = f_j, f_i
+                    elif pos_j < pos_i:
+                        drop, keep = f_i, f_j
+                    elif f_i < f_j:
+                        drop, keep = f_j, f_i
+                    else:
+                        drop, keep = f_i, f_j
+                log_entry["decision"] = "dropped"
+                log_entry["dropped_feature"] = drop
+                log_entry["kept_feature"] = keep
+                dropped_set.add(drop)
+            new_log.append(log_entry)
+
+    kept = sorted(f for f in stable_order if f not in dropped_set)
+    return {
+        "kept_features": kept,
+        "dropped_features": sorted(dropped_set),
+        "r_star": len(kept),
+        "tau": tau,
+        "tau_by_pair": tau_by_pair,
+        "redundancy_log": new_log,
+    }
+
+
+def calibrate_tau_per_pair_type(
+    X_train: pd.DataFrame,
+    candidate_features: list[str],
+    feature_type_registry: list[dict],
+    metric_config: str = "default",
+    null_quantile: float = 0.90,
+    n_perm_samples: int = 80,
+    random_state: int = 42,
+    uniform_tau: float = 0.90,
+) -> dict[str, float]:
+    """基于置换零分布估计不同特征对类型的冗余阈值。
+
+    分别对数值-数值、类别-类别和混合特征对抽样，置换其中一列以破坏关联，
+    再以零分布分位数确定阈值；无有效样本时退回统一阈值。
+    """
+    if not 0.0 < null_quantile < 1.0:
+        raise ValueError("null_quantile 必须位于 (0, 1)")
+    if not isinstance(n_perm_samples, int) or isinstance(n_perm_samples, bool):
+        raise ValueError("n_perm_samples 必须是正整数")
+    if n_perm_samples < 1:
+        raise ValueError("n_perm_samples 必须是正整数")
+    if not 0.0 < uniform_tau <= 1.0:
+        raise ValueError("uniform_tau 必须位于 (0, 1]")
+
+    type_lookup = {
+        entry["feature"]: entry["final_type"]
+        for entry in feature_type_registry
+    }
+    rng = np.random.default_rng(random_state)
+    stable = sorted(candidate_features)
+    null_by_type: dict[str, list[float]] = {
+        "numeric_numeric": [],
+        "categorical_categorical": [],
+        "mixed": [],
+    }
+
+    if len(stable) < 2:
+        return {
+            t: uniform_tau
+            for t in ("numeric_numeric", "categorical_categorical", "mixed")
+        }
+
+    all_pairs = [
+        (stable[i], stable[j])
+        for i in range(len(stable))
+        for j in range(i + 1, len(stable))
+    ]
+    if len(all_pairs) > n_perm_samples:
+        idx = rng.choice(len(all_pairs), size=n_perm_samples, replace=False)
+        pairs = [all_pairs[i] for i in idx]
+    else:
+        pairs = all_pairs
+
+    for f_i, f_j in pairs:
+        type_pair = _pair_label(
+            type_lookup[f_i], type_lookup[f_j],
+        )
+        perm_j = X_train[f_j].sample(
+            frac=1.0, replace=False, random_state=int(rng.integers(1e9)),
+        ).reset_index(drop=True)
+        X_perm = X_train.copy()
+        X_perm[f_j] = perm_j.values
+        score_null, _ = compute_redundancy(
+            f_i, f_j, X_perm, type_lookup, metric_config,
+        )
+        null_by_type[type_pair].append(float(score_null))
+
+    # 使用置换零分布的高分位数，并限制在安全区间，避免阈值接近零而删除几乎全部特征。
+    tau_by_pair: dict[str, float] = {}
+    for pair_type, scores in null_by_type.items():
+        if len(scores) == 0:
+            tau_by_pair[pair_type] = uniform_tau
+            continue
+        null_arr = np.asarray(scores, dtype=float)
+        tau_null = float(np.quantile(null_arr, null_quantile))
+        tau_by_pair[pair_type] = float(np.clip(tau_null, 0.75, 0.95))
+        if tau_by_pair[pair_type] < uniform_tau - 0.05:
+            tau_by_pair[pair_type] = uniform_tau
+    return tau_by_pair
+
+
 def type_aware_redundancy_filter(
     X_train: pd.DataFrame,
     candidate_features: list[str],
     feature_type_registry: list[dict],
     mi_scores: dict[str, float],
     tau: float = 0.90,
+    tau_by_pair: dict[str, float] | None = None,
     registry_version: str = EXPECTED_REGISTRY_VERSION,
     metric_config: str = "default",
 ) -> dict:
@@ -463,6 +651,11 @@ def type_aware_redundancy_filter(
             type_j = type_lookup.get(f_j, "unknown")
             type_pair = _pair_label(type_i, type_j)
 
+            tau_eff = (
+                tau_by_pair.get(type_pair, tau)
+                if tau_by_pair is not None
+                else tau
+            )
             log_entry = {
                 "pair": (f_i, f_j),
                 "feature_i_type": type_i,
@@ -470,7 +663,7 @@ def type_aware_redundancy_filter(
                 "type_pair": type_pair,
                 "metric_name": metric_name,
                 "metric_value": round(score, 6),
-                "tau": tau,
+                "tau": tau_eff,
                 "decision": "kept",
                 "dropped_feature": None,
                 "kept_feature": None,
@@ -480,7 +673,7 @@ def type_aware_redundancy_filter(
                 },
             }
 
-            if score > tau:
+            if score > tau_eff:
                 mi_i = mi_scores.get(f_i, 0.0)
                 mi_j = mi_scores.get(f_j, 0.0)
 
@@ -516,6 +709,7 @@ def type_aware_redundancy_filter(
         "dropped_features": dropped,
         "r_star": len(kept),
         "tau": tau,
+        "tau_by_pair": tau_by_pair,
         "m_input": len(candidate_features),
         "reduction_ratio": round(
             (len(candidate_features) - len(kept))

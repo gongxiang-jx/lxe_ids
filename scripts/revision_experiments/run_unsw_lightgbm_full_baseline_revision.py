@@ -336,7 +336,7 @@ If Final has more leaves/splits than full-feature baseline on TON-IoT, that expl
 ## 4. Edge k=7 vs k=5
 Compare leaf/split counts between `topk_lgbm_edge_k5` and `final_lgbm_edge` rows.
 
-## 5. Paper-facing lightweight claim
+## 5. Lightweight interpretation
 - Absolute CPU-only proxy constraints (C1–C3) as **targets**.
 - **Dimensionality reduction** and **explanation compactness** as primary wins.
 - Latency/size as **supporting proxies**, not uniform dominance vs full LightGBM.

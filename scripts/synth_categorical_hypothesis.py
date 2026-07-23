@@ -60,10 +60,10 @@ from final_model import train_final_lightgbm
 
 LABEL = "label"
 SEEDS = [42, 123, 456, 789, 1024]
-G = 8                       # total redundant groups (=> 16 features, budget k=G)
-K = 6                       # categories per categorical feature
+G = 8                       # 冗余组总数（对应 16 个特征，预算 k=G）
+K = 6                       # 每个类别特征的类别数
 N_SAMPLES = 9000
-TAU = config.REDUNDANCY_TAU  # 0.90, same as the main pipeline
+TAU = config.REDUNDANCY_TAU  # 0.90，与主流程一致
 
 
 def _nonmonotone_permutation(k: int, rng: np.random.Generator) -> np.ndarray:

@@ -37,7 +37,7 @@ def load_confusion(dataset_key: str) -> dict:
     fp = int(cm["fp"])
     fn = int(cm["fn"])
     tp = int(cm["tp"])
-    tpr = tp / (tp + fn) if (tp + fn) > 0 else 1.0  # recall_attack
+    tpr = tp / (tp + fn) if (tp + fn) > 0 else 1.0  # 攻击类别召回率
     fpr = fp / (fp + tn) if (fp + tn) > 0 else 0.0
     return {
         "tn": tn, "fp": fp, "fn": fn, "tp": tp,

@@ -1,4 +1,4 @@
-"""Tests for src/calibration.py."""
+"""校准模块测试。"""
 
 import sys
 from pathlib import Path
@@ -15,6 +15,7 @@ from calibration import (
     make_calibrator,
     select_calibration_method,
     fit_final_calibrator,
+    em_prior_estimation,
 )
 
 
@@ -116,3 +117,40 @@ class TestMakeCalibrator:
     def test_unknown_method_raises(self):
         with pytest.raises(ValueError):
             make_calibrator("unknown")
+
+
+class TestEMPriorEstimation:
+    def test_recovers_known_label_shift(self):
+        rng = np.random.default_rng(2026)
+        n = 30_000
+        pi_source = 0.30
+        pi_target = 0.65
+        y_target = rng.binomial(1, pi_target, size=n)
+        x_target = rng.normal(loc=np.where(y_target == 1, 1.0, -1.0), scale=1.0)
+
+        likelihood_ratio = np.exp(2.0 * x_target)
+        source_odds = (pi_source / (1.0 - pi_source)) * likelihood_ratio
+        source_scores = source_odds / (1.0 + source_odds)
+
+        result = em_prior_estimation(source_scores, pi_s=pi_source)
+
+        assert result["converged"] is True
+        assert result["estimated_prior"] == pytest.approx(pi_target, abs=0.02)
+
+    @pytest.mark.parametrize(
+        "scores",
+        [
+            np.array([0.2, np.nan]),
+            np.array([0.2, np.inf]),
+            np.array([-0.1, 0.5]),
+            np.array([0.2, 1.1]),
+        ],
+    )
+    def test_rejects_invalid_scores(self, scores):
+        with pytest.raises(ValueError):
+            em_prior_estimation(scores, pi_s=0.4)
+
+    @pytest.mark.parametrize("max_iter", [0, -1, 1.5, True])
+    def test_rejects_invalid_iteration_limit(self, max_iter):
+        with pytest.raises(ValueError):
+            em_prior_estimation(np.array([0.2, 0.8]), pi_s=0.4, max_iter=max_iter)

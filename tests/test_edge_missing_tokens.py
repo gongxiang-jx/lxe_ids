@@ -78,7 +78,7 @@ class TestReplaceMissingLikeTokens:
         """Column with mix of tokens and normal values: only tokens replaced."""
         df = pd.DataFrame({"col": ["tcp", "-", "http", "null", "dns"]})
         result, counts = replace_missing_like_tokens(df)
-        expected_nan_indices = [1, 3]  # "-" and "null"
+        expected_nan_indices = [1, 3]  # 对应 "-" 和 "null"
         for i in range(5):
             if i in expected_nan_indices:
                 assert pd.isna(result["col"].iloc[i])
@@ -94,9 +94,9 @@ class TestReplaceMissingLikeTokens:
             "col_c": ["a", "b", "c", "d"],
         })
         result, counts = replace_missing_like_tokens(df)
-        assert counts["col_a"] == 2  # "-" and "null"
-        assert counts["col_b"] == 2  # "?" and "None"
-        assert "col_c" not in counts  # no replacements
+        assert counts["col_a"] == 2  # 对应 "-" 和 "null"
+        assert counts["col_b"] == 2  # 对应 "?" 和 "None"
+        assert "col_c" not in counts  # 该列没有发生替换
 
     def test_empty_dataframe(self):
         """Empty DataFrame returns empty counts."""
@@ -175,14 +175,14 @@ class TestInferNumericColumns:
         df = pd.DataFrame({
             "num_col": [1, 2, 3, 4, 5],
             "cat_col": ["a", "b", "c", "d", "e"],
-            "mixed_col": ["1", "2", "x", "4", "5"],  # 80% numeric < 90%
+            "mixed_col": ["1", "2", "x", "4", "5"],  # 数值转换率 80%，低于 90% 阈值
         })
         numeric, categorical, meta = infer_numeric_columns(
             df, ["num_col", "cat_col", "mixed_col"]
         )
         assert "num_col" in numeric
         assert "cat_col" in categorical
-        assert "mixed_col" in categorical  # 80% < 90%
+        assert "mixed_col" in categorical  # 80% 低于 90% 阈值
 
     def test_custom_threshold(self):
         """Custom threshold changes classification boundary."""

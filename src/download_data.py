@@ -15,7 +15,7 @@ import config
 
 try:
     import pandas as pd
-except ImportError:  # pragma: no cover - handled at runtime for clearer CLI output.
+except ImportError:  # pragma: no cover - 在运行时给出更清晰的命令行提示
     pd = None
 
 
@@ -520,12 +520,12 @@ def select_and_load_edge_csv(
             "Please ensure at least one readable CSV file is present."
         )
 
-    file_infos = []  # list of dicts with resolved schema info
+    file_infos = []  # 保存已解析字段结构的字典列表
 
     for path in valid_paths:
         header_df = pd.read_csv(path, nrows=0, low_memory=False)
         resolved_df, mapping, warnings = normalize_all_columns(header_df)
-        resolved_cols = list(resolved_df.columns)  # preserves order
+        resolved_cols = list(resolved_df.columns)  # 保持原始字段顺序
 
         detected_label = None
         for candidate in config.EDGE_LABEL_CANDIDATES:

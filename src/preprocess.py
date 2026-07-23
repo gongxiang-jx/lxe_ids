@@ -627,10 +627,10 @@ def build_main_dataset_splits() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFram
     categorical_cols = identify_categorical_columns(df, feature_cols)
 
     _TON_IOT_SEMANTIC_CATEGORICAL_INTS = {
-        "http_status_code",   # HTTP status code enum (200, 404, 500, ...)
-        "dns_qclass",         # DNS query class
-        "dns_qtype",          # DNS query type (A, MX, ...)
-        "dns_rcode",          # DNS response code
+        "http_status_code",   # HTTP 状态码枚举（200、404、500 等）
+        "dns_qclass",         # DNS 查询类别
+        "dns_qtype",          # DNS 查询类型（A、MX 等）
+        "dns_rcode",          # DNS 响应码
     }
     for col in _TON_IOT_SEMANTIC_CATEGORICAL_INTS:
         if col in feature_cols and col not in categorical_cols:
@@ -1052,9 +1052,9 @@ def is_forbidden_column(original_name: str, normalized_name: str) -> tuple[bool,
         return True, "Timestamp field (exact match: 'timestamp')"
     if "time" in all_segments:
         if "time_delta" in norm_lower or "time_delta" in original_name.lower():
-            pass  # whitelisted
+            pass  # 已加入白名单
         elif "time_relative" in norm_lower or "time_relative" in original_name.lower():
-            pass  # whitelisted
+            pass  # 已加入白名单
         else:
             return True, "Timestamp field (segment contains 'time', not whitelisted)"
 
@@ -1560,7 +1560,7 @@ _EDGE_NUMERIC_SEMANTIC_PATTERNS: tuple[str, ...] = (
     "len", "length", "size", "count", "num",
     "checksum", "seq", "ack", "stream", "trans_id",
     "time_delta", "time_relative", "window",
-    "port",  # port numbers are numeric; forbidden rule removes them separately
+    "port",  # 端口号虽为数值，但由禁用字段规则单独移除
 )
 
 
