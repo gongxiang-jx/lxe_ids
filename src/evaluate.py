@@ -32,6 +32,16 @@ from sklearn.metrics import (
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import config
+from artifact_validation import validate_model_feature_contract
+
+BASELINE_DISPLAY_NAMES = {
+    "logistic_regression": "Logistic Regression",
+    "decision_tree": "Decision Tree",
+    "random_forest": "Random Forest",
+    "xgboost": "XGBoost",
+    "mlp": "MLP",
+    "lightgbm_full": "LightGBM-full",
+}
 
 
 def measure_inference_latency(
@@ -141,9 +151,16 @@ def evaluate_baseline(
     dataset_key: str,
     model_name: str,
     output_dir: Path | None = None,
+    artifact_suffix: str = "_v2",
 ) -> dict:
+    if artifact_suffix and not artifact_suffix.startswith("_"):
+        raise ValueError("artifact_suffix must be empty or start with '_'")
     output_dir = output_dir or config.OUTPUT_TABLE_DIR
     estimator = joblib.load(model_path)
+    expected_features = list(X_test.columns)
+    if list(X_val_select.columns) != expected_features:
+        raise ValueError("Baseline validation feature order differs from test")
+    validate_model_feature_contract(estimator, expected_features)
 
     y_pred = estimator.predict(X_test)
     try:
@@ -157,11 +174,12 @@ def evaluate_baseline(
 
     cm_path = (
         config.OUTPUT_FIGURE_DIR
-        / f"confusion_matrix_{dataset_key}_{model_name}.png"
+        / f"confusion_matrix_{dataset_key}_{model_name}{artifact_suffix}.png"
     )
     cm = plot_confusion_matrix(y_test, y_pred, model_name, cm_path)
 
     return {
+        "protocol_revision": 2 if artifact_suffix == "_v2" else None,
         "model_name": model_name,
         "dataset_key": dataset_key,
         "n_features": X_test.shape[1],
@@ -186,7 +204,10 @@ def save_baseline_results_table(
     rows = []
     for r in results:
         rows.append({
-            "Model": r["model_name"],
+            "protocol_revision": r.get("protocol_revision"),
+            "Model": BASELINE_DISPLAY_NAMES.get(
+                r["model_name"], r["model_name"]
+            ),
             "n_features": r["n_features"],
             "Accuracy": r["test_metrics"]["accuracy"],
             "Precision_attack": r["test_metrics"]["precision_attack"],
@@ -209,65 +230,73 @@ def save_baseline_results_table(
 def run_evaluate(
     dataset_key: str = "main",
     models: list[str] | None = None,
+    artifact_suffix: str = "_v2",
 ) -> list[dict]:
+    if artifact_suffix and not artifact_suffix.startswith("_"):
+        raise ValueError("artifact_suffix must be empty or start with '_'")
     test_df = pd.read_csv(
         config.SPLIT_DIR / f"{dataset_key}_test.csv"
     )
     val_df = pd.read_csv(
         config.SPLIT_DIR / f"{dataset_key}_val_select.csv"
     )
-    X_test = test_df.iloc[:, :-1]
-    y_test = test_df["label"]
-    X_val = val_df.iloc[:, :-1]
+    X_test = test_df.drop(columns=[config.LABEL_COL])
+    y_test = test_df[config.LABEL_COL]
+    X_val = val_df.drop(columns=[config.LABEL_COL])
 
     if models is None:
-        from train import ALL_BASELINES
+        from train import BASELINE_NAMES
 
-        models = ALL_BASELINES
+        models = BASELINE_NAMES
 
+    model_paths = {
+        model_name: (
+            config.MODEL_DIR
+            / f"baseline_{dataset_key}_{model_name}{artifact_suffix}.joblib"
+        )
+        for model_name in models
+    }
+    missing = [path for path in model_paths.values() if not path.exists()]
+    if missing:
+        raise FileNotFoundError(f"Missing baseline models: {[str(p) for p in missing]}")
     results = []
     for model_name in models:
-        model_path = (
-            config.MODEL_DIR / f"baseline_{dataset_key}_{model_name}.joblib"
-        )
-        if not model_path.exists():
-            print(
-                f"[Eval] SKIP {model_name}: {model_path} not found"
-            )
-            continue
+        model_path = model_paths[model_name]
         print(
             f"[Eval] {model_name} on {dataset_key}_test "
             f"({len(test_df)} rows)..."
         )
-        try:
-            result = evaluate_baseline(
-                model_path, X_test, y_test, X_val,
-                dataset_key, model_name,
-            )
-            results.append(result)
-            m = result["test_metrics"]
-            l = result["latency"]
-            print(
-                f"  Macro_F1={m['macro_f1']:.4f}, "
-                f"Recall(attack)={m['recall_attack']:.4f}, "
-                f"Latency={l['mean_ms']:.3f}±{l['std_ms']:.3f} ms, "
-                f"Size={result['model_size_mb']:.3f} MB"
-            )
-        except Exception as e:
-            print(f"  ERROR: {e}")
+        result = evaluate_baseline(
+            model_path, X_test, y_test, X_val,
+            dataset_key, model_name, artifact_suffix=artifact_suffix,
+        )
+        results.append(result)
+        m = result["test_metrics"]
+        l = result["latency"]
+        print(
+            f"  Macro_F1={m['macro_f1']:.4f}, "
+            f"Recall(attack)={m['recall_attack']:.4f}, "
+            f"Latency={l['mean_ms']:.3f}±{l['std_ms']:.3f} ms, "
+            f"Size={result['model_size_mb']:.3f} MB"
+        )
 
     table_path = (
-        config.OUTPUT_TABLE_DIR / f"{dataset_key}_baseline_results.csv"
+        config.OUTPUT_TABLE_DIR
+        / f"{dataset_key}_baseline_results{artifact_suffix}.csv"
     )
     save_baseline_results_table(results, table_path)
     print(f"\nSaved baseline results table: {table_path}")
 
     full_path = (
         config.OUTPUT_TABLE_DIR
-        / f"{dataset_key}_baseline_evaluation_full.json"
+        / f"{dataset_key}_baseline_evaluation_full{artifact_suffix}.json"
     )
     with full_path.open("w") as f:
-        json.dump(results, f, indent=2)
+        json.dump({
+            "protocol_revision": 2 if artifact_suffix == "_v2" else None,
+            "dataset_key": dataset_key,
+            "results": results,
+        }, f, indent=2)
     print(f"Saved full evaluation: {full_path}")
     return results
 

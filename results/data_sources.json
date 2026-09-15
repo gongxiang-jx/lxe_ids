@@ -1,0 +1,68 @@
+{
+  "schema": "monet_public_data_sources_v1",
+  "datasets": {
+    "TON-IoT": {
+      "repository": "UNSW Canberra",
+      "url": "https://research.unsw.edu.au/projects/toniot-datasets"
+    },
+    "UNSW-NB15": {
+      "repository": "UNSW Canberra",
+      "url": "https://research.unsw.edu.au/projects/unsw-nb15-dataset"
+    },
+    "Edge-IIoTset": {
+      "repository": "Kaggle creator dataset record",
+      "url": "https://www.kaggle.com/datasets/mohamedamineferrag/edgeiiotset-cyber-security-dataset-of-iot-iiot"
+    }
+  },
+  "raw_data_in_release": false,
+  "split_roles": {
+    "train": "Construction, fitting, and training-owned feature evidence.",
+    "val_select": "Interface admission, route/budget selection, and validation-owned threshold.",
+    "val_calib": "Post-freeze probability-calibration selection and fitting.",
+    "test": "Terminal measurement after upstream decisions are frozen.",
+    "preprocess_metadata": "Train-fitted preprocessing and split-construction metadata."
+  },
+  "split_row_counts": {
+    "main": {
+      "train": 114283,
+      "val_select": 28571,
+      "val_calib": 19048,
+      "test": 28572
+    },
+    "aux": {
+      "train": 123770,
+      "val_select": 30942,
+      "val_calib": 20629,
+      "test": 82332
+    },
+    "edge": {
+      "train": 94191,
+      "val_select": 23548,
+      "val_calib": 15699,
+      "test": 23548
+    }
+  },
+  "expected_split_hashes": {
+    "main": {
+      "data/splits/main_train.csv": "4c8e7e788af57b8614758c413660c23cd4fc4437c313aa67809976902962ae4e",
+      "data/splits/main_val_select.csv": "08c4b12adc868b78e8e56a2aaab0037aeac13a2163835ec68800e2075bcaf46d",
+      "data/splits/main_val_calib.csv": "40718859758e6261a0db1fd615cc7daabf00acaf61f544879503e47e76bf973a",
+      "data/splits/main_test.csv": "925fee5f593741cbc28a85750124d9cddcc1d1c26d2fa7e34f064fb34449fa40",
+      "data/splits/main_preprocess_metadata.json": "3e5b39d810a42560d61fcdd1ee8fef9b5a3d5c5a2b2d98cb27eb90b1cd1a2b9c"
+    },
+    "aux": {
+      "data/splits/aux_train.csv": "ea342b9ddd653f767ba19e7b09968e6f2518480ae5c4145586eb8d4458d71da7",
+      "data/splits/aux_val_select.csv": "8dab1c9f9a0de94efa6afd2de8df5a3b602b3ed74b58514f0ecca6270427a8f8",
+      "data/splits/aux_val_calib.csv": "2d5e7c5ba069b75c52e2dd2e7f646af36d04ac2bfd5bcfada2728f5dc6d9cb77",
+      "data/splits/aux_test.csv": "f11cce02f92d3e529ae4964be942a393d2272a73a41509d4deae1fa74f2fb456",
+      "data/splits/aux_preprocess_metadata.json": "79ecf2b740b44d5cd2dffa0e6e72ad9ec501d67b84387aebc0ab489896b5e1b2"
+    },
+    "edge": {
+      "data/splits/edge_train.csv": "a0f505cb126ab76e19e73a6a8d60c45fc6b4a2ea14cbf8199552277d1ae7b85f",
+      "data/splits/edge_val_calib.csv": "a7f80cfec004aec091b771a946048732105bc7e9cfc861a7087941a888ef4482",
+      "data/splits/edge_test.csv": "af9153a4b5b4f531f34f209c5d53b9f22aeacc22bbc6b4f202ff3f1127d10841",
+      "data/splits/edge_val_select.csv": "638c6f12e3b2db47927cb334e76347ef1bda36a94ea5ccf9a8e03284cc1b2bc7",
+      "data/splits/edge_preprocess_metadata.json": "68dad72689564aeaccb362960b798dcf6db0728e978fb874eb843f63ea92d94a"
+    }
+  }
+}

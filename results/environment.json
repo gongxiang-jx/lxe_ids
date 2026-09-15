@@ -1,0 +1,24 @@
+{
+  "schema": "monet_public_environment_v1",
+  "executed_environment": {
+    "python": "3.12.2 (tags/v3.12.2:6abddd9, Feb  6 2024, 21:26:36) [MSC v.1937 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "packages": {
+      "numpy": "2.1.2",
+      "pandas": "2.2.3",
+      "scikit-learn": "1.5.2",
+      "lightgbm": "4.6.0",
+      "threadpoolctl": "3.6.0"
+    }
+  },
+  "dependencies": {
+    "python": "3.12.2",
+    "lightgbm": "4.6.0",
+    "scikit-learn": "1.5.2",
+    "numpy": "2.1.2",
+    "pandas": "required by experiment runners",
+    "scipy": "required by statistical checks",
+    "matplotlib": "required only to regenerate figures",
+    "joblib": "required to serialize/load fitted models"
+  }
+}

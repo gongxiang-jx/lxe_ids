@@ -1,50 +1,15 @@
 __pycache__/
 *.pyc
-.ipynb_checkpoints/
-
-outputs/models/
-outputs/logs/
-outputs/reports/
-
-data/raw/
-data/processed/
-data/splits/
+*.pyo
+.pytest_cache/
+.matplotlib-cache/
 
 .venv/
 venv/
 
-.DS_Store
+build/
+data/
+outputs/
 
-# 开发缓存
-.pytest_cache/
-.hypothesis/
-tmp/
-pytest-cache-files-*/
-
-# 内部审阅与验收产物（不属于代码发布内容）
-revision_report.md
-teacher_review*.md
-audit_report.md
-review_response_matrix.md
-edge_iiotset_preprocess_final_report.md
-paper/
-outputs/race_ids/
-outputs/revision/
-scripts/race_ids/
-
-# LaTeX 构建产物
-paper/*.aux
-paper/*.log
-paper/*.out
-paper/*.bbl
-paper/*.blg
-paper/*.pdf
-paper/*_buildcheck.*
-paper/_*.log
-paper/.verification_report.json
-scripts/revision_experiments/run_tau_sensitivity_full_rerun_aux_edge.py
-check_citations.py
-
-# 本地补充实验过程文件
-outputs/final_comparison_round4/
-outputs/shift_calibration_round3/
+*.joblib
+*.npz

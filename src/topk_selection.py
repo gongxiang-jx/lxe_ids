@@ -38,18 +38,28 @@ ALPHA_SWEEP = config.ALPHA_SWEEP
 K_CANDIDATES = config.K_CANDIDATES
 
 
-def load_shap_ranking(dataset_key: str = "main") -> list[str]:
-    path = config.OUTPUT_TABLE_DIR / f"{dataset_key}_shap_ranking.json"
-    data = json.loads(path.read_text())
+def load_shap_ranking(
+    dataset_key: str = "main",
+    artifact_suffix: str = "",
+    output_dir: Path | None = None,
+) -> list[str]:
+    output_dir = output_dir or config.OUTPUT_TABLE_DIR
+    path = output_dir / f"{dataset_key}_shap_ranking{artifact_suffix}.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
     return data["ranked_features"]
 
 
-def load_preliminary_best_params(dataset_key: str = "main") -> dict:
+def load_preliminary_best_params(
+    dataset_key: str = "main",
+    artifact_suffix: str = "",
+    output_dir: Path | None = None,
+) -> dict:
+    output_dir = output_dir or config.OUTPUT_TABLE_DIR
     path = (
-        config.OUTPUT_TABLE_DIR
-        / f"{dataset_key}_preliminary_lgbm_summary.json"
+        output_dir
+        / f"{dataset_key}_preliminary_lgbm_summary{artifact_suffix}.json"
     )
-    summary = json.loads(path.read_text())
+    summary = json.loads(path.read_text(encoding="utf-8"))
     return summary["best_params"]
 
 
@@ -105,22 +115,48 @@ def compute_score_curve(
     latency_values: list[float],
     alpha: float = ALPHA_DEFAULT,
     eps: float = SCORE_EPS,
-    f1_diff_threshold: float = 1e-3,
 ) -> dict:
+    """Compute the paper-defined normalized validation score for every k."""
+    if not k_values:
+        raise ValueError("k_values must not be empty")
+    if len(k_values) != len(f1_values) or len(k_values) != len(latency_values):
+        raise ValueError(
+            "k_values, f1_values, and latency_values must have equal length"
+        )
+    if not np.isfinite(alpha) or not 0.0 <= alpha <= 1.0:
+        raise ValueError("alpha must be finite and in [0, 1]")
+    if not np.isfinite(eps) or eps <= 0.0:
+        raise ValueError("eps must be a finite positive number")
+    if any(
+        not isinstance(k, (int, np.integer))
+        or isinstance(k, (bool, np.bool_))
+        or int(k) <= 0
+        for k in k_values
+    ):
+        raise ValueError("k_values must contain positive integers")
+    if len(set(int(k) for k in k_values)) != len(k_values):
+        raise ValueError("k_values must not contain duplicates")
+
     f1_arr = np.asarray(f1_values, dtype=float)
     l_arr = np.asarray(latency_values, dtype=float)
-    f1_range = f1_arr.max() - f1_arr.min()
+    if not np.all(np.isfinite(f1_arr)) or not np.all(np.isfinite(l_arr)):
+        raise ValueError("F1 and latency values must all be finite")
+    if np.any((f1_arr < 0.0) | (f1_arr > 1.0)):
+        raise ValueError("F1 values must be in [0, 1]")
+    if np.any(l_arr < 0.0):
+        raise ValueError("latency values must be non-negative")
 
-    if f1_range < f1_diff_threshold:
-        score_mode = "latency_only"
-        f1_norm = np.zeros_like(f1_arr)
-        l_norm = (l_arr - l_arr.min()) / (l_arr.max() - l_arr.min() + eps)
-        scores = -l_norm
+    f1_range = f1_arr.max() - f1_arr.min()
+    latency_range = l_arr.max() - l_arr.min()
+    f1_norm = (f1_arr - f1_arr.min()) / (f1_range + eps)
+
+    if latency_range <= eps:
+        score_mode = "f1_only"
+        l_norm = np.zeros_like(l_arr)
     else:
         score_mode = "balanced_score"
-        f1_norm = (f1_arr - f1_arr.min()) / (f1_range + eps)
-        l_norm = (l_arr - l_arr.min()) / (l_arr.max() - l_arr.min() + eps)
-        scores = alpha * f1_norm - (1 - alpha) * l_norm
+        l_norm = (l_arr - l_arr.min()) / (latency_range + eps)
+    scores = alpha * f1_norm - (1 - alpha) * l_norm
 
     return {
         "alpha": alpha,
@@ -200,7 +236,10 @@ def plot_figure5(
 def run_topk_selection(
     dataset_key: str = "main",
     output_dir: Path | None = None,
+    artifact_suffix: str = "_v2",
 ) -> dict:
+    if artifact_suffix and not artifact_suffix.startswith("_"):
+        raise ValueError("artifact_suffix must be empty or start with '_'")
     output_dir = output_dir or config.OUTPUT_TABLE_DIR
     output_dir.mkdir(parents=True, exist_ok=True)
 
@@ -211,12 +250,14 @@ def run_topk_selection(
     val_df = pd.read_csv(
         config.SPLIT_DIR / f"{dataset_key}_val_select.csv"
     )
-    X_train_full = train_df.iloc[:, :-1]
-    y_train = train_df["label"]
-    X_val_full = val_df.iloc[:, :-1]
-    y_val = val_df["label"]
+    X_train_full = train_df.drop(columns=[config.LABEL_COL])
+    y_train = train_df[config.LABEL_COL]
+    X_val_full = val_df.drop(columns=[config.LABEL_COL])
+    y_val = val_df[config.LABEL_COL]
 
-    ranked_features = load_shap_ranking(dataset_key)
+    ranked_features = load_shap_ranking(
+        dataset_key, artifact_suffix=artifact_suffix, output_dir=output_dir,
+    )
     r_star = len(ranked_features)
     print(f"r* = {r_star}, SHAP ranked features: {ranked_features}")
 
@@ -225,7 +266,9 @@ def run_topk_selection(
         k_eff = sorted(set(k_eff + [r_star]))
     print(f"K_eff (K intersect k<=r*): {k_eff}")
 
-    base_params = load_preliminary_best_params(dataset_key)
+    base_params = load_preliminary_best_params(
+        dataset_key, artifact_suffix=artifact_suffix, output_dir=output_dir,
+    )
     print(f"Using preliminary best_params (fixed): {base_params}")
 
     per_k_results = []
@@ -242,7 +285,8 @@ def run_topk_selection(
         eval_result = evaluate_topk(model, X_va, y_val)
 
         model_path = (
-            config.MODEL_DIR / f"topk_lgbm_{dataset_key}_k{k}.joblib"
+            config.MODEL_DIR
+            / f"topk_lgbm_{dataset_key}_k{k}{artifact_suffix}.joblib"
         )
         model_path.parent.mkdir(parents=True, exist_ok=True)
         joblib.dump(model, model_path)
@@ -301,7 +345,9 @@ def run_topk_selection(
         })
 
     table3_df = pd.DataFrame(table3_rows)
-    table3_path = output_dir / f"{dataset_key}_topk_selection_table3.csv"
+    table3_path = (
+        output_dir / f"{dataset_key}_topk_selection_table3{artifact_suffix}.csv"
+    )
     table3_df.to_csv(table3_path, index=False, float_format="%.6f")
     print(f"\nSaved Table 3: {table3_path}")
 
@@ -320,14 +366,18 @@ def run_topk_selection(
         "selected_features_at_k_star":
             ranked_features[:score_default["k_star"]],
     }
-    full_path = output_dir / f"{dataset_key}_topk_selection_full.json"
+    if artifact_suffix == "_v2":
+        full_result["protocol_revision"] = 2
+    full_path = (
+        output_dir / f"{dataset_key}_topk_selection_full{artifact_suffix}.json"
+    )
     with full_path.open("w") as f:
         json.dump(full_result, f, indent=2)
     print(f"Saved full result: {full_path}")
 
     fig5_path = (
         config.OUTPUT_FIGURE_DIR
-        / f"figure5_topk_selection_{dataset_key}.png"
+        / f"figure5_topk_selection_{dataset_key}{artifact_suffix}.png"
     )
     plot_figure5(
         per_k_results, score_default, score_sweep,

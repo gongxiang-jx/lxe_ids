@@ -1,4 +1,0 @@
-split_source,n_rows,n_columns,original_columns,label_col_exists,category_col,category_col_exists,duplicate_rows,candidate_feature_count,model_input_feature_count,numeric_input_feature_count,categorical_input_feature_count,high_cardinality_excluded_count,label_category_consistency_verified
-all,257673,46,45,True,attack_cat,True,0,42,42,39,3,0,
-train,175341,46,45,True,attack_cat,True,0,42,42,39,3,0,
-test,82332,46,45,True,attack_cat,True,0,42,42,39,3,0,

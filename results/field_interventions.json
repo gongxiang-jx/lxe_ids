@@ -1,0 +1,200 @@
+{
+  "schema": "monet_public_field_interventions_v1",
+  "source_record": {
+    "name": "field_interventions_v1_20260827.json",
+    "sha256": "51eb760de8fcfe29c32538d783bdc5f82dfc6a5daa90b2258e71ecbfd306b130"
+  },
+  "runner": {
+    "path": "scripts/research/run_selector_paper_algorithm_field_interventions_v1.py",
+    "sha256": "298037add766c8973024d1a6dc98f9ca219cdab35a8e1b26a996b13dd2aec6e8"
+  },
+  "final_evaluation_sha256": "ef4741a05629e3a47d370922e33ed16a8970e3d1f28841540a841680a24677f7",
+  "interventions": {
+    "main": {
+      "remove_selected_ports": {
+        "features": [
+          "proto",
+          "src_ip_bytes",
+          "dst_ip_bytes",
+          "src_pkts",
+          "service",
+          "duration",
+          "dns_qtype",
+          "src_bytes",
+          "dst_bytes",
+          "dns_rejected",
+          "conn_state",
+          "dns_RA",
+          "dns_AA"
+        ],
+        "k": 13,
+        "metrics": {
+          "accuracy": 0.9972000559988801,
+          "precision_attack": 0.9983378256963162,
+          "recall_attack": 0.9980688044552232,
+          "f1_attack": 0.9982032969500966,
+          "macro_f1": 0.9959315739782977,
+          "mcc": 0.991863333173848,
+          "roc_auc": 0.9998091153386914,
+          "pr_auc": 0.9999241453486141
+        },
+        "confusion_matrix": {
+          "tn": 6269,
+          "fp": 37,
+          "fn": 43,
+          "tp": 22223
+        },
+        "input_hashes": {
+          "data/splits/main_train.csv": "4c8e7e788af57b8614758c413660c23cd4fc4437c313aa67809976902962ae4e",
+          "data/splits/main_test.csv": "925fee5f593741cbc28a85750124d9cddcc1d1c26d2fa7e34f064fb34449fa40"
+        },
+        "fit_contract": "refit on train with frozen final-model hyperparameters; no feature reselection or retuning"
+      }
+    },
+    "aux": {
+      "remove_sttl": {
+        "features": [
+          "sbytes",
+          "smean",
+          "ct_state_ttl",
+          "synack",
+          "dload",
+          "dmean",
+          "dur",
+          "dbytes",
+          "sload",
+          "sinpkt",
+          "rate",
+          "sjit",
+          "tcprtt",
+          "dpkts",
+          "dinpkt",
+          "dttl",
+          "ackdat"
+        ],
+        "k": 17,
+        "metrics": {
+          "accuracy": 0.8989335859690035,
+          "precision_attack": 0.8787841571998772,
+          "recall_attack": 0.9470793258625254,
+          "f1_attack": 0.9116544746090225,
+          "macro_f1": 0.896793793769741,
+          "mcc": 0.7970107976767214,
+          "roc_auc": 0.9794793305725209,
+          "pr_auc": 0.9850367932143309
+        },
+        "confusion_matrix": {
+          "tn": 31078,
+          "fp": 5922,
+          "fn": 2399,
+          "tp": 42933
+        },
+        "input_hashes": {
+          "data/splits/aux_train.csv": "ea342b9ddd653f767ba19e7b09968e6f2518480ae5c4145586eb8d4458d71da7",
+          "data/splits/aux_test.csv": "f11cce02f92d3e529ae4964be942a393d2272a73a41509d4deae1fa74f2fb456"
+        },
+        "fit_contract": "refit on train with frozen final-model hyperparameters; no feature reselection or retuning"
+      },
+      "remove_sttl_and_ct_state_ttl": {
+        "features": [
+          "sbytes",
+          "smean",
+          "synack",
+          "dload",
+          "dmean",
+          "dur",
+          "dbytes",
+          "sload",
+          "sinpkt",
+          "rate",
+          "sjit",
+          "tcprtt",
+          "dpkts",
+          "dinpkt",
+          "dttl",
+          "ackdat"
+        ],
+        "k": 16,
+        "metrics": {
+          "accuracy": 0.9004275372880532,
+          "precision_attack": 0.8815346046358704,
+          "recall_attack": 0.946329303803053,
+          "f1_attack": 0.9127835227030937,
+          "macro_f1": 0.8983881387783879,
+          "mcc": 0.7998393659901255,
+          "roc_auc": 0.9793480066583835,
+          "pr_auc": 0.9848003143093298
+        },
+        "confusion_matrix": {
+          "tn": 31235,
+          "fp": 5765,
+          "fn": 2433,
+          "tp": 42899
+        },
+        "input_hashes": {
+          "data/splits/aux_train.csv": "ea342b9ddd653f767ba19e7b09968e6f2518480ae5c4145586eb8d4458d71da7",
+          "data/splits/aux_test.csv": "f11cce02f92d3e529ae4964be942a393d2272a73a41509d4deae1fa74f2fb456"
+        },
+        "fit_contract": "refit on train with frozen final-model hyperparameters; no feature reselection or retuning"
+      }
+    },
+    "edge": {
+      "single_mqtt_protoname": {
+        "features": [
+          "mqtt.protoname"
+        ],
+        "k": 1,
+        "metrics": {
+          "accuracy": 1.0,
+          "precision_attack": 1.0,
+          "recall_attack": 1.0,
+          "f1_attack": 1.0,
+          "macro_f1": 1.0,
+          "mcc": 1.0,
+          "roc_auc": 1.0,
+          "pr_auc": 1.0
+        },
+        "confusion_matrix": {
+          "tn": 3645,
+          "fp": 0,
+          "fn": 0,
+          "tp": 19903
+        },
+        "input_hashes": {
+          "data/splits/edge_train.csv": "a0f505cb126ab76e19e73a6a8d60c45fc6b4a2ea14cbf8199552277d1ae7b85f",
+          "data/splits/edge_test.csv": "af9153a4b5b4f531f34f209c5d53b9f22aeacc22bbc6b4f202ff3f1127d10841"
+        },
+        "fit_contract": "refit on train with frozen final-model hyperparameters; no feature reselection or retuning"
+      },
+      "remove_selected_mqtt_trio": {
+        "features": [
+          "tcp.flags",
+          "tcp.ack_raw"
+        ],
+        "k": 2,
+        "metrics": {
+          "accuracy": 0.6998046543230848,
+          "precision_attack": 0.9703166226912929,
+          "recall_attack": 0.6651761041049088,
+          "f1_attack": 0.789280710644767,
+          "macro_f1": 0.633772394587274,
+          "mcc": 0.40596872527371175,
+          "roc_auc": 0.8685482132926312,
+          "pr_auc": 0.9728642216411438
+        },
+        "confusion_matrix": {
+          "tn": 3240,
+          "fp": 405,
+          "fn": 6664,
+          "tp": 13239
+        },
+        "input_hashes": {
+          "data/splits/edge_train.csv": "a0f505cb126ab76e19e73a6a8d60c45fc6b4a2ea14cbf8199552277d1ae7b85f",
+          "data/splits/edge_test.csv": "af9153a4b5b4f531f34f209c5d53b9f22aeacc22bbc6b4f202ff3f1127d10841"
+        },
+        "fit_contract": "refit on train with frozen final-model hyperparameters; no feature reselection or retuning"
+      }
+    }
+  },
+  "interpretation_boundary": "Fixed-parameter subspace refits measure predictive dependence within the recorded selected interface. They do not identify protocol causality or the internal field use of the canonical model."
+}

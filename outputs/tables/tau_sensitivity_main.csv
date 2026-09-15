@@ -1,5 +1,0 @@
-tau,m_star,r_star,k_star,score_mode,test_macro_f1,test_mcc
-0.700000,18,4,4,latency_only,0.993908,0.987824
-0.800000,18,7,7,balanced_score,0.996135,0.992270
-0.900000,18,10,10,balanced_score,0.997151,0.994302
-0.950000,18,16,16,balanced_score,0.997660,0.995320

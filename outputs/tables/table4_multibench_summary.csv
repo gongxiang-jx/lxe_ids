@@ -1,4 +1,0 @@
-Dataset,Role,Original_features,m_star,r_star,k_star,Test_Macro_F1,Test_Recall_attack,Test_PR_AUC,Test_ROC_AUC,Test_MCC,ECE_before,ECE_after,Brier_before,Brier_after,Latency_ms_mean,Latency_ms_std,Model_size_MB,Feature_reduction_ratio
-TON-IoT,primary experimental IoT dataset,35,18,10,10,0.997151,0.998787,0.999993,0.999975,0.994302,0.001462,0.000636,0.001686,0.001523,1.969900,0.379871,1.495100,0.714300
-UNSW-NB15,auxiliary general NIDS benchmark,42,18,15,10,0.899638,0.947521,0.985048,0.979576,0.802356,0.048385,0.086319,0.064250,0.082817,0.838911,0.009027,0.881600,0.761900
-Edge-IIoTset,secondary IoT/IIoT validation dataset,45,12,7,7,1.000000,1.000000,1.000000,1.000000,1.000000,0.000000,0.000000,0.000000,0.000000,2.042144,0.191850,0.135700,0.844400

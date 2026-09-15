@@ -1,0 +1,187 @@
+{
+  "schema": "monet_public_calibration_v1",
+  "source_record": {
+    "name": "calibration_v1_20260827.json",
+    "sha256": "5aceec05215d094c7f79a37ce31daacf08f1fcb75f48809491a5de7e83dafa7c"
+  },
+  "runner": {
+    "path": "scripts/research/run_selector_paper_algorithm_calibration_v1.py",
+    "sha256": "9c07da4daed790b086e7a9ba33a94446779b78141e6a3bdf4640f1fae6bf8719"
+  },
+  "final_evaluation_sha256": "ef4741a05629e3a47d370922e33ed16a8970e3d1f28841540a841680a24677f7",
+  "datasets": {
+    "main": {
+      "dataset_key": "main",
+      "selected_route": "typed",
+      "k_star": 15,
+      "selected_features": [
+        "proto",
+        "dst_port",
+        "src_ip_bytes",
+        "dst_ip_bytes",
+        "src_pkts",
+        "service",
+        "duration",
+        "src_port",
+        "dns_qtype",
+        "src_bytes",
+        "dst_bytes",
+        "dns_rejected",
+        "conn_state",
+        "dns_RA",
+        "dns_AA"
+      ],
+      "model_path": "outputs/research/selector_paper_algorithm_downstream_v1_20260827/models/final_lgbm_main_paper_algorithm_v1_20260827.joblib",
+      "model_sha256": "26bf623e3ce684be19061500efa61722fa3c6265b027a87c4382c5139d1d4c68",
+      "method": "isotonic",
+      "selection": {
+        "selected_method": "isotonic",
+        "oof_results": {
+          "platt": {
+            "oof_ece": 0.0019936216229950606,
+            "oof_brier": 0.001274505052191314,
+            "n_folds": 3
+          },
+          "isotonic": {
+            "oof_ece": 0.00031789502111263465,
+            "oof_brier": 0.0010844780352125935,
+            "n_folds": 3
+          }
+        },
+        "n_folds": 3
+      },
+      "test_metrics": {
+        "ece_before": 0.001330512142732561,
+        "ece_after": 0.0008122220276460293,
+        "ece_improvement": 0.0005182901150865318,
+        "brier_before": 0.0014928392340188715,
+        "brier_after": 0.0014085145751266005,
+        "brier_improvement": 8.432465889227103e-05,
+        "n_test_samples": 28572
+      },
+      "val_calib_size": 19048,
+      "calibrator_path": "outputs/research/selector_paper_algorithm_downstream_v1_20260827/calibrators/calibrator_main_isotonic_paper_algorithm_v1_20260827.joblib",
+      "calibrator_sha256": "5d91c6275a4ae8ffc136d48f8b295586e445a2d88c3477657ea60f9938b1b3a6",
+      "figure_png_path": "outputs/research/selector_paper_algorithm_downstream_v1_20260827/figures/reliability_main_paper_algorithm_v1_20260827.png",
+      "figure_pdf_expected_path": "outputs/research/selector_paper_algorithm_downstream_v1_20260827/figures/reliability_main_paper_algorithm_v1_20260827.pdf",
+      "input_hashes": {
+        "data/splits/main_val_calib.csv": "40718859758e6261a0db1fd615cc7daabf00acaf61f544879503e47e76bf973a",
+        "data/splits/main_test.csv": "925fee5f593741cbc28a85750124d9cddcc1d1c26d2fa7e34f064fb34449fa40"
+      },
+      "test_used_for_method_selection_or_fitting": false
+    },
+    "aux": {
+      "dataset_key": "aux",
+      "selected_route": "mi",
+      "k_star": 18,
+      "selected_features": [
+        "sttl",
+        "sbytes",
+        "smean",
+        "ct_state_ttl",
+        "synack",
+        "dload",
+        "dmean",
+        "dur",
+        "dbytes",
+        "sload",
+        "sinpkt",
+        "rate",
+        "sjit",
+        "tcprtt",
+        "dpkts",
+        "dinpkt",
+        "dttl",
+        "ackdat"
+      ],
+      "model_path": "outputs/research/selector_paper_algorithm_downstream_v1_20260827/models/final_lgbm_aux_paper_algorithm_v1_20260827.joblib",
+      "model_sha256": "72ccedbe489355f0dfc041159545773c5a8042218908459ebb6b335eb08f5741",
+      "method": "isotonic",
+      "selection": {
+        "selected_method": "isotonic",
+        "oof_results": {
+          "platt": {
+            "oof_ece": 0.021060324372767045,
+            "oof_brier": 0.037464199126168156,
+            "n_folds": 3
+          },
+          "isotonic": {
+            "oof_ece": 0.003060294254120908,
+            "oof_brier": 0.035251284725684714,
+            "n_folds": 3
+          }
+        },
+        "n_folds": 3
+      },
+      "test_metrics": {
+        "ece_before": 0.04892432588791052,
+        "ece_after": 0.08652788910039466,
+        "ece_improvement": -0.03760356321248414,
+        "brier_before": 0.06376224131070878,
+        "brier_after": 0.08268695337021234,
+        "brier_improvement": -0.018924712059503565,
+        "n_test_samples": 82332
+      },
+      "val_calib_size": 20629,
+      "calibrator_path": "outputs/research/selector_paper_algorithm_downstream_v1_20260827/calibrators/calibrator_aux_isotonic_paper_algorithm_v1_20260827.joblib",
+      "calibrator_sha256": "f0d79143cfa664a613f10054f3ecb13218fc8cafaccee05c1d5424c8610932cc",
+      "figure_png_path": "outputs/research/selector_paper_algorithm_downstream_v1_20260827/figures/reliability_aux_paper_algorithm_v1_20260827.png",
+      "figure_pdf_expected_path": "outputs/research/selector_paper_algorithm_downstream_v1_20260827/figures/reliability_aux_paper_algorithm_v1_20260827.pdf",
+      "input_hashes": {
+        "data/splits/aux_val_calib.csv": "2d5e7c5ba069b75c52e2dd2e7f646af36d04ac2bfd5bcfada2728f5dc6d9cb77",
+        "data/splits/aux_test.csv": "f11cce02f92d3e529ae4964be942a393d2272a73a41509d4deae1fa74f2fb456"
+      },
+      "test_used_for_method_selection_or_fitting": false
+    },
+    "edge": {
+      "dataset_key": "edge",
+      "selected_route": "mi",
+      "k_star": 5,
+      "selected_features": [
+        "mqtt.protoname",
+        "mqtt.conack.flags",
+        "mqtt.topic",
+        "tcp.flags",
+        "tcp.ack_raw"
+      ],
+      "model_path": "outputs/research/selector_paper_algorithm_downstream_v1_20260827/models/final_lgbm_edge_paper_algorithm_v1_20260827.joblib",
+      "model_sha256": "f100321b6d10079720087eb2a6a545be839e6d473893f4476d5d197840dd5059",
+      "method": "isotonic",
+      "selection": {
+        "selected_method": "isotonic",
+        "oof_results": {
+          "platt": {
+            "oof_ece": 0.002200852783036538,
+            "oof_brier": 9.500269362267262e-06,
+            "n_folds": 3
+          },
+          "isotonic": {
+            "oof_ece": 2.787177398951811e-19,
+            "oof_brier": 2.651205433979163e-35,
+            "n_folds": 3
+          }
+        },
+        "n_folds": 3
+      },
+      "test_metrics": {
+        "ece_before": 1.0368204261133347e-08,
+        "ece_after": 2.342890567718028e-19,
+        "ece_improvement": 1.0368204260899058e-08,
+        "brier_before": 1.5568082404782967e-16,
+        "brier_after": 2.2285893027699417e-35,
+        "brier_improvement": 1.5568082404782967e-16,
+        "n_test_samples": 23548
+      },
+      "val_calib_size": 15699,
+      "calibrator_path": "outputs/research/selector_paper_algorithm_downstream_v1_20260827/calibrators/calibrator_edge_isotonic_paper_algorithm_v1_20260827.joblib",
+      "calibrator_sha256": "28021d0c68565e3238331a2cc59d267301df5de6ae41acce00c1a84caae6b553",
+      "figure_png_path": "outputs/research/selector_paper_algorithm_downstream_v1_20260827/figures/reliability_edge_paper_algorithm_v1_20260827.png",
+      "figure_pdf_expected_path": "outputs/research/selector_paper_algorithm_downstream_v1_20260827/figures/reliability_edge_paper_algorithm_v1_20260827.pdf",
+      "input_hashes": {
+        "data/splits/edge_val_calib.csv": "a7f80cfec004aec091b771a946048732105bc7e9cfc861a7087941a888ef4482",
+        "data/splits/edge_test.csv": "af9153a4b5b4f531f34f209c5d53b9f22aeacc22bbc6b4f202ff3f1127d10841"
+      },
+      "test_used_for_method_selection_or_fitting": false
+    }
+  }
+}

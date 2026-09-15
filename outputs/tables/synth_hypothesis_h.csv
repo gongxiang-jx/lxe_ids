@@ -1,6 +1,0 @@
-n_cat_groups,categorical_pair_fraction,n_seeds,forced_pearson_kept_mean,forced_pearson_kept_std,type_aware_kept_mean,type_aware_kept_std,groups_covered_type_aware_mean,groups_covered_type_aware_std,groups_covered_forced_pearson_mean,groups_covered_forced_pearson_std,selection_divergence_mean,selection_divergence_std,macro_f1_type_aware_mean,macro_f1_type_aware_std,macro_f1_forced_pearson_mean,macro_f1_forced_pearson_std,macro_f1_gap_mean,macro_f1_gap_std
-0,0.0,5,8.0,0.0,8.0,0.0,8.0,0.0,8.0,0.0,0.0,0.0,0.7811,0.0091,0.7811,0.0091,0.0,0.0
-2,0.45,5,10.0,0.0,8.0,0.0,8.0,0.0,7.0,0.0,0.2222,0.0,0.7821,0.0072,0.7638,0.011,0.0184,0.0126
-4,0.7667,5,12.0,0.0,8.0,0.0,8.0,0.0,6.0,0.0,0.4,0.0,0.7852,0.0077,0.7511,0.0128,0.0342,0.0078
-6,0.95,5,14.0,0.0,8.0,0.0,8.0,0.0,4.8,0.4,0.5697,0.0485,0.7866,0.0054,0.7239,0.0192,0.0627,0.0191
-8,1.0,5,16.0,0.0,8.0,0.0,8.0,0.0,4.0,0.0,0.6667,0.0,0.7841,0.0097,0.7,0.0034,0.0842,0.0088

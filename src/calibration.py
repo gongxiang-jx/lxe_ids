@@ -29,6 +29,7 @@ import config
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from final_model import load_top_k_star_features
+from artifact_validation import validate_model_feature_contract
 
 N_ECE_BINS = 10
 ECE_STRATEGY = "uniform"
@@ -40,8 +41,31 @@ def compute_ece(
     n_bins: int = N_ECE_BINS,
     strategy: str = ECE_STRATEGY,
 ) -> float:
-    y_true = np.asarray(y_true, dtype=int)
+    y_true_raw = np.asarray(y_true)
     y_proba = np.asarray(y_proba, dtype=float)
+    if y_true_raw.ndim != 1 or y_proba.ndim != 1:
+        raise ValueError("y_true and y_proba must be one-dimensional")
+    if len(y_true_raw) == 0 or len(y_true_raw) != len(y_proba):
+        raise ValueError("y_true and y_proba must have the same non-zero length")
+    if (
+        not isinstance(n_bins, (int, np.integer))
+        or isinstance(n_bins, (bool, np.bool_))
+        or n_bins < 1
+    ):
+        raise ValueError("n_bins must be a positive integer")
+    try:
+        y_true_float = y_true_raw.astype(float)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("y_true must contain only binary labels 0 and 1") from exc
+    if not np.all(np.isfinite(y_true_float)) or not np.all(
+        np.isin(y_true_float, [0.0, 1.0])
+    ):
+        raise ValueError("y_true must contain only binary labels 0 and 1")
+    if not np.all(np.isfinite(y_proba)):
+        raise ValueError("y_proba must contain only finite values")
+    if np.any((y_proba < 0.0) | (y_proba > 1.0)):
+        raise ValueError("y_proba must be in [0, 1]")
+    y_true = y_true_float.astype(int)
 
     if strategy == "uniform":
         bin_edges = np.linspace(0, 1, n_bins + 1)
@@ -159,7 +183,20 @@ def prior_correct_binary(
     eps: float = 1e-6,
 ) -> np.ndarray:
     """对二分类攻击概率执行贝叶斯先验偏移修正。"""
-    p = np.clip(np.asarray(proba, dtype=float), eps, 1.0 - eps)
+    if not np.isfinite(eps) or not 0.0 < eps < 0.5:
+        raise ValueError("eps must be finite and in (0, 0.5)")
+    p_raw = np.asarray(proba, dtype=float)
+    if p_raw.ndim != 1 or len(p_raw) == 0:
+        raise ValueError("proba must be a non-empty one-dimensional array")
+    if not np.all(np.isfinite(p_raw)) or np.any(
+        (p_raw < 0.0) | (p_raw > 1.0)
+    ):
+        raise ValueError("proba must contain finite values in [0, 1]")
+    if not np.isfinite(pi_source) or not 0.0 < pi_source < 1.0:
+        raise ValueError("pi_source must be finite and in (0, 1)")
+    if not np.isfinite(pi_target) or not 0.0 < pi_target < 1.0:
+        raise ValueError("pi_target must be finite and in (0, 1)")
+    p = np.clip(p_raw, eps, 1.0 - eps)
     pi_s = float(np.clip(pi_source, eps, 1.0 - eps))
     pi_t = float(np.clip(pi_target, eps, 1.0 - eps))
     odds = p / (1.0 - p)
@@ -392,18 +429,29 @@ def plot_reliability_diagram(
 def run_calibration(
     dataset_key: str = "main",
     output_dir: Path | None = None,
+    artifact_suffix: str = "_v2",
 ) -> dict:
+    if artifact_suffix and not artifact_suffix.startswith("_"):
+        raise ValueError("artifact_suffix must be empty or start with '_'")
     output_dir = output_dir or config.OUTPUT_TABLE_DIR
     output_dir.mkdir(parents=True, exist_ok=True)
 
     print(f"\n[calibration] Probability Calibration: {dataset_key}")
     print("=" * 60)
 
-    model_path = config.MODEL_DIR / f"final_lgbm_{dataset_key}.joblib"
+    model_path = (
+        config.MODEL_DIR / f"final_lgbm_{dataset_key}{artifact_suffix}.joblib"
+    )
     final_model = joblib.load(model_path)
     print(f"Loaded Final LightGBM: {model_path}")
 
-    k_star, top_features = load_top_k_star_features(dataset_key)
+    k_star, top_features = load_top_k_star_features(
+        dataset_key,
+        validate_current=True,
+        artifact_suffix=artifact_suffix,
+        output_dir=output_dir,
+    )
+    validate_model_feature_contract(final_model, top_features)
     val_df = pd.read_csv(
         config.SPLIT_DIR / f"{dataset_key}_val_calib.csv"
     )
@@ -447,7 +495,8 @@ def run_calibration(
     calibrator = fit_final_calibrator(method, raw_calib, y_calib)
 
     calibrator_path = (
-        config.MODEL_DIR / f"calibrator_{dataset_key}_{method}.joblib"
+        config.MODEL_DIR
+        / f"calibrator_{dataset_key}_{method}{artifact_suffix}.joblib"
     )
     joblib.dump(calibrator, calibrator_path)
     print(f"  Saved: {calibrator_path}")
@@ -476,7 +525,7 @@ def run_calibration(
 
     fig4_path = (
         config.OUTPUT_FIGURE_DIR
-        / f"figure4_reliability_diagram_{dataset_key}.png"
+        / f"figure4_reliability_diagram_{dataset_key}{artifact_suffix}.png"
     )
     plot_reliability_diagram(
         y_test, raw_test, calibrated_test,
@@ -486,6 +535,9 @@ def run_calibration(
 
     full_result = {
         "dataset_key": dataset_key,
+        "k_star": k_star,
+        "selected_features": top_features,
+        "source_model_path": str(model_path),
         "method": method,
         "selection": selection,
         "test_metrics": {
@@ -505,7 +557,12 @@ def run_calibration(
             "ECE/Brier evaluation ONLY (not method selection or fitting)"
         ),
     }
-    full_path = output_dir / f"{dataset_key}_calibration_evaluation.json"
+    if artifact_suffix in {"_v2", "_v3"}:
+        full_result["protocol_revision"] = 2 if artifact_suffix == "_v2" else 3
+    full_path = (
+        output_dir
+        / f"{dataset_key}_calibration_evaluation{artifact_suffix}.json"
+    )
     with full_path.open("w") as f:
         json.dump(full_result, f, indent=2)
     print(f"  Saved: {full_path}")
@@ -524,7 +581,8 @@ def run_calibration(
         })
     panel_a_df = pd.DataFrame(panel_a_rows)
     panel_a_path = (
-        output_dir / f"{dataset_key}_table6_panel_a_calibration.csv"
+        output_dir
+        / f"{dataset_key}_table6_panel_a_calibration{artifact_suffix}.csv"
     )
     panel_a_df.to_csv(panel_a_path, index=False, float_format="%.6f")
     print(f"  Saved Table 6 Panel A: {panel_a_path}")

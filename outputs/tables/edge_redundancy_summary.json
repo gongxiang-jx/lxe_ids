@@ -1,9 +1,0 @@
-{
-  "tau": 0.9,
-  "m_input": 12,
-  "r_star": 7,
-  "reduction_ratio": 0.416667,
-  "dropped_pairs_count": 5,
-  "feature_type_registry_version": "v3.1",
-  "computed_on": "training_split_only"
-}

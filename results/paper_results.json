@@ -1,0 +1,986 @@
+{
+  "schema": "monet_public_paper_results_v1",
+  "paper_title": "Auditing Decision Authority in IoT/IIoT Intrusion-Detection Evaluation",
+  "partitions_and_final_models": {
+    "main": {
+      "dataset_key": "main",
+      "selected_route": "typed",
+      "k_star": 15,
+      "selected_features": [
+        "proto",
+        "dst_port",
+        "src_ip_bytes",
+        "dst_ip_bytes",
+        "src_pkts",
+        "service",
+        "duration",
+        "src_port",
+        "dns_qtype",
+        "src_bytes",
+        "dst_bytes",
+        "dns_rejected",
+        "conn_state",
+        "dns_RA",
+        "dns_AA"
+      ],
+      "n_train_samples": 114283,
+      "n_val_select_samples": 28571,
+      "n_test_samples": 28572,
+      "training_summary": {
+        "best_params": {
+          "num_leaves": 63,
+          "n_estimators": 300,
+          "max_depth": 6,
+          "learning_rate": 0.2
+        },
+        "best_cv_score": 0.9975832908394628,
+        "training_time_sec": 126.83,
+        "n_iter": 20,
+        "cv": 3,
+        "scoring": "f1_macro",
+        "n_features": 15,
+        "n_samples": 114283,
+        "feature_columns": [
+          "proto",
+          "dst_port",
+          "src_ip_bytes",
+          "dst_ip_bytes",
+          "src_pkts",
+          "service",
+          "duration",
+          "src_port",
+          "dns_qtype",
+          "src_bytes",
+          "dst_bytes",
+          "dns_rejected",
+          "conn_state",
+          "dns_RA",
+          "dns_AA"
+        ]
+      },
+      "test_metrics": {
+        "accuracy": 0.998180036399272,
+        "precision_attack": 0.9986083677500449,
+        "recall_attack": 0.9990568579897602,
+        "f1_attack": 0.9988325625252571,
+        "macro_f1": 0.9973531166855774,
+        "mcc": 0.9947067497658872,
+        "roc_auc": 0.9999780356579555,
+        "pr_auc": 0.9999937718228031
+      },
+      "confusion_matrix": {
+        "tn": 6275,
+        "fp": 31,
+        "fn": 21,
+        "tp": 22245
+      },
+      "latency_val_select_quick_profile": {
+        "mean_ms": 1.8367999970602493,
+        "std_ms": 0.3541442484083781,
+        "n_repetitions": 10,
+        "n_kept_after_warmup": 9,
+        "n_jobs": 1,
+        "raw_measurements_ms": [
+          2.21649999730289,
+          1.5816999948583543,
+          1.47870002547279,
+          1.4989000046625733,
+          1.644299947656691,
+          1.62240001372993,
+          2.510799968149513,
+          1.9910000264644623,
+          1.8568999948911369,
+          2.3464999976567924
+        ]
+      },
+      "model_size_mib": 1.4095649719238281,
+      "model_bytes": 1478036,
+      "model_path": "outputs/research/selector_paper_algorithm_downstream_v1_20260827/models/final_lgbm_main_paper_algorithm_v1_20260827.joblib",
+      "model_sha256": "26bf623e3ce684be19061500efa61722fa3c6265b027a87c4382c5139d1d4c68",
+      "feature_reduction": {
+        "original_features": 35,
+        "selected_features": 15,
+        "reduction_ratio": 0.5714285714285714
+      },
+      "input_hashes": {
+        "data/splits/main_train.csv": "4c8e7e788af57b8614758c413660c23cd4fc4437c313aa67809976902962ae4e",
+        "data/splits/main_val_select.csv": "08c4b12adc868b78e8e56a2aaab0037aeac13a2163835ec68800e2075bcaf46d",
+        "data/splits/main_test.csv": "925fee5f593741cbc28a85750124d9cddcc1d1c26d2fa7e34f064fb34449fa40",
+        "data/splits/main_preprocess_metadata.json": "3e5b39d810a42560d61fcdd1ee8fef9b5a3d5c5a2b2d98cb27eb90b1cd1a2b9c"
+      },
+      "execution_order": [
+        "load_verified_selector",
+        "open_train_and_val_select",
+        "independently_retune_and_fit_final_model",
+        "serialize_frozen_model",
+        "open_test_once",
+        "compute_final_predictions_and_metrics"
+      ],
+      "test_used_for_selection_or_fitting": false
+    },
+    "aux": {
+      "dataset_key": "aux",
+      "selected_route": "mi",
+      "k_star": 18,
+      "selected_features": [
+        "sttl",
+        "sbytes",
+        "smean",
+        "ct_state_ttl",
+        "synack",
+        "dload",
+        "dmean",
+        "dur",
+        "dbytes",
+        "sload",
+        "sinpkt",
+        "rate",
+        "sjit",
+        "tcprtt",
+        "dpkts",
+        "dinpkt",
+        "dttl",
+        "ackdat"
+      ],
+      "n_train_samples": 123770,
+      "n_val_select_samples": 30942,
+      "n_test_samples": 82332,
+      "training_summary": {
+        "best_params": {
+          "num_leaves": 63,
+          "n_estimators": 200,
+          "max_depth": 8,
+          "learning_rate": 0.1
+        },
+        "best_cv_score": 0.9323788588364081,
+        "training_time_sec": 172.16,
+        "n_iter": 20,
+        "cv": 3,
+        "scoring": "f1_macro",
+        "n_features": 18,
+        "n_samples": 123770,
+        "feature_columns": [
+          "sttl",
+          "sbytes",
+          "smean",
+          "ct_state_ttl",
+          "synack",
+          "dload",
+          "dmean",
+          "dur",
+          "dbytes",
+          "sload",
+          "sinpkt",
+          "rate",
+          "sjit",
+          "tcprtt",
+          "dpkts",
+          "dinpkt",
+          "dttl",
+          "ackdat"
+        ]
+      },
+      "test_metrics": {
+        "accuracy": 0.8979497643686537,
+        "precision_attack": 0.8781331913499345,
+        "recall_attack": 0.9459322333009794,
+        "f1_attack": 0.9107726944479844,
+        "macro_f1": 0.8957976947417227,
+        "mcc": 0.7949695969251963,
+        "roc_auc": 0.9797931361057519,
+        "pr_auc": 0.9851663882798756
+      },
+      "confusion_matrix": {
+        "tn": 31049,
+        "fp": 5951,
+        "fn": 2451,
+        "tp": 42881
+      },
+      "latency_val_select_quick_profile": {
+        "mean_ms": 1.3008111143588192,
+        "std_ms": 0.06683439129020366,
+        "n_repetitions": 10,
+        "n_kept_after_warmup": 9,
+        "n_jobs": 1,
+        "raw_measurements_ms": [
+          1.4933000202290714,
+          1.306300051510334,
+          1.2333000195212662,
+          1.2762999976985157,
+          1.4123999862931669,
+          1.2585999793373048,
+          1.3065999955870211,
+          1.2621000059880316,
+          1.2310000020079315,
+          1.420699991285801
+        ]
+      },
+      "model_size_mib": 1.2885017395019531,
+      "model_bytes": 1351092,
+      "model_path": "outputs/research/selector_paper_algorithm_downstream_v1_20260827/models/final_lgbm_aux_paper_algorithm_v1_20260827.joblib",
+      "model_sha256": "72ccedbe489355f0dfc041159545773c5a8042218908459ebb6b335eb08f5741",
+      "feature_reduction": {
+        "original_features": 42,
+        "selected_features": 18,
+        "reduction_ratio": 0.5714285714285714
+      },
+      "input_hashes": {
+        "data/splits/aux_train.csv": "ea342b9ddd653f767ba19e7b09968e6f2518480ae5c4145586eb8d4458d71da7",
+        "data/splits/aux_val_select.csv": "8dab1c9f9a0de94efa6afd2de8df5a3b602b3ed74b58514f0ecca6270427a8f8",
+        "data/splits/aux_test.csv": "f11cce02f92d3e529ae4964be942a393d2272a73a41509d4deae1fa74f2fb456",
+        "data/splits/aux_preprocess_metadata.json": "79ecf2b740b44d5cd2dffa0e6e72ad9ec501d67b84387aebc0ab489896b5e1b2"
+      },
+      "execution_order": [
+        "load_verified_selector",
+        "open_train_and_val_select",
+        "independently_retune_and_fit_final_model",
+        "serialize_frozen_model",
+        "open_test_once",
+        "compute_final_predictions_and_metrics"
+      ],
+      "test_used_for_selection_or_fitting": false
+    },
+    "edge": {
+      "dataset_key": "edge",
+      "selected_route": "mi",
+      "k_star": 5,
+      "selected_features": [
+        "mqtt.protoname",
+        "mqtt.conack.flags",
+        "mqtt.topic",
+        "tcp.flags",
+        "tcp.ack_raw"
+      ],
+      "n_train_samples": 94191,
+      "n_val_select_samples": 23548,
+      "n_test_samples": 23548,
+      "training_summary": {
+        "best_params": {
+          "num_leaves": 31,
+          "n_estimators": 200,
+          "max_depth": 4,
+          "learning_rate": 0.1
+        },
+        "best_cv_score": 1.0,
+        "training_time_sec": 57.64,
+        "n_iter": 20,
+        "cv": 3,
+        "scoring": "f1_macro",
+        "n_features": 5,
+        "n_samples": 94191,
+        "feature_columns": [
+          "mqtt.protoname",
+          "mqtt.conack.flags",
+          "mqtt.topic",
+          "tcp.flags",
+          "tcp.ack_raw"
+        ]
+      },
+      "test_metrics": {
+        "accuracy": 1.0,
+        "precision_attack": 1.0,
+        "recall_attack": 1.0,
+        "f1_attack": 1.0,
+        "macro_f1": 1.0,
+        "mcc": 1.0,
+        "roc_auc": 1.0,
+        "pr_auc": 1.0
+      },
+      "confusion_matrix": {
+        "tn": 3645,
+        "fp": 0,
+        "fn": 0,
+        "tp": 19903
+      },
+      "latency_val_select_quick_profile": {
+        "mean_ms": 1.7015333287417889,
+        "std_ms": 0.19426442286904003,
+        "n_repetitions": 10,
+        "n_kept_after_warmup": 9,
+        "n_jobs": 1,
+        "raw_measurements_ms": [
+          1.8836999661289155,
+          1.7860999796539545,
+          1.962499984074384,
+          1.434599980711937,
+          1.9685000297613442,
+          1.61650002701208,
+          1.4290999970398843,
+          1.5415999805554748,
+          1.7935999785549939,
+          1.7813000013120472
+        ]
+      },
+      "model_size_mib": 0.14876174926757812,
+      "model_bytes": 155988,
+      "model_path": "outputs/research/selector_paper_algorithm_downstream_v1_20260827/models/final_lgbm_edge_paper_algorithm_v1_20260827.joblib",
+      "model_sha256": "f100321b6d10079720087eb2a6a545be839e6d473893f4476d5d197840dd5059",
+      "feature_reduction": {
+        "original_features": 45,
+        "selected_features": 5,
+        "reduction_ratio": 0.8888888888888888
+      },
+      "input_hashes": {
+        "data/splits/edge_train.csv": "a0f505cb126ab76e19e73a6a8d60c45fc6b4a2ea14cbf8199552277d1ae7b85f",
+        "data/splits/edge_val_select.csv": "638c6f12e3b2db47927cb334e76347ef1bda36a94ea5ccf9a8e03284cc1b2bc7",
+        "data/splits/edge_test.csv": "af9153a4b5b4f531f34f209c5d53b9f22aeacc22bbc6b4f202ff3f1127d10841",
+        "data/splits/edge_preprocess_metadata.json": "68dad72689564aeaccb362960b798dcf6db0728e978fb874eb843f63ea92d94a"
+      },
+      "execution_order": [
+        "load_verified_selector",
+        "open_train_and_val_select",
+        "independently_retune_and_fit_final_model",
+        "serialize_frozen_model",
+        "open_test_once",
+        "compute_final_predictions_and_metrics"
+      ],
+      "test_used_for_selection_or_fitting": false
+    }
+  },
+  "threshold_operating_points": {
+    "main": {
+      "dataset": "main",
+      "canonical_test_macro_f1": 0.9973531166855774,
+      "validation_owned_threshold": 0.682,
+      "validation_owned_test_macro_f1": 0.9972021624966168,
+      "test_owned_threshold": 0.215,
+      "test_owned_test_macro_f1": 0.9976066711952549,
+      "oracle_contrast": 0.00040450869863817296
+    },
+    "aux": {
+      "dataset": "aux",
+      "canonical_test_macro_f1": 0.8957976947417227,
+      "validation_owned_threshold": 0.337,
+      "validation_owned_test_macro_f1": 0.8633210699066086,
+      "test_owned_threshold": 0.697,
+      "test_owned_test_macro_f1": 0.9223834595771662,
+      "oracle_contrast": 0.05906238967055755
+    },
+    "edge": {
+      "dataset": "edge",
+      "canonical_test_macro_f1": 1.0,
+      "validation_owned_threshold": 0.001,
+      "validation_owned_test_macro_f1": 1.0,
+      "test_owned_threshold": 0.001,
+      "test_owned_test_macro_f1": 1.0,
+      "oracle_contrast": 0.0
+    }
+  },
+  "route_admission": {
+    "main": {
+      "pool_sizes": {
+        "mi": 18,
+        "typed": 15
+      },
+      "selected_budgets": {
+        "mi": 18,
+        "typed": 15
+      },
+      "aggregate_one_sided_lower_95": -0.0004068241023695796,
+      "decision": "typed",
+      "selected_k": 15
+    },
+    "aux": {
+      "pool_sizes": {
+        "mi": 18,
+        "typed": 18
+      },
+      "selected_budgets": {
+        "mi": 18,
+        "typed": 18
+      },
+      "aggregate_one_sided_lower_95": 0.0,
+      "decision": "mi",
+      "selected_k": 18
+    },
+    "edge": {
+      "pool_sizes": {
+        "mi": 12,
+        "typed": 11
+      },
+      "selected_budgets": {
+        "mi": 5,
+        "typed": 5
+      },
+      "aggregate_one_sided_lower_95": 0.0,
+      "decision": "mi",
+      "selected_k": 5
+    }
+  },
+  "budget_response": {
+    "aux": {
+      "k": [
+        5,
+        10,
+        15,
+        18
+      ],
+      "validation": [
+        0.9277029404167134,
+        0.9320080107060226,
+        0.9334194573994665,
+        0.9338521224647719
+      ],
+      "test": [
+        0.8892565977298869,
+        0.9008376017904167,
+        0.8977252845229455,
+        0.8957976947417227
+      ],
+      "mi_selected_k": 18,
+      "full_k": 42,
+      "full_test": 0.9037283036774288
+    },
+    "main": {
+      "k": [
+        5,
+        10,
+        15,
+        18
+      ],
+      "validation": [
+        0.9912371965331026,
+        0.9962877352531243,
+        0.9978638125007637,
+        0.9982197426188109
+      ],
+      "test": [
+        0.9909354164399253,
+        0.9955247313761274,
+        0.9975068143411546,
+        0.9974560776292709
+      ],
+      "mi_selected_k": 18,
+      "full_k": 35,
+      "full_test": 0.9980158533408521
+    },
+    "edge": {
+      "k": [
+        5,
+        10
+      ],
+      "validation": [
+        1.0,
+        1.0
+      ],
+      "test": [
+        1.0,
+        1.0
+      ],
+      "mi_selected_k": 5,
+      "full_k": 45,
+      "full_test": 1.0
+    }
+  },
+  "calibration_replay": {
+    "main": {
+      "ece_before": 0.001330512142732632,
+      "ece_after": 0.0008122220276459097,
+      "brier_before": 0.0014928392340188715,
+      "brier_after": 0.0014085145751266005,
+      "oof": {
+        "platt": {
+          "ece": 0.0019936216229950367,
+          "brier": 0.001274505052191314
+        },
+        "isotonic": {
+          "ece": 0.00031789502111253566,
+          "brier": 0.0010844780352125935
+        }
+      }
+    },
+    "aux": {
+      "ece_before": 0.048924325887910534,
+      "ece_after": 0.08652788910039474,
+      "brier_before": 0.06376224131070878,
+      "brier_after": 0.08268695337021234,
+      "oof": {
+        "platt": {
+          "ece": 0.021060324372766996,
+          "brier": 0.037464199126168156
+        },
+        "isotonic": {
+          "ece": 0.0030602942541209438,
+          "brier": 0.035251284725684714
+        }
+      }
+    },
+    "edge": {
+      "ece_before": 1.0368204248634616e-08,
+      "ece_after": 2.342890567718028e-19,
+      "brier_before": 1.5568082404782967e-16,
+      "brier_after": 2.2285893027699417e-35,
+      "oof": {
+        "platt": {
+          "ece": 0.002200852783036663,
+          "brier": 9.500269362267262e-06
+        },
+        "isotonic": {
+          "ece": 2.787177398951811e-19,
+          "brier": 2.651205433979163e-35
+        }
+      }
+    }
+  },
+  "matched_ton_iot": {
+    "compact": {
+      "fields": 15,
+      "macro_f1": 0.9973531166855774,
+      "recall": 0.9990568579897602,
+      "average_precision": 0.9999937718228031,
+      "mcc": 0.9947067497658872,
+      "p50_ms": 1.5388,
+      "serialized_size_mib": 1.4095649719238281
+    },
+    "full": {
+      "fields": 35,
+      "macro_f1": 0.9980158533408521,
+      "mcc": 0.996031711844872,
+      "p50_ms": 1.63145,
+      "serialized_size_mib": 1.2861671447753906
+    },
+    "full_minus_compact_latency_interval_ms": [
+      0.04054875000000009,
+      0.12995125
+    ],
+    "mcnemar": {
+      "compact_only": 4,
+      "full_only": 17,
+      "p": 0.007197380065917969,
+      "macro_f1_delta": -0.0006627366552747205
+    }
+  },
+  "field_interventions": {
+    "main": {
+      "remove_selected_ports": {
+        "features": [
+          "proto",
+          "src_ip_bytes",
+          "dst_ip_bytes",
+          "src_pkts",
+          "service",
+          "duration",
+          "dns_qtype",
+          "src_bytes",
+          "dst_bytes",
+          "dns_rejected",
+          "conn_state",
+          "dns_RA",
+          "dns_AA"
+        ],
+        "k": 13,
+        "metrics": {
+          "accuracy": 0.9972000559988801,
+          "precision_attack": 0.9983378256963162,
+          "recall_attack": 0.9980688044552232,
+          "f1_attack": 0.9982032969500966,
+          "macro_f1": 0.9959315739782977,
+          "mcc": 0.991863333173848,
+          "roc_auc": 0.9998091153386914,
+          "pr_auc": 0.9999241453486141
+        },
+        "confusion_matrix": {
+          "tn": 6269,
+          "fp": 37,
+          "fn": 43,
+          "tp": 22223
+        },
+        "input_hashes": {
+          "data/splits/main_train.csv": "4c8e7e788af57b8614758c413660c23cd4fc4437c313aa67809976902962ae4e",
+          "data/splits/main_test.csv": "925fee5f593741cbc28a85750124d9cddcc1d1c26d2fa7e34f064fb34449fa40"
+        },
+        "fit_contract": "refit on train with frozen final-model hyperparameters; no feature reselection or retuning"
+      }
+    },
+    "aux": {
+      "remove_sttl": {
+        "features": [
+          "sbytes",
+          "smean",
+          "ct_state_ttl",
+          "synack",
+          "dload",
+          "dmean",
+          "dur",
+          "dbytes",
+          "sload",
+          "sinpkt",
+          "rate",
+          "sjit",
+          "tcprtt",
+          "dpkts",
+          "dinpkt",
+          "dttl",
+          "ackdat"
+        ],
+        "k": 17,
+        "metrics": {
+          "accuracy": 0.8989335859690035,
+          "precision_attack": 0.8787841571998772,
+          "recall_attack": 0.9470793258625254,
+          "f1_attack": 0.9116544746090225,
+          "macro_f1": 0.896793793769741,
+          "mcc": 0.7970107976767214,
+          "roc_auc": 0.9794793305725209,
+          "pr_auc": 0.9850367932143309
+        },
+        "confusion_matrix": {
+          "tn": 31078,
+          "fp": 5922,
+          "fn": 2399,
+          "tp": 42933
+        },
+        "input_hashes": {
+          "data/splits/aux_train.csv": "ea342b9ddd653f767ba19e7b09968e6f2518480ae5c4145586eb8d4458d71da7",
+          "data/splits/aux_test.csv": "f11cce02f92d3e529ae4964be942a393d2272a73a41509d4deae1fa74f2fb456"
+        },
+        "fit_contract": "refit on train with frozen final-model hyperparameters; no feature reselection or retuning"
+      },
+      "remove_sttl_and_ct_state_ttl": {
+        "features": [
+          "sbytes",
+          "smean",
+          "synack",
+          "dload",
+          "dmean",
+          "dur",
+          "dbytes",
+          "sload",
+          "sinpkt",
+          "rate",
+          "sjit",
+          "tcprtt",
+          "dpkts",
+          "dinpkt",
+          "dttl",
+          "ackdat"
+        ],
+        "k": 16,
+        "metrics": {
+          "accuracy": 0.9004275372880532,
+          "precision_attack": 0.8815346046358704,
+          "recall_attack": 0.946329303803053,
+          "f1_attack": 0.9127835227030937,
+          "macro_f1": 0.8983881387783879,
+          "mcc": 0.7998393659901255,
+          "roc_auc": 0.9793480066583835,
+          "pr_auc": 0.9848003143093298
+        },
+        "confusion_matrix": {
+          "tn": 31235,
+          "fp": 5765,
+          "fn": 2433,
+          "tp": 42899
+        },
+        "input_hashes": {
+          "data/splits/aux_train.csv": "ea342b9ddd653f767ba19e7b09968e6f2518480ae5c4145586eb8d4458d71da7",
+          "data/splits/aux_test.csv": "f11cce02f92d3e529ae4964be942a393d2272a73a41509d4deae1fa74f2fb456"
+        },
+        "fit_contract": "refit on train with frozen final-model hyperparameters; no feature reselection or retuning"
+      }
+    },
+    "edge": {
+      "single_mqtt_protoname": {
+        "features": [
+          "mqtt.protoname"
+        ],
+        "k": 1,
+        "metrics": {
+          "accuracy": 1.0,
+          "precision_attack": 1.0,
+          "recall_attack": 1.0,
+          "f1_attack": 1.0,
+          "macro_f1": 1.0,
+          "mcc": 1.0,
+          "roc_auc": 1.0,
+          "pr_auc": 1.0
+        },
+        "confusion_matrix": {
+          "tn": 3645,
+          "fp": 0,
+          "fn": 0,
+          "tp": 19903
+        },
+        "input_hashes": {
+          "data/splits/edge_train.csv": "a0f505cb126ab76e19e73a6a8d60c45fc6b4a2ea14cbf8199552277d1ae7b85f",
+          "data/splits/edge_test.csv": "af9153a4b5b4f531f34f209c5d53b9f22aeacc22bbc6b4f202ff3f1127d10841"
+        },
+        "fit_contract": "refit on train with frozen final-model hyperparameters; no feature reselection or retuning"
+      },
+      "remove_selected_mqtt_trio": {
+        "features": [
+          "tcp.flags",
+          "tcp.ack_raw"
+        ],
+        "k": 2,
+        "metrics": {
+          "accuracy": 0.6998046543230848,
+          "precision_attack": 0.9703166226912929,
+          "recall_attack": 0.6651761041049088,
+          "f1_attack": 0.789280710644767,
+          "macro_f1": 0.633772394587274,
+          "mcc": 0.40596872527371175,
+          "roc_auc": 0.8685482132926312,
+          "pr_auc": 0.9728642216411438
+        },
+        "confusion_matrix": {
+          "tn": 3240,
+          "fp": 405,
+          "fn": 6664,
+          "tp": 13239
+        },
+        "input_hashes": {
+          "data/splits/edge_train.csv": "a0f505cb126ab76e19e73a6a8d60c45fc6b4a2ea14cbf8199552277d1ae7b85f",
+          "data/splits/edge_test.csv": "af9153a4b5b4f531f34f209c5d53b9f22aeacc22bbc6b4f202ff3f1127d10841"
+        },
+        "fit_contract": "refit on train with frozen final-model hyperparameters; no feature reselection or retuning"
+      }
+    }
+  },
+  "representation_recurrence": {
+    "main": {
+      "full": {
+        "k": 35,
+        "matching_test_rows": 1333,
+        "total_test_rows": 28572,
+        "fraction": 0.04665406691866163,
+        "features": [
+          "src_port",
+          "dst_port",
+          "proto",
+          "service",
+          "duration",
+          "src_bytes",
+          "dst_bytes",
+          "conn_state",
+          "missed_bytes",
+          "src_pkts",
+          "src_ip_bytes",
+          "dst_pkts",
+          "dst_ip_bytes",
+          "dns_qclass",
+          "dns_qtype",
+          "dns_rcode",
+          "dns_AA",
+          "dns_RD",
+          "dns_RA",
+          "dns_rejected",
+          "ssl_version",
+          "ssl_cipher",
+          "ssl_resumed",
+          "ssl_established",
+          "http_trans_depth",
+          "http_method",
+          "http_version",
+          "http_request_body_len",
+          "http_response_body_len",
+          "http_status_code",
+          "http_orig_mime_types",
+          "http_resp_mime_types",
+          "weird_name",
+          "weird_addl",
+          "weird_notice"
+        ],
+        "mask_hash": "53ca7d7d916d55afb92f26365a3de2c2879a6cede1864db0854b91407cf5eae2",
+        "train_sha256": "4c8e7e788af57b8614758c413660c23cd4fc4437c313aa67809976902962ae4e",
+        "test_sha256": "925fee5f593741cbc28a85750124d9cddcc1d1c26d2fa7e34f064fb34449fa40"
+      },
+      "selected": {
+        "k": 15,
+        "matching_test_rows": 1360,
+        "total_test_rows": 28572,
+        "fraction": 0.04759904801903962,
+        "features": [
+          "proto",
+          "dst_port",
+          "src_ip_bytes",
+          "dst_ip_bytes",
+          "src_pkts",
+          "service",
+          "duration",
+          "src_port",
+          "dns_qtype",
+          "src_bytes",
+          "dst_bytes",
+          "dns_rejected",
+          "conn_state",
+          "dns_RA",
+          "dns_AA"
+        ],
+        "mask_hash": "640e03b4c683aed18bb8099e28cbeab4fdcae6527df08ee1cb7599251607fd6b",
+        "train_sha256": "4c8e7e788af57b8614758c413660c23cd4fc4437c313aa67809976902962ae4e",
+        "test_sha256": "925fee5f593741cbc28a85750124d9cddcc1d1c26d2fa7e34f064fb34449fa40"
+      }
+    },
+    "aux": {
+      "full": {
+        "k": 42,
+        "matching_test_rows": 7838,
+        "total_test_rows": 82332,
+        "fraction": 0.09519992226594763,
+        "features": [
+          "dur",
+          "proto",
+          "service",
+          "state",
+          "spkts",
+          "dpkts",
+          "sbytes",
+          "dbytes",
+          "rate",
+          "sttl",
+          "dttl",
+          "sload",
+          "dload",
+          "sloss",
+          "dloss",
+          "sinpkt",
+          "dinpkt",
+          "sjit",
+          "djit",
+          "swin",
+          "stcpb",
+          "dtcpb",
+          "dwin",
+          "tcprtt",
+          "synack",
+          "ackdat",
+          "smean",
+          "dmean",
+          "trans_depth",
+          "response_body_len",
+          "ct_srv_src",
+          "ct_state_ttl",
+          "ct_dst_ltm",
+          "ct_src_dport_ltm",
+          "ct_dst_sport_ltm",
+          "ct_dst_src_ltm",
+          "is_ftp_login",
+          "ct_ftp_cmd",
+          "ct_flw_http_mthd",
+          "ct_src_ltm",
+          "ct_srv_dst",
+          "is_sm_ips_ports"
+        ],
+        "mask_hash": "23c1d2a30845a1c84871977dea2a34578fb376a53f1959848d726c248741d053",
+        "train_sha256": "ea342b9ddd653f767ba19e7b09968e6f2518480ae5c4145586eb8d4458d71da7",
+        "test_sha256": "f11cce02f92d3e529ae4964be942a393d2272a73a41509d4deae1fa74f2fb456"
+      },
+      "selected": {
+        "k": 18,
+        "matching_test_rows": 31581,
+        "total_test_rows": 82332,
+        "fraction": 0.3835811106252733,
+        "features": [
+          "sttl",
+          "sbytes",
+          "smean",
+          "ct_state_ttl",
+          "synack",
+          "dload",
+          "dmean",
+          "dur",
+          "dbytes",
+          "sload",
+          "sinpkt",
+          "rate",
+          "sjit",
+          "tcprtt",
+          "dpkts",
+          "dinpkt",
+          "dttl",
+          "ackdat"
+        ],
+        "mask_hash": "0bc7c1a01404571b6677ff0ba7394a6c27bb6ba9676a49daf4567ae674b552c6",
+        "train_sha256": "ea342b9ddd653f767ba19e7b09968e6f2518480ae5c4145586eb8d4458d71da7",
+        "test_sha256": "f11cce02f92d3e529ae4964be942a393d2272a73a41509d4deae1fa74f2fb456"
+      }
+    },
+    "edge": {
+      "full": {
+        "k": 45,
+        "matching_test_rows": 760,
+        "total_test_rows": 23548,
+        "fraction": 0.03227450314251741,
+        "features": [
+          "arp.opcode",
+          "arp.hw.size",
+          "icmp.checksum",
+          "icmp.seq_le",
+          "icmp.unused",
+          "http.content_length",
+          "http.request.method",
+          "http.referer",
+          "http.request.version",
+          "http.response",
+          "http.tls_port",
+          "tcp.ack",
+          "tcp.ack_raw",
+          "tcp.checksum",
+          "tcp.connection.fin",
+          "tcp.connection.rst",
+          "tcp.connection.syn",
+          "tcp.connection.synack",
+          "tcp.flags",
+          "tcp.flags.ack",
+          "tcp.len",
+          "tcp.seq",
+          "udp.stream",
+          "udp.time_delta",
+          "dns.qry.name.len",
+          "dns.qry.qu",
+          "dns.qry.type",
+          "dns.retransmission",
+          "dns.retransmit_request",
+          "dns.retransmit_request_in",
+          "mqtt.conack.flags",
+          "mqtt.conflag.cleansess",
+          "mqtt.conflags",
+          "mqtt.hdrflags",
+          "mqtt.len",
+          "mqtt.msg_decoded_as",
+          "mqtt.msgtype",
+          "mqtt.proto_len",
+          "mqtt.protoname",
+          "mqtt.topic",
+          "mqtt.topic_len",
+          "mqtt.ver",
+          "mbtcp.len",
+          "mbtcp.trans_id",
+          "mbtcp.unit_id"
+        ],
+        "mask_hash": "4b7dae0e2c11199db4475eb200a0d91186b17dc131ac6917d686e6b9a0256ac7",
+        "train_sha256": "a0f505cb126ab76e19e73a6a8d60c45fc6b4a2ea14cbf8199552277d1ae7b85f",
+        "test_sha256": "af9153a4b5b4f531f34f209c5d53b9f22aeacc22bbc6b4f202ff3f1127d10841"
+      },
+      "selected": {
+        "k": 5,
+        "matching_test_rows": 8871,
+        "total_test_rows": 23548,
+        "fraction": 0.3767198912858842,
+        "features": [
+          "mqtt.protoname",
+          "mqtt.conack.flags",
+          "mqtt.topic",
+          "tcp.flags",
+          "tcp.ack_raw"
+        ],
+        "mask_hash": "314b747a07ba7190b60c2949821dfbcf4825349ab3a0d42d41bacf66d426d230",
+        "train_sha256": "a0f505cb126ab76e19e73a6a8d60c45fc6b4a2ea14cbf8199552277d1ae7b85f",
+        "test_sha256": "af9153a4b5b4f531f34f209c5d53b9f22aeacc22bbc6b4f202ff3f1127d10841"
+      }
+    }
+  },
+  "source_sha256": {
+    "selector": "f2d71a62d41210a3367bc66275130f98a1288fa940c5e8067cedde5b3958c7bc",
+    "selector_verification": "f72fcc12b65ded9f86c5a164f9b2aed4cbcfc5d7c75b02170a3f2e0e45d7f22d",
+    "final_evaluation": "ef4741a05629e3a47d370922e33ed16a8970e3d1f28841540a841680a24677f7",
+    "calibration": "5aceec05215d094c7f79a37ce31daacf08f1fcb75f48809491a5de7e83dafa7c",
+    "field_interventions": "51eb760de8fcfe29c32538d783bdc5f82dfc6a5daa90b2258e71ecbfd306b130",
+    "latency": "8dcfc447559b5a79a4ae1f4f4b21a3221e2abd52e2c6d0196178fa94e5779df8",
+    "threshold_candidates": "8024bc5a66246c6f609af226458345e539ddf9a450b0b4fb6769bf6cff6f7198",
+    "budget_results": "f7f069a2a1cfa4c90c666d029f8449125122b4cfce0c45305150345a09bf401e",
+    "construction_results": "e6d92bd83382d8ae7594eee10a3d5727e60aa64197ac4e5f78455dcda316bae1",
+    "recurrence": "fef6f15d016ef13e8397141f5b0f9b23d9f17826bfde02105eff3267d88949ed"
+  }
+}

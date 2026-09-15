@@ -81,6 +81,10 @@ ALPHA = 0.60
 ALPHA_SWEEP = [0.5, 0.6, 0.7]
 SCORE_EPS = 1e-6
 
+# PRISM exploratory pipeline defaults.
+PRISM_TAU = REDUNDANCY_TAU
+PRISM_N_BOOTSTRAP = 100
+
 
 LGBM_PARAM_DIST = {
     "n_estimators": [100, 200, 300],
@@ -141,6 +145,7 @@ DATASET_HIGH_CARDINALITY_COLS = {
 NON_FEATURE_COLS = UNSW_NON_FEATURE_COLS
 LABEL_CANDIDATES = ["label", "type", "attack_cat", "category", "class", "attack"]
 NORMAL_LABELS = ["normal", "benign", "0", 0]
+ATTACK_LABELS = ["attack", "malicious", "anomaly", "1", 1]
 ATTACK_LABEL_VALUE = 1
 NORMAL_LABEL_VALUE = 0
 BINARY_LABEL_MAPPING = {
@@ -151,6 +156,27 @@ BINARY_LABEL_MAPPING = {
 
 EDGE_LABEL_CANDIDATES = ["attack_label", "label", "class", "attack"]
 EDGE_ATTACK_TYPE_CANDIDATES = ["attack_type", "category", "attack_cat"]
+EDGE_ATTACK_STRING_LABELS = [
+    "1",
+    "attack",
+    "malicious",
+    "anomaly",
+    "backdoor",
+    "ddos",
+    "ddos_http_flood",
+    "ddos_icmp_flood",
+    "ddos_tcp_syn_flood",
+    "ddos_udp_flood",
+    "mitm",
+    "os_fingerprinting",
+    "password",
+    "port_scanning",
+    "ransomware",
+    "sql_injection",
+    "uploading",
+    "vulnerability_scanner",
+    "xss",
+]
 
 
 HIGH_CARDINALITY_UNIQUE_RATIO = 0.5  # 唯一值数与总行数之比

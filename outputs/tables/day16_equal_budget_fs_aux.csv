@@ -1,5 +1,0 @@
-variant,k,features,macro_f1,recall_attack,pr_auc,mcc,latency_ms_mean,model_size_mb,training_time_sec
-mi_only,10,"[""sbytes"", ""sttl"", ""dbytes"", ""ct_state_ttl"", ""dttl"", ""rate"", ""sload"", ""dur"", ""smean"", ""dmean""]",0.9026,0.9432,0.9852,0.8072,1.0970,1.2678,89.6100
-shap_only,10,"[""sttl"", ""ct_dst_sport_ltm"", ""proto"", ""sbytes"", ""ct_state_ttl"", ""service"", ""ackdat"", ""dload"", ""smean"", ""ct_srv_src""]",0.8905,0.9451,0.9842,0.7851,1.0180,1.3086,94.4400
-mi_pearson,10,"[""sttl"", ""sbytes"", ""smean"", ""ct_state_ttl"", ""dload"", ""dbytes"", ""dmean"", ""tcprtt"", ""sinpkt"", ""sload""]",0.8996,0.9475,0.9850,0.8024,1.0230,0.8816,91.2900
-lxe_ids_full,10,"[""sttl"", ""sbytes"", ""smean"", ""ct_state_ttl"", ""dload"", ""dbytes"", ""dmean"", ""tcprtt"", ""sinpkt"", ""sload""]",0.8996,0.9475,0.9850,0.8024,0.8390,0.8816,113.8100

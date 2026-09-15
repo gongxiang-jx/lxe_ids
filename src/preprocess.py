@@ -23,6 +23,15 @@ MISSING_CATEGORY_TOKEN = "__MISSING__"
 
 
 def _normalize_value(value: object) -> str:
+    # CSV integer labels are often inferred as floats when the source column
+    # contains missing values. Treat finite integral numbers canonically so
+    # 0, 0.0, numpy.int64(0), and numpy.float64(0.0) share one vocabulary key.
+    if isinstance(value, (int, np.integer)) and not isinstance(value, (bool, np.bool_)):
+        return str(int(value))
+    if isinstance(value, (float, np.floating)) and np.isfinite(value):
+        numeric_value = float(value)
+        if numeric_value.is_integer():
+            return str(int(numeric_value))
     return str(value).strip().lower()
 
 
@@ -76,20 +85,37 @@ def map_binary_labels(
     df: pd.DataFrame,
     label_col: str = "label",
     normal_labels: list | None = None,
+    attack_labels: list | None = None,
 ) -> pd.DataFrame:
-    """Map labels to binary values: Normal = 0, Attack = 1."""
+    """Map an explicitly enumerated binary label vocabulary to 0/1.
+
+    Unknown, missing, or misspelled values fail fast instead of being silently
+    converted to attacks.
+    """
     if label_col not in df.columns:
         raise KeyError(f"Label column not found: {label_col}")
 
-    normal_values = normal_labels or [0, "0", "normal", "benign"]
+    normal_values = config.NORMAL_LABELS if normal_labels is None else normal_labels
+    attack_values = config.ATTACK_LABELS if attack_labels is None else attack_labels
     normal_set = {_normalize_value(value) for value in normal_values}
+    attack_set = {_normalize_value(value) for value in attack_values}
+    overlap = normal_set & attack_set
+    if overlap:
+        raise ValueError(f"Normal and attack label vocabularies overlap: {sorted(overlap)}")
 
     result = df.copy()
     normalized_labels = result[label_col].map(_normalize_value)
+    unknown = sorted(set(normalized_labels) - normal_set - attack_set)
+    if unknown:
+        raise ValueError(
+            f"Unknown values in binary label column {label_col!r}: {unknown}. "
+            "Configure the allowed attack_labels explicitly if appropriate."
+        )
     result[label_col] = normalized_labels.map(
-        lambda value: config.NORMAL_LABEL_VALUE
-        if value in normal_set
-        else config.ATTACK_LABEL_VALUE
+        {
+            **{value: config.NORMAL_LABEL_VALUE for value in normal_set},
+            **{value: config.ATTACK_LABEL_VALUE for value in attack_set},
+        }
     ).astype(int)
     return result
 
@@ -985,11 +1011,32 @@ def map_edge_binary_labels(
                 f"Please provide an attack_type column or configure label semantics manually."
             )
     else:
-        normal_string_values = {"normal", "benign", "0"}
-        mapped = label_values.map(
-            lambda v: config.NORMAL_LABEL_VALUE
-            if _normalize_value(v) in normal_string_values
-            else config.ATTACK_LABEL_VALUE
+        normal_string_values = {
+            _normalize_value(value) for value in config.NORMAL_LABELS
+        }
+        attack_string_values = {
+            _normalize_value(value) for value in config.EDGE_ATTACK_STRING_LABELS
+        }
+        normalized = label_values.map(_normalize_value)
+        unknown = sorted(
+            set(normalized) - normal_string_values - attack_string_values
+        )
+        if unknown:
+            raise ValueError(
+                f"Unknown values in Edge label column {label_col!r}: {unknown}. "
+                "Refusing to assume every non-normal string is an attack."
+            )
+        mapped = normalized.map(
+            {
+                **{
+                    value: config.NORMAL_LABEL_VALUE
+                    for value in normal_string_values
+                },
+                **{
+                    value: config.ATTACK_LABEL_VALUE
+                    for value in attack_string_values
+                },
+            }
         ).astype(int)
 
     if label_col != config.LABEL_COL:
@@ -1428,6 +1475,12 @@ def apply_edge_numeric_imputer(
     result = df.copy()
     for col, value in medians.items():
         if col in result.columns:
+            # Coerce values before imputation.  A column can be inferred as
+            # object by pandas when a small number of malformed numeric
+            # tokens (for example DNS host strings) occur late in a CSV.  A
+            # fillna-only implementation leaves those strings in the
+            # model-ready split and makes downstream estimators fail.
+            result[col] = pd.to_numeric(result[col], errors="coerce")
             result[col] = result[col].fillna(value)
     return result
 
@@ -1616,6 +1669,49 @@ def classify_edge_feature(
     return "categorical", f"conversion_rate={conv_rate:.4f} < {threshold}"
 
 
+def build_edge_feature_registry(
+    train_df: pd.DataFrame,
+    feature_columns: list[str],
+) -> tuple[list[str], list[str], list[dict]]:
+    """Infer Edge feature types and diagnostics from the raw train split only."""
+    numeric_cols: list[str] = []
+    categorical_cols: list[str] = []
+    registry: list[dict] = []
+
+    for col in feature_columns:
+        if col not in train_df.columns:
+            raise KeyError(f"Feature column {col!r} is missing from train split")
+        series = train_df[col]
+        col_unique = int(series.nunique())
+        ftype, freason = classify_edge_feature(col, series)
+        if ftype == "numeric":
+            numeric_cols.append(col)
+        else:
+            categorical_cols.append(col)
+        near_const = col_unique <= 5
+        low_var = col_unique <= 2
+        registry.append({
+            "feature": col,
+            "raw_dtype": str(series.dtype),
+            "unique_count": col_unique,
+            "final_type": ftype,
+            "reason": freason,
+            "near_constant": near_const,
+            "low_variance": low_var,
+            "near_constant_warning": (
+                f"unique_count={col_unique}: near-constant numeric; "
+                "may be dropped by Stage 1 MI filtering"
+                if near_const and ftype == "numeric" else ""
+            ),
+            "human_review_required": col == "mqtt.topic" and col_unique > 1000,
+            "semantic_hint": (
+                "pre-encoded categorical"
+                if col in EDGE_SEMANTIC_CATEGORICAL else ""
+            ),
+            "leakage_risk_note": "",
+        })
+
+    return numeric_cols, categorical_cols, registry
 
 
 def build_composite_stratification_key(
@@ -1687,17 +1783,15 @@ def build_edge_dataset_splits() -> tuple[
     4. drop_duplicate_rows()
     5. replace_infinite_with_nan()
     6. replace_missing_like_tokens()
-    7. infer_numeric_columns()
-    8. map_edge_binary_labels()
-    9. identify_edge_feature_columns()
-    10. build_composite_stratification_key()
-    11. Four-way stratified split (60/15/10/15, random_state=42)
-    12. fit_edge_numeric_imputer() on train only
-    13. fit_edge_categorical_encoder() on train only
-    14. apply imputer + encoder to all four splits
-    15. inline validation checks
-    16. Save CSVs to data/splits/edge_*.csv
-    17. Build and save edge_preprocess_metadata.json
+    7. map_edge_binary_labels() and build_composite_stratification_key()
+    8. Four-way stratified split (60/15/10/15, random_state=42)
+    9. Identify high-cardinality fields and infer feature types on train only
+    10. fit_edge_numeric_imputer() on train only
+    11. fit_edge_categorical_encoder() on train only
+    12. apply imputer + encoder to all four splits
+    13. inline validation checks
+    14. Save CSVs to data/splits/edge_*.csv
+    15. Build and save edge_preprocess_metadata.json
 
     Returns
     -------
@@ -1760,61 +1854,6 @@ def build_edge_dataset_splits() -> tuple[
 
     df = map_edge_binary_labels(df, label_col, attack_type_col)
     std_label_col = config.LABEL_COL
-
-    feature_columns, excluded_columns = identify_edge_feature_columns(
-        df, std_label_col, attack_type_col, original_to_normalized
-    )
-
-    high_card_excluded = [
-        e for e in excluded_columns if e.get("category") == "high_cardinality"
-    ]
-    other_excluded = [
-        e for e in excluded_columns if e.get("category") != "high_cardinality"
-    ]
-
-    excluded_columns_serializable = []
-    for e in excluded_columns:
-        entry = dict(e)
-        excluded_columns_serializable.append(entry)
-
-    numeric_cols: list[str] = []
-    categorical_cols: list[str] = []
-    feature_type_registry: list[dict] = []
-    for col in feature_columns:
-        col_dtype = str(df[col].dtype) if col in df.columns else "unknown"
-        col_unique = int(df[col].nunique()) if col in df.columns else 0
-        if col in df.columns:
-            ftype, freason = classify_edge_feature(col, df[col])
-        else:
-            ftype, freason = "categorical", "column not in DataFrame"
-        if ftype == "numeric":
-            numeric_cols.append(col)
-        else:
-            categorical_cols.append(col)
-        near_const = (col_unique <= 5)
-        low_var = (col_unique <= 2)
-        feature_type_registry.append({
-            "feature": col,
-            "raw_dtype": col_dtype,
-            "unique_count": col_unique,
-            "final_type": ftype,
-            "reason": freason,
-            "near_constant": near_const,
-            "low_variance": low_var,
-            "near_constant_warning": (
-                f"unique_count={col_unique} — near-constant numeric; "
-                "may be dropped by Stage 1 MI filtering"
-                if near_const and ftype == "numeric" else ""
-            ),
-            "human_review_required": (
-                col == "mqtt.topic" and col_unique > 1000
-            ),
-            "semantic_hint": (
-                "pre-encoded categorical" if col in EDGE_SEMANTIC_CATEGORICAL
-                else ""
-            ),
-            "leakage_risk_note": "",
-        })
 
     strat_key = build_composite_stratification_key(
         df, std_label_col, attack_type_col
@@ -1880,6 +1919,22 @@ def build_edge_dataset_splits() -> tuple[
     val_select = val_select_df.reset_index(drop=True)
     val_calib = val_calib_df.reset_index(drop=True)
     test = test_df.reset_index(drop=True)
+
+    # All data-dependent schema decisions are fitted on the raw train split.
+    # Validation/test-only categories therefore cannot alter exclusions, types,
+    # unique counts, or near-constant diagnostics.
+    feature_columns, excluded_columns = identify_edge_feature_columns(
+        train, std_label_col, attack_type_col, original_to_normalized
+    )
+    high_card_excluded = [
+        e for e in excluded_columns if e.get("category") == "high_cardinality"
+    ]
+    other_excluded = [
+        e for e in excluded_columns if e.get("category") != "high_cardinality"
+    ]
+    numeric_cols, categorical_cols, feature_type_registry = (
+        build_edge_feature_registry(train, feature_columns)
+    )
 
     for name, sp in [("train", train), ("val_select", val_select),
                      ("val_calib", val_calib), ("test", test)]:
@@ -2030,6 +2085,7 @@ def build_edge_dataset_splits() -> tuple[
         "missing_like_tokens": config.MISSING_LIKE_TOKENS,
 
         "feature_type_registry_version": "v3.1",
+        "feature_registry_fitted_on": "train",
         "feature_type_registry": feature_type_registry,
 
         "numeric_features": numeric_cols,

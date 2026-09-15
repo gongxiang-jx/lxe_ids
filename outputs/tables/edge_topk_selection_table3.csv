@@ -1,3 +1,0 @@
-k,val_select_macro_f1,latency_mean_ms,latency_std_ms,F1_norm,L_norm,Score_alpha_0.6,Selected
-5,1.000000,1.227411,0.416624,0.000000,0.999992,-0.999992,False
-7,1.000000,1.097567,0.146158,0.000000,0.000000,-0.000000,True

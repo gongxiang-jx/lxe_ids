@@ -1,138 +1,222 @@
-# LXE-IDS
+# Auditing Decision Authority in IoT/IIoT Intrusion-Detection Evaluation
 
-本仓库提供论文 **LXE-IDS: Leakage-Controlled Evaluation for Explainable and
-Calibrated IoT/IIoT Intrusion Detection** 的实验代码与可复现结果。
+This repository is the reviewer-facing code and result package for the
+manuscript submitted to *Mobile Networks and Applications*. It contains the
+code, frozen result exports, and manuscript figures used to document the
+operation-level decision-authority audit.
 
-LXE-IDS 面向第一阶段二分类 IoT/IIoT 入侵检测，重点约束数据泄漏、训练/验证/测试边界、
-混合类型特征冗余、验证集特征预算、概率校准和部署先验偏移。仓库不包含原始数据、训练后模型或论文源文件。
+This release does not redistribute the raw benchmark datasets, processed
+split files, serialized models, or binary score archives. Dataset locations
+and the hashes of the experimental inputs are provided in the public records.
 
-## 数据集角色
+## Installation
 
-| `dataset_key` | 数据集 | 评估角色 |
-|---|---|---|
-| `main` | TON-IoT | 主要的紧凑检测基准 |
-| `aux` | UNSW-NB15 | 保留官方测试集的先验偏移困难场景 |
-| `edge` | Edge-IIoTset | 协议字段可分性诊断场景 |
-
-二分类标签统一为：`0` 表示正常流量，`1` 表示攻击流量。
-
-## 仓库结构
+Python 3.12 is recommended. Create and activate a virtual environment, then
+install the reviewer-package dependencies:
 
 ```text
-src/                         核心数据处理、特征选择、训练、校准和解释代码
-scripts/                     主实验与汇总脚本
-scripts/revision_experiments/论文补充实验的独立复现脚本
-tests/                       单元测试与性质测试
-outputs/tables/              论文使用的结构化结果
-outputs/figures/             论文使用的图形结果
-notebooks/                   EDA 与预处理示例
-```
-
-## 环境安装
-
-建议使用 Python 3.12，并在项目根目录执行：
-
-```bash
-python -m venv .venv
-# Windows PowerShell
-.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 ```
 
-## 数据准备
+`requirements.txt` is an installation convenience. The versions actually
+captured from the recorded runs are listed in `results/environment.json`.
+The optional XGBoost baseline is not required for the paper-facing checks and
+is not installed by the requirements file.
 
-原始文件放置路径：
+## What can be checked immediately
+
+Run these commands from the repository root.
+
+```text
+python scripts/verify_release.py
+python scripts/audit/run_contract_cases.py
+python scripts/figures/draw_paper_figures.py
+```
+
+The expected results are:
+
+- `verify_release.py` checks the required public entry points and file types,
+  recomputes the reported confusion-matrix metrics, checks the threshold and
+  budget exports, checks the source-to-figure bindings, and validates the
+  public data-source index.
+- `run_contract_cases.py` passes the declared example record and rejects four
+  synthetic faults: test-label threshold selection, forbidden upstream
+  ancestry, frozen-model replacement, and an undeclared contract version.
+- `draw_paper_figures.py` regenerates `Fig2`, `Fig3`, and `Fig4` in
+  `build/figures/` as PDF, EPS, and PNG files. `Fig1` is a conceptual
+  manuscript schematic and is supplied in rendered form under `figures/`.
+
+The release verifier works on the public JSON exports. Its check count is not
+an experiment count: the 5,994 threshold rows each receive several arithmetic
+checks. These checks establish release and result consistency; they do not
+replace a fresh training run on the original data.
+
+## Reproducibility boundary
+
+The package exposes three distinct levels of evidence:
+
+1. **Public release consistency.** The commands above run without the raw
+   datasets or fitted models and check the supplied result records.
+2. **Static decision-authority demonstration.** The checker in
+   `scripts/audit/record_contract.py` evaluates a declared artifact graph.
+   The example in `results/audit_cases.json` is an explanatory record
+   assembled from saved artifact bindings; it is not a recovered runtime
+   trace. The checker is a static consistency check and is not runtime
+   information-flow monitoring.
+3. **Research-runner source.** The scripts under `scripts/research/`
+   preserve the experimental entry points corresponding to the manuscript.
+   They are not a self-contained, one-command reconstruction of the archived
+   experimental workspace. Fresh execution requires the public datasets,
+   processed splits, and protocol/freeze artifacts referenced by the relevant
+   runners. Replay of downstream archived paths additionally requires
+   generated selector, model, and score artifacts. The public release
+   therefore distinguishes executable release verification from
+   reconstruction of the original experimental workspace. The archived
+   selector verifier is included for source-lineage completeness, but it
+   requires its archived selector result, CSV, score arrays, and split files
+   before it can be run.
+
+`results/verification_results.json` records the original full-workspace
+verification metadata. The executable no-data release check is
+`scripts/verify_release.py`; the two records should not be interpreted as
+the same verification level.
+
+## Experimental protocol
+
+Internal dataset keys used by the recorded artifacts are:
+
+| Internal key | Benchmark |
+| --- | --- |
+| `main` | TON-IoT |
+| `aux` | UNSW-NB15 |
+| `edge` | Edge-IIoTset |
+
+The canonical workflow distinguishes four data roles:
+
+- `train`: construction, fitting, and training-owned feature evidence;
+- `val_select`: interface admission, route/budget selection, and the
+  validation-owned threshold;
+- `val_calib`: selection and fitting of the post-freeze probability
+  calibrator;
+- `test`: terminal measurement after the relevant upstream decision
+  artifacts have been frozen.
+
+The final canonical interfaces are:
+
+| Benchmark | Route | Fields |
+| --- | --- | ---: |
+| TON-IoT | typed | 15 |
+| UNSW-NB15 | MI | 18 |
+| Edge-IIoTset | MI | 5 |
+
+The public split identities and all five split/metadata hashes for each
+benchmark are recorded in `results/data_sources.json`. The hashes are useful
+for checking locally generated splits after the corresponding source data and
+preprocessing steps have been provisioned.
+
+## Reported results represented here
+
+- On UNSW-NB15, the validation-owned threshold is `0.337` and the
+  test-owned diagnostic threshold is `0.697`. On the fixed score vector, the
+  corresponding test Macro-F1 values are `0.8633` and `0.9224`, giving an
+  oracle-minus-validation contrast of `0.0591`.
+- On the frozen UNSW-NB15 MI path, the best observed held-out prefix is
+  `k=10` with Macro-F1 `0.9008`, while the validation-owned MI budget
+  remains `k=18` with Macro-F1 `0.8958`. The held-out value does not
+  reopen the upstream budget decision.
+- On TON-IoT, the admitted 15-field typed interface has test Macro-F1
+  `0.9974`; the separately fitted 35-field reference has Macro-F1 `0.9980`.
+- The post-freeze calibration replay improves ECE and Brier score on TON-IoT
+  but worsens both metrics on UNSW-NB15. The recorded selection and terminal
+  values are provided in `results/calibration.json`.
+- On the evaluated Edge-IIoTset partition, a separately refitted diagnostic
+  model using only `mqtt.protoname` achieves Macro-F1 `1.0000`. This is a
+  fixed-partition diagnostic and does not establish generalization to new
+  devices or traffic sources.
+
+There are two different TON-IoT budget labels in the records. The `k=18`
+value in the budget-response figure is the validation-selected **MI-path
+diagnostic** budget. The admitted canonical interface is the separately
+admitted typed route at `k=15`. These are intentionally not the same
+decision.
+
+## Paper-to-artifact map
+
+| Analysis | Public result record | Relevant code |
+| --- | --- | --- |
+| Threshold decision authority | `results/threshold_authority.json` | `scripts/research/run_threshold_authority_from_scores.py` |
+| Route admission and frozen-budget analysis | `results/selector_decisions.json`, `results/budget_and_construction.json` | `scripts/research/run_selector_paper_algorithm_v1.py`, `scripts/research/run_phase4b_e2_e3.py` |
+| Final model evaluation | `results/final_evaluation.json` | `scripts/research/run_selector_paper_algorithm_final_v1.py` |
+| Calibration audit | `results/calibration.json` | `scripts/research/run_selector_paper_algorithm_calibration_v1.py` |
+| Classifier-call latency | `results/latency.json` | `scripts/research/run_selector_paper_algorithm_latency_profile_v1.py` |
+| Field interventions | `results/field_interventions.json` | `scripts/research/run_selector_paper_algorithm_field_interventions_v1.py` |
+| Representation recurrence | `results/representation_recurrence.json` | `scripts/model_input_recurrence_sensitivity_20260825.py` |
+| Static checker cases | `results/audit_cases.json` | `scripts/audit/run_contract_cases.py` |
+| Fig. 2-4 source data | `results/figure_data.json` | `scripts/figures/draw_paper_figures.py` |
+
+`results/paper_results.json` provides a compact index of the principal
+manuscript results. `results/verification_results.json` preserves the
+recorded verification summaries and source bindings.
+
+## Data access
+
+The source records point to the following public dataset pages:
+
+- [TON-IoT](https://research.unsw.edu.au/projects/toniot-datasets),
+  distributed by UNSW Canberra;
+- [UNSW-NB15](https://research.unsw.edu.au/projects/unsw-nb15-dataset),
+  distributed by UNSW Canberra;
+- [Edge-IIoTset](https://www.kaggle.com/datasets/mohamedamineferrag/edgeiiotset-cyber-security-dataset-of-iot-iiot),
+  the creator dataset record referenced by the study.
+
+`src/download_data.py` can validate or attempt the official UNSW-NB15
+download and prints manual instructions for sources that require a browser,
+Kaggle access, or local placement. It is not a universal one-command
+downloader for all three datasets. The preprocessing code expects, among
+others, the following layouts:
 
 ```text
 data/raw/ton_iot/train_test_network.csv
 data/raw/UNSW_NB15_training-set.csv
 data/raw/UNSW_NB15_testing-set.csv
-data/raw/edge/*.csv
+data/raw/edge/
 ```
 
-Edge-IIoTset 仅处理 CSV/表格文件，不处理 PCAP。原始数据和生成的划分均由 `.gitignore` 排除。
+Do not treat a downloaded file as the study split until its generated split
+hashes agree with `results/data_sources.json`.
 
-依次执行：
+## Repository layout
 
-```bash
-python src/download_data.py
-
-python src/eda.py --dataset main
-python src/eda.py --dataset aux
-python src/eda.py --dataset edge
-
-python src/preprocess.py --dataset main
-python src/preprocess.py --dataset aux
-python src/preprocess.py --dataset edge
+```text
+src/                         preprocessing, selection, fitting, evaluation
+scripts/research/            experiment runners and the selector verifier
+scripts/audit/               static declared-record checker and test cases
+scripts/figures/             JSON-to-figure regeneration
+results/                     reviewer-facing JSON exports and bindings
+figures/                     rendered manuscript figures
+requirements.txt             installation convenience
+.gitignore                    generated/data artifact exclusions
+.gitattributes                byte-preserving checkout rules
 ```
 
-TON-IoT 与 Edge-IIoTset 使用 `train/val_select/val_calib/test = 60/15/10/15`；
-UNSW-NB15 保留官方测试文件，仅在官方训练文件内部构造三个训练侧划分。
+The `LXE-IDS` identifier that appears in some code and recorded artifact names
+is retained solely to preserve the executed implementation and artifact
+lineage. It is a legacy implementation label; it does not change the title,
+scope, or decision-authority claims of the present manuscript.
 
-## 主流程
+## Recorded environment
 
-对每个 `dataset_key` 依次运行：
+The environment record reports Python `3.12.2`, NumPy `2.1.2`, pandas
+`2.2.3`, scikit-learn `1.5.2`, LightGBM `4.6.0`, and threadpoolctl `3.6.0`
+for the recorded runs. SciPy, Matplotlib, and joblib are required by
+particular statistical, figure, and model-loading paths, but their exact
+historical versions were not recorded and are therefore not guessed here.
+`requirements.txt` pins the versions that were recorded and leaves the
+unrecorded package versions unpinned.
 
-```bash
-python src/feature_selection.py --dataset main
-python src/shap_ranking.py --dataset main
-python src/topk_selection.py --dataset main
-python src/final_model.py --dataset main
-python src/calibration.py --dataset main
-python src/shap_explanation.py --dataset main
-```
+## Package scope
 
-将 `main` 替换为 `aux` 或 `edge` 可运行另外两个独立实例。所有预处理器、特征统计、
-校准器和候选预算仅使用相应训练侧数据；测试标签只用于最终一次评估。
-
-## 论文补充实验
-
-下列脚本对应论文中的主要诊断和消融：
-
-```bash
-# 等预算特征选择与 mRMR 基线
-python scripts/day16_equal_budget_fs.py
-python scripts/day16_mrmr_baseline.py
-
-# 类型感知冗余的合成压力测试
-python scripts/synth_categorical_hypothesis.py
-
-# Top-k、alpha 和 tau 敏感性
-python scripts/redraw_figure5_main.py
-python scripts/revision_experiments/run_alpha_sensitivity_multibench.py
-python scripts/revision_experiments/run_per_metric_tau.py
-
-# 延迟、同协议基线与显著性
-python scripts/revision_experiments/run_latency_profile.py
-python scripts/revision_experiments/run_leakage_aware_baseline_kasongo.py
-python scripts/revision_experiments/run_leakage_aware_baseline_disha.py
-python scripts/revision_experiments/run_round2_significance.py
-
-# 校准、阈值和协议字段诊断
-python scripts/run_shift_calibration_round3.py --dataset unsw
-python scripts/revision_experiments/run_threshold_val_select.py
-python scripts/revision_experiments/run_shortcut_feature_diagnostics.py
-```
-
-部分脚本需要先完成主流程并生成 `data/splits/` 与 `outputs/models/`。随机种子、单线程推理和输出路径均在代码中显式记录。
-
-## 测试
-
-```bash
-python -m pytest -q
-```
-
-测试覆盖数据发现、字段规范化、禁用字段审计、仅训练集拟合、分层划分、类型感知冗余、
-Top-k 选择、最终模型、概率校准和 SHAP 输出。
-
-## 数据与泄漏控制
-
-- 标签、攻击类别、记录标识符以及数据集特定的泄漏字段不会进入模型输入。
-- 缺失值填充器、类别编码器和类型注册表只在训练划分上拟合。
-- `val_select` 仅用于特征预算和阈值选择；`val_calib` 仅用于校准器选择。
-- UNSW-NB15 官方测试标签不参与校准器拟合或 EM/MLLS 目标先验估计。
-- Edge-IIoTset 的 MQTT 字段结果应与 no-MQTT 压力测试共同解读。
-
-## 代码可用性
-
-公开仓库：<https://github.com/gongxiang-jx/lxe_ids>
+The public package excludes raw datasets, processed splits, serialized models,
+and binary score archives. These omissions limit archived-workspace replay as
+described above; they do not affect the executable consistency checks over the
+public result records.

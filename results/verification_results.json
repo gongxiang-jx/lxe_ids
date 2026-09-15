@@ -1,0 +1,3160 @@
+{
+  "schema": "monet_public_verification_summary_v1",
+  "selector": {
+    "source_sha256": "f72fcc12b65ded9f86c5a164f9b2aed4cbcfc5d7c75b02170a3f2e0e45d7f22d",
+    "result": {
+      "schema_version": "selector_paper_algorithm_v1_verification_1",
+      "verified_result": "outputs/research/selector_paper_algorithm_v1_20260827/selector_paper_algorithm_v1_20260827.json",
+      "verified_result_sha256": "f2d71a62d41210a3367bc66275130f98a1288fa940c5e8067cedde5b3958c7bc",
+      "verifier": "scripts/research/verify_selector_paper_algorithm_v1.py",
+      "verifier_sha256": "95726c848152de40b775a55ecbe06eaa2991f1b34790171c6588aeebbb39d7de",
+      "status": "verified",
+      "successor_development_verified": true,
+      "canonical_submission_authorized": false,
+      "check_count": 468,
+      "failed_count": 0,
+      "failed_checks": [],
+      "checks": [
+        {
+          "name": "schema version",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "development status",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "test split flag",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "calibration split flag",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "previous result flag",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "arrays hash",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "csv hash",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "csv row count",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "protocol hash",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "source exists scripts/research/run_selector_paper_algorithm_v1.py",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "source hash scripts/research/run_selector_paper_algorithm_v1.py",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "source exists scripts/research/verify_selector_paper_algorithm_v1.py",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "source hash scripts/research/verify_selector_paper_algorithm_v1.py",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "source exists src/evidence_gated_selector.py",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "source hash src/evidence_gated_selector.py",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "source exists src/feature_selection.py",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "source hash src/feature_selection.py",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "source exists src/config.py",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "source hash src/config.py",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "array keys",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: exact development-only opened paths",
+          "passed": true,
+          "detail": [
+            "data/splits/main_preprocess_metadata.json",
+            "data/splits/main_train.csv",
+            "data/splits/main_val_select.csv"
+          ]
+        },
+        {
+          "name": "main: no calibration/test path",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: input exists data/splits/main_train.csv",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: input hash data/splits/main_train.csv",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: input exists data/splits/main_val_select.csv",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: input hash data/splits/main_val_select.csv",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: input exists data/splits/main_preprocess_metadata.json",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: input hash data/splits/main_preprocess_metadata.json",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: Stage-1 threshold reconstruction",
+          "passed": true,
+          "detail": {
+            "reported": [
+              "src_port",
+              "dst_port",
+              "proto",
+              "service",
+              "duration",
+              "src_bytes",
+              "dst_bytes",
+              "conn_state",
+              "src_pkts",
+              "src_ip_bytes",
+              "dst_pkts",
+              "dst_ip_bytes",
+              "dns_qclass",
+              "dns_qtype",
+              "dns_AA",
+              "dns_RD",
+              "dns_RA",
+              "dns_rejected"
+            ],
+            "reconstructed": [
+              "conn_state",
+              "dns_AA",
+              "dns_RA",
+              "dns_RD",
+              "dns_qclass",
+              "dns_qtype",
+              "dns_rejected",
+              "dst_bytes",
+              "dst_ip_bytes",
+              "dst_pkts",
+              "dst_port",
+              "duration",
+              "proto",
+              "service",
+              "src_bytes",
+              "src_ip_bytes",
+              "src_pkts",
+              "src_port"
+            ]
+          }
+        },
+        {
+          "name": "main: Stage-1 m_star",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: Stage-2 decision dns_RD",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: Stage-2 decision dns_qclass",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: Stage-2 decision dst_pkts",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: Stage-2 rescued list",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: Stage-2 deletion-permitted list",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: Stage-2 inconclusive list",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: Stage-2 gated typed set",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: mi search n_iter",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: mi search cv",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: mi search count",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: mi best params trace",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: mi best CV trace",
+          "passed": true,
+          "detail": {
+            "observed": 0.9977352350739087,
+            "expected": 0.9977352350739087,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "main: mi SHAP ranking",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: mi SHAP universe",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: mi candidate budget grid",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: mi_k5 SHAP prefix",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: mi_k5 Macro-F1",
+          "passed": true,
+          "detail": {
+            "observed": 0.9912371965331026,
+            "expected": 0.9912371965331026,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "main: mi_k5 MCC",
+          "passed": true,
+          "detail": {
+            "observed": 0.9825044680696934,
+            "expected": 0.9825044680696934,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "main: mi_k5 confusion",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: mi_k5 timing count",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: mi_k5 p50",
+          "passed": true,
+          "detail": {
+            "observed": 0.98885,
+            "expected": 0.98885,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "main: mi_k5 model params",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: mi_k10 SHAP prefix",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: mi_k10 Macro-F1",
+          "passed": true,
+          "detail": {
+            "observed": 0.9962877352531243,
+            "expected": 0.9962877352531243,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "main: mi_k10 MCC",
+          "passed": true,
+          "detail": {
+            "observed": 0.9925757227023496,
+            "expected": 0.9925757227023496,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "main: mi_k10 confusion",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: mi_k10 timing count",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: mi_k10 p50",
+          "passed": true,
+          "detail": {
+            "observed": 0.99535,
+            "expected": 0.99535,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "main: mi_k10 model params",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: mi_k15 SHAP prefix",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: mi_k15 Macro-F1",
+          "passed": true,
+          "detail": {
+            "observed": 0.9978638125007637,
+            "expected": 0.9978638125007637,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "main: mi_k15 MCC",
+          "passed": true,
+          "detail": {
+            "observed": 0.9957277075504501,
+            "expected": 0.9957277075504501,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "main: mi_k15 confusion",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: mi_k15 timing count",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: mi_k15 p50",
+          "passed": true,
+          "detail": {
+            "observed": 1.0232,
+            "expected": 1.0232,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "main: mi_k15 model params",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: mi_k18 SHAP prefix",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: mi_k18 Macro-F1",
+          "passed": true,
+          "detail": {
+            "observed": 0.9982197426188109,
+            "expected": 0.9982197426188109,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "main: mi_k18 MCC",
+          "passed": true,
+          "detail": {
+            "observed": 0.9964395316984067,
+            "expected": 0.9964395316984067,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "main: mi_k18 confusion",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: mi_k18 timing count",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: mi_k18 p50",
+          "passed": true,
+          "detail": {
+            "observed": 1.02285,
+            "expected": 1.02285,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "main: mi_k18 model params",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: mi/mi_k5 latency class",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: mi/mi_k10 latency class",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: mi/mi_k15 latency class",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: mi/mi_k18 latency class",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: mi selected budget",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: mi score mode",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: mi selected features",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: mi session selections",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: mi budget stability",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: mi sensitivity cells",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: mi sensitivity cell 0",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: mi sensitivity cell 1",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: mi sensitivity cell 2",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: mi sensitivity cell 3",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: mi sensitivity cell 4",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: mi sensitivity cell 5",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: mi sensitivity cell 6",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: mi sensitivity cell 7",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: mi sensitivity cell 8",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: mi sensitivity cell 9",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: mi sensitivity cell 10",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: mi sensitivity cell 11",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: mi sensitivity cell 12",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: mi sensitivity cell 13",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: mi sensitivity cell 14",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: mi sensitivity cell 15",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: typed search n_iter",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: typed search cv",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: typed search count",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: typed best params trace",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: typed best CV trace",
+          "passed": true,
+          "detail": {
+            "observed": 0.9975959707529398,
+            "expected": 0.9975959707529398,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "main: typed SHAP ranking",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: typed SHAP universe",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: typed candidate budget grid",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: typed_k5 SHAP prefix",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: typed_k5 Macro-F1",
+          "passed": true,
+          "detail": {
+            "observed": 0.9944147325082661,
+            "expected": 0.9944147325082661,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "main: typed_k5 MCC",
+          "passed": true,
+          "detail": {
+            "observed": 0.9888353820166015,
+            "expected": 0.9888353820166015,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "main: typed_k5 confusion",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: typed_k5 timing count",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: typed_k5 p50",
+          "passed": true,
+          "detail": {
+            "observed": 0.96995,
+            "expected": 0.96995,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "main: typed_k5 model params",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: typed_k10 SHAP prefix",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: typed_k10 Macro-F1",
+          "passed": true,
+          "detail": {
+            "observed": 0.9973023418623083,
+            "expected": 0.9973023418623083,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "main: typed_k10 MCC",
+          "passed": true,
+          "detail": {
+            "observed": 0.9946051019371005,
+            "expected": 0.9946051019371005,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "main: typed_k10 confusion",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: typed_k10 timing count",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: typed_k10 p50",
+          "passed": true,
+          "detail": {
+            "observed": 1.0067,
+            "expected": 1.0067,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "main: typed_k10 model params",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: typed_k15 SHAP prefix",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: typed_k15 Macro-F1",
+          "passed": true,
+          "detail": {
+            "observed": 0.9980670393093678,
+            "expected": 0.9980670393093678,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "main: typed_k15 MCC",
+          "passed": true,
+          "detail": {
+            "observed": 0.9961340992661711,
+            "expected": 0.9961340992661711,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "main: typed_k15 confusion",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: typed_k15 timing count",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: typed_k15 p50",
+          "passed": true,
+          "detail": {
+            "observed": 1.0209,
+            "expected": 1.0209,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "main: typed_k15 model params",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: typed/typed_k5 latency class",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: typed/typed_k10 latency class",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: typed/typed_k15 latency class",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: typed selected budget",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: typed score mode",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: typed selected features",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: typed session selections",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: typed budget stability",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: typed sensitivity cells",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: typed sensitivity cell 0",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: typed sensitivity cell 1",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: typed sensitivity cell 2",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: typed sensitivity cell 3",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: typed sensitivity cell 4",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: typed sensitivity cell 5",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: typed sensitivity cell 6",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: typed sensitivity cell 7",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: typed sensitivity cell 8",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: typed sensitivity cell 9",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: typed sensitivity cell 10",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: typed sensitivity cell 11",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: typed sensitivity cell 12",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: typed sensitivity cell 13",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: typed sensitivity cell 14",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: typed sensitivity cell 15",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: route seed 42 observed",
+          "passed": true,
+          "detail": {
+            "observed": -0.00015270330944305854,
+            "expected": -0.00015270330944305854,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "main: route seed 42 lower",
+          "passed": true,
+          "detail": {
+            "observed": -0.000407008476992049,
+            "expected": -0.000407008476992049,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "main: route seed 42 upper",
+          "passed": true,
+          "detail": {
+            "observed": 0.00010131391681471591,
+            "expected": 0.00010131391681471591,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "main: route seed 2025 observed",
+          "passed": true,
+          "detail": {
+            "observed": -0.00015270330944305854,
+            "expected": -0.00015270330944305854,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "main: route seed 2025 lower",
+          "passed": true,
+          "detail": {
+            "observed": -0.0004069171288393236,
+            "expected": -0.0004069171288393236,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "main: route seed 2025 upper",
+          "passed": true,
+          "detail": {
+            "observed": 0.00010123297925624941,
+            "expected": 0.00010123297925624941,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "main: route seed 2026 observed",
+          "passed": true,
+          "detail": {
+            "observed": -0.00015270330944305854,
+            "expected": -0.00015270330944305854,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "main: route seed 2026 lower",
+          "passed": true,
+          "detail": {
+            "observed": -0.000406829446232837,
+            "expected": -0.000406829446232837,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "main: route seed 2026 upper",
+          "passed": true,
+          "detail": {
+            "observed": 0.0001012555202179799,
+            "expected": 0.0001012555202179799,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "main: aggregate observed",
+          "passed": true,
+          "detail": {
+            "observed": -0.00015270330944305854,
+            "expected": -0.00015270330944305854,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "main: aggregate lower",
+          "passed": true,
+          "detail": {
+            "observed": -0.0004068241023695796,
+            "expected": -0.0004068241023695796,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "main: aggregate upper",
+          "passed": true,
+          "detail": {
+            "observed": 0.00010126137784682854,
+            "expected": 0.00010126137784682854,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "main: admission conditions",
+          "passed": true,
+          "detail": {
+            "reported": {
+              "mi_budget_stable": true,
+              "typed_budget_stable": true,
+              "minimum_noninferior_seeds_met": true,
+              "aggregate_delta_finite": true,
+              "aggregate_lower_bound_finite": true,
+              "aggregate_noninferiority_met": true,
+              "complexity_reduction_met": true,
+              "admissible_universe_satisfied": true,
+              "development_access_contract_satisfied": true
+            },
+            "reconstructed": {
+              "mi_budget_stable": true,
+              "typed_budget_stable": true,
+              "minimum_noninferior_seeds_met": true,
+              "aggregate_delta_finite": true,
+              "aggregate_lower_bound_finite": true,
+              "aggregate_noninferiority_met": true,
+              "complexity_reduction_met": true,
+              "admissible_universe_satisfied": true,
+              "development_access_contract_satisfied": true
+            }
+          }
+        },
+        {
+          "name": "main: admission decision",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: final development route",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: final development k",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "main: final development features",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: exact development-only opened paths",
+          "passed": true,
+          "detail": [
+            "data/splits/aux_preprocess_metadata.json",
+            "data/splits/aux_train.csv",
+            "data/splits/aux_val_select.csv"
+          ]
+        },
+        {
+          "name": "aux: no calibration/test path",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: input exists data/splits/aux_train.csv",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: input hash data/splits/aux_train.csv",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: input exists data/splits/aux_val_select.csv",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: input hash data/splits/aux_val_select.csv",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: input exists data/splits/aux_preprocess_metadata.json",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: input hash data/splits/aux_preprocess_metadata.json",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: Stage-1 threshold reconstruction",
+          "passed": true,
+          "detail": {
+            "reported": [
+              "dur",
+              "dpkts",
+              "sbytes",
+              "dbytes",
+              "rate",
+              "sttl",
+              "dttl",
+              "sload",
+              "dload",
+              "sinpkt",
+              "dinpkt",
+              "sjit",
+              "tcprtt",
+              "synack",
+              "ackdat",
+              "smean",
+              "dmean",
+              "ct_state_ttl"
+            ],
+            "reconstructed": [
+              "ackdat",
+              "ct_state_ttl",
+              "dbytes",
+              "dinpkt",
+              "dload",
+              "dmean",
+              "dpkts",
+              "dttl",
+              "dur",
+              "rate",
+              "sbytes",
+              "sinpkt",
+              "sjit",
+              "sload",
+              "smean",
+              "sttl",
+              "synack",
+              "tcprtt"
+            ]
+          }
+        },
+        {
+          "name": "aux: Stage-1 m_star",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: Stage-2 decision ackdat",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: Stage-2 decision dpkts",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: Stage-2 decision synack",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: Stage-2 rescued list",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: Stage-2 deletion-permitted list",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: Stage-2 inconclusive list",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: Stage-2 gated typed set",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: mi search n_iter",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: mi search cv",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: mi search count",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: mi best params trace",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: mi best CV trace",
+          "passed": true,
+          "detail": {
+            "observed": 0.9315578132364468,
+            "expected": 0.9315578132364468,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "aux: mi SHAP ranking",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: mi SHAP universe",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: mi candidate budget grid",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: mi_k5 SHAP prefix",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: mi_k5 Macro-F1",
+          "passed": true,
+          "detail": {
+            "observed": 0.9270299042978594,
+            "expected": 0.9270299042978594,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "aux: mi_k5 MCC",
+          "passed": true,
+          "detail": {
+            "observed": 0.8546805494687243,
+            "expected": 0.8546805494687243,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "aux: mi_k5 confusion",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: mi_k5 timing count",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: mi_k5 p50",
+          "passed": true,
+          "detail": {
+            "observed": 1.1593,
+            "expected": 1.1593,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "aux: mi_k5 model params",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: mi_k10 SHAP prefix",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: mi_k10 Macro-F1",
+          "passed": true,
+          "detail": {
+            "observed": 0.933093912727744,
+            "expected": 0.933093912727744,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "aux: mi_k10 MCC",
+          "passed": true,
+          "detail": {
+            "observed": 0.8668840813306057,
+            "expected": 0.8668840813306057,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "aux: mi_k10 confusion",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: mi_k10 timing count",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: mi_k10 p50",
+          "passed": true,
+          "detail": {
+            "observed": 1.1759499999999998,
+            "expected": 1.1759499999999998,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "aux: mi_k10 model params",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: mi_k15 SHAP prefix",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: mi_k15 Macro-F1",
+          "passed": true,
+          "detail": {
+            "observed": 0.933756784108294,
+            "expected": 0.933756784108294,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "aux: mi_k15 MCC",
+          "passed": true,
+          "detail": {
+            "observed": 0.8681053030164703,
+            "expected": 0.8681053030164703,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "aux: mi_k15 confusion",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: mi_k15 timing count",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: mi_k15 p50",
+          "passed": true,
+          "detail": {
+            "observed": 1.1944499999999998,
+            "expected": 1.1944499999999998,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "aux: mi_k15 model params",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: mi_k18 SHAP prefix",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: mi_k18 Macro-F1",
+          "passed": true,
+          "detail": {
+            "observed": 0.9339981479804382,
+            "expected": 0.9339981479804382,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "aux: mi_k18 MCC",
+          "passed": true,
+          "detail": {
+            "observed": 0.8684675718976304,
+            "expected": 0.8684675718976304,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "aux: mi_k18 confusion",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: mi_k18 timing count",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: mi_k18 p50",
+          "passed": true,
+          "detail": {
+            "observed": 1.19415,
+            "expected": 1.19415,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "aux: mi_k18 model params",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: mi/mi_k5 latency class",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: mi/mi_k10 latency class",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: mi/mi_k15 latency class",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: mi/mi_k18 latency class",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: mi selected budget",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: mi score mode",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: mi selected features",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: mi session selections",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: mi budget stability",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: mi sensitivity cells",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: mi sensitivity cell 0",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: mi sensitivity cell 1",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: mi sensitivity cell 2",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: mi sensitivity cell 3",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: mi sensitivity cell 4",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: mi sensitivity cell 5",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: mi sensitivity cell 6",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: mi sensitivity cell 7",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: mi sensitivity cell 8",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: mi sensitivity cell 9",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: mi sensitivity cell 10",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: mi sensitivity cell 11",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: mi sensitivity cell 12",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: mi sensitivity cell 13",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: mi sensitivity cell 14",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: mi sensitivity cell 15",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: typed search n_iter",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: typed search cv",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: typed search count",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: typed best params trace",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: typed best CV trace",
+          "passed": true,
+          "detail": {
+            "observed": 0.9315578132364468,
+            "expected": 0.9315578132364468,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "aux: typed SHAP ranking",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: typed SHAP universe",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: typed candidate budget grid",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: typed_k5 SHAP prefix",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: typed_k5 Macro-F1",
+          "passed": true,
+          "detail": {
+            "observed": 0.9270299042978594,
+            "expected": 0.9270299042978594,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "aux: typed_k5 MCC",
+          "passed": true,
+          "detail": {
+            "observed": 0.8546805494687243,
+            "expected": 0.8546805494687243,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "aux: typed_k5 confusion",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: typed_k5 timing count",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: typed_k5 p50",
+          "passed": true,
+          "detail": {
+            "observed": 1.13895,
+            "expected": 1.13895,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "aux: typed_k5 model params",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: typed_k10 SHAP prefix",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: typed_k10 Macro-F1",
+          "passed": true,
+          "detail": {
+            "observed": 0.933093912727744,
+            "expected": 0.933093912727744,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "aux: typed_k10 MCC",
+          "passed": true,
+          "detail": {
+            "observed": 0.8668840813306057,
+            "expected": 0.8668840813306057,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "aux: typed_k10 confusion",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: typed_k10 timing count",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: typed_k10 p50",
+          "passed": true,
+          "detail": {
+            "observed": 1.1755,
+            "expected": 1.1755,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "aux: typed_k10 model params",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: typed_k15 SHAP prefix",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: typed_k15 Macro-F1",
+          "passed": true,
+          "detail": {
+            "observed": 0.933756784108294,
+            "expected": 0.933756784108294,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "aux: typed_k15 MCC",
+          "passed": true,
+          "detail": {
+            "observed": 0.8681053030164703,
+            "expected": 0.8681053030164703,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "aux: typed_k15 confusion",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: typed_k15 timing count",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: typed_k15 p50",
+          "passed": true,
+          "detail": {
+            "observed": 1.1823,
+            "expected": 1.1823,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "aux: typed_k15 model params",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: typed_k18 SHAP prefix",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: typed_k18 Macro-F1",
+          "passed": true,
+          "detail": {
+            "observed": 0.9339981479804382,
+            "expected": 0.9339981479804382,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "aux: typed_k18 MCC",
+          "passed": true,
+          "detail": {
+            "observed": 0.8684675718976304,
+            "expected": 0.8684675718976304,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "aux: typed_k18 confusion",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: typed_k18 timing count",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: typed_k18 p50",
+          "passed": true,
+          "detail": {
+            "observed": 1.1982,
+            "expected": 1.1982,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "aux: typed_k18 model params",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: typed/typed_k5 latency class",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: typed/typed_k10 latency class",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: typed/typed_k15 latency class",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: typed/typed_k18 latency class",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: typed selected budget",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: typed score mode",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: typed selected features",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: typed session selections",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: typed budget stability",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: typed sensitivity cells",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: typed sensitivity cell 0",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: typed sensitivity cell 1",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: typed sensitivity cell 2",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: typed sensitivity cell 3",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: typed sensitivity cell 4",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: typed sensitivity cell 5",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: typed sensitivity cell 6",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: typed sensitivity cell 7",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: typed sensitivity cell 8",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: typed sensitivity cell 9",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: typed sensitivity cell 10",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: typed sensitivity cell 11",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: typed sensitivity cell 12",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: typed sensitivity cell 13",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: typed sensitivity cell 14",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: typed sensitivity cell 15",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: route seed 42 observed",
+          "passed": true,
+          "detail": {
+            "observed": 0.0,
+            "expected": 0.0,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "aux: route seed 42 lower",
+          "passed": true,
+          "detail": {
+            "observed": 0.0,
+            "expected": 0.0,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "aux: route seed 42 upper",
+          "passed": true,
+          "detail": {
+            "observed": 0.0,
+            "expected": 0.0,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "aux: route seed 2025 observed",
+          "passed": true,
+          "detail": {
+            "observed": 0.0,
+            "expected": 0.0,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "aux: route seed 2025 lower",
+          "passed": true,
+          "detail": {
+            "observed": 0.0,
+            "expected": 0.0,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "aux: route seed 2025 upper",
+          "passed": true,
+          "detail": {
+            "observed": 0.0,
+            "expected": 0.0,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "aux: route seed 2026 observed",
+          "passed": true,
+          "detail": {
+            "observed": 0.0,
+            "expected": 0.0,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "aux: route seed 2026 lower",
+          "passed": true,
+          "detail": {
+            "observed": 0.0,
+            "expected": 0.0,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "aux: route seed 2026 upper",
+          "passed": true,
+          "detail": {
+            "observed": 0.0,
+            "expected": 0.0,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "aux: aggregate observed",
+          "passed": true,
+          "detail": {
+            "observed": 0.0,
+            "expected": 0.0,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "aux: aggregate lower",
+          "passed": true,
+          "detail": {
+            "observed": 0.0,
+            "expected": 0.0,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "aux: aggregate upper",
+          "passed": true,
+          "detail": {
+            "observed": 0.0,
+            "expected": 0.0,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "aux: admission conditions",
+          "passed": true,
+          "detail": {
+            "reported": {
+              "mi_budget_stable": true,
+              "typed_budget_stable": true,
+              "minimum_noninferior_seeds_met": true,
+              "aggregate_delta_finite": true,
+              "aggregate_lower_bound_finite": true,
+              "aggregate_noninferiority_met": true,
+              "complexity_reduction_met": false,
+              "admissible_universe_satisfied": true,
+              "development_access_contract_satisfied": true
+            },
+            "reconstructed": {
+              "mi_budget_stable": true,
+              "typed_budget_stable": true,
+              "minimum_noninferior_seeds_met": true,
+              "aggregate_delta_finite": true,
+              "aggregate_lower_bound_finite": true,
+              "aggregate_noninferiority_met": true,
+              "complexity_reduction_met": false,
+              "admissible_universe_satisfied": true,
+              "development_access_contract_satisfied": true
+            }
+          }
+        },
+        {
+          "name": "aux: admission decision",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: final development route",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: final development k",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "aux: final development features",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: exact development-only opened paths",
+          "passed": true,
+          "detail": [
+            "data/splits/edge_preprocess_metadata.json",
+            "data/splits/edge_train.csv",
+            "data/splits/edge_val_select.csv"
+          ]
+        },
+        {
+          "name": "edge: no calibration/test path",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: input exists data/splits/edge_train.csv",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: input hash data/splits/edge_train.csv",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: input exists data/splits/edge_val_select.csv",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: input hash data/splits/edge_val_select.csv",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: input exists data/splits/edge_preprocess_metadata.json",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: input hash data/splits/edge_preprocess_metadata.json",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: Stage-1 threshold reconstruction",
+          "passed": true,
+          "detail": {
+            "reported": [
+              "http.request.method",
+              "http.request.version",
+              "tcp.ack",
+              "tcp.ack_raw",
+              "tcp.flags",
+              "tcp.len",
+              "tcp.seq",
+              "mqtt.conack.flags",
+              "mqtt.hdrflags",
+              "mqtt.msgtype",
+              "mqtt.protoname",
+              "mqtt.topic"
+            ],
+            "reconstructed": [
+              "http.request.method",
+              "http.request.version",
+              "mqtt.conack.flags",
+              "mqtt.hdrflags",
+              "mqtt.msgtype",
+              "mqtt.protoname",
+              "mqtt.topic",
+              "tcp.ack",
+              "tcp.ack_raw",
+              "tcp.flags",
+              "tcp.len",
+              "tcp.seq"
+            ]
+          }
+        },
+        {
+          "name": "edge: Stage-1 m_star",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: Stage-2 decision mqtt.msgtype",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: Stage-2 rescued list",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: Stage-2 deletion-permitted list",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: Stage-2 inconclusive list",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: Stage-2 gated typed set",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: mi search n_iter",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: mi search cv",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: mi search count",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: mi best params trace",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: mi best CV trace",
+          "passed": true,
+          "detail": {
+            "observed": 1.0,
+            "expected": 1.0,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "edge: mi SHAP ranking",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: mi SHAP universe",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: mi candidate budget grid",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: mi_k5 SHAP prefix",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: mi_k5 Macro-F1",
+          "passed": true,
+          "detail": {
+            "observed": 1.0,
+            "expected": 1.0,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "edge: mi_k5 MCC",
+          "passed": true,
+          "detail": {
+            "observed": 1.0,
+            "expected": 1.0,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "edge: mi_k5 confusion",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: mi_k5 timing count",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: mi_k5 p50",
+          "passed": true,
+          "detail": {
+            "observed": 0.9742999999999999,
+            "expected": 0.9742999999999999,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "edge: mi_k5 model params",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: mi_k10 SHAP prefix",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: mi_k10 Macro-F1",
+          "passed": true,
+          "detail": {
+            "observed": 1.0,
+            "expected": 1.0,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "edge: mi_k10 MCC",
+          "passed": true,
+          "detail": {
+            "observed": 1.0,
+            "expected": 1.0,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "edge: mi_k10 confusion",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: mi_k10 timing count",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: mi_k10 p50",
+          "passed": true,
+          "detail": {
+            "observed": 0.991,
+            "expected": 0.991,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "edge: mi_k10 model params",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: mi_k12 SHAP prefix",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: mi_k12 Macro-F1",
+          "passed": true,
+          "detail": {
+            "observed": 1.0,
+            "expected": 1.0,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "edge: mi_k12 MCC",
+          "passed": true,
+          "detail": {
+            "observed": 1.0,
+            "expected": 1.0,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "edge: mi_k12 confusion",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: mi_k12 timing count",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: mi_k12 p50",
+          "passed": true,
+          "detail": {
+            "observed": 0.99595,
+            "expected": 0.99595,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "edge: mi_k12 model params",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: mi/mi_k5 latency class",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: mi/mi_k10 latency class",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: mi/mi_k12 latency class",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: mi selected budget",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: mi score mode",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: mi selected features",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: mi session selections",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: mi budget stability",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: mi sensitivity cells",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: mi sensitivity cell 0",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: mi sensitivity cell 1",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: mi sensitivity cell 2",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: mi sensitivity cell 3",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: mi sensitivity cell 4",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: mi sensitivity cell 5",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: mi sensitivity cell 6",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: mi sensitivity cell 7",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: mi sensitivity cell 8",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: mi sensitivity cell 9",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: mi sensitivity cell 10",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: mi sensitivity cell 11",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: mi sensitivity cell 12",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: mi sensitivity cell 13",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: mi sensitivity cell 14",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: mi sensitivity cell 15",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: typed search n_iter",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: typed search cv",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: typed search count",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: typed best params trace",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: typed best CV trace",
+          "passed": true,
+          "detail": {
+            "observed": 1.0,
+            "expected": 1.0,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "edge: typed SHAP ranking",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: typed SHAP universe",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: typed candidate budget grid",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: typed_k5 SHAP prefix",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: typed_k5 Macro-F1",
+          "passed": true,
+          "detail": {
+            "observed": 1.0,
+            "expected": 1.0,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "edge: typed_k5 MCC",
+          "passed": true,
+          "detail": {
+            "observed": 1.0,
+            "expected": 1.0,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "edge: typed_k5 confusion",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: typed_k5 timing count",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: typed_k5 p50",
+          "passed": true,
+          "detail": {
+            "observed": 0.9664,
+            "expected": 0.9664,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "edge: typed_k5 model params",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: typed_k10 SHAP prefix",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: typed_k10 Macro-F1",
+          "passed": true,
+          "detail": {
+            "observed": 1.0,
+            "expected": 1.0,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "edge: typed_k10 MCC",
+          "passed": true,
+          "detail": {
+            "observed": 1.0,
+            "expected": 1.0,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "edge: typed_k10 confusion",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: typed_k10 timing count",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: typed_k10 p50",
+          "passed": true,
+          "detail": {
+            "observed": 0.9922,
+            "expected": 0.9922,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "edge: typed_k10 model params",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: typed_k11 SHAP prefix",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: typed_k11 Macro-F1",
+          "passed": true,
+          "detail": {
+            "observed": 1.0,
+            "expected": 1.0,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "edge: typed_k11 MCC",
+          "passed": true,
+          "detail": {
+            "observed": 1.0,
+            "expected": 1.0,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "edge: typed_k11 confusion",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: typed_k11 timing count",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: typed_k11 p50",
+          "passed": true,
+          "detail": {
+            "observed": 0.9923,
+            "expected": 0.9923,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "edge: typed_k11 model params",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: typed/typed_k5 latency class",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: typed/typed_k10 latency class",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: typed/typed_k11 latency class",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: typed selected budget",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: typed score mode",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: typed selected features",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: typed session selections",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: typed budget stability",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: typed sensitivity cells",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: typed sensitivity cell 0",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: typed sensitivity cell 1",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: typed sensitivity cell 2",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: typed sensitivity cell 3",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: typed sensitivity cell 4",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: typed sensitivity cell 5",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: typed sensitivity cell 6",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: typed sensitivity cell 7",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: typed sensitivity cell 8",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: typed sensitivity cell 9",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: typed sensitivity cell 10",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: typed sensitivity cell 11",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: typed sensitivity cell 12",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: typed sensitivity cell 13",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: typed sensitivity cell 14",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: typed sensitivity cell 15",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: route seed 42 observed",
+          "passed": true,
+          "detail": {
+            "observed": 0.0,
+            "expected": 0.0,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "edge: route seed 42 lower",
+          "passed": true,
+          "detail": {
+            "observed": 0.0,
+            "expected": 0.0,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "edge: route seed 42 upper",
+          "passed": true,
+          "detail": {
+            "observed": 0.0,
+            "expected": 0.0,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "edge: route seed 2025 observed",
+          "passed": true,
+          "detail": {
+            "observed": 0.0,
+            "expected": 0.0,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "edge: route seed 2025 lower",
+          "passed": true,
+          "detail": {
+            "observed": 0.0,
+            "expected": 0.0,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "edge: route seed 2025 upper",
+          "passed": true,
+          "detail": {
+            "observed": 0.0,
+            "expected": 0.0,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "edge: route seed 2026 observed",
+          "passed": true,
+          "detail": {
+            "observed": 0.0,
+            "expected": 0.0,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "edge: route seed 2026 lower",
+          "passed": true,
+          "detail": {
+            "observed": 0.0,
+            "expected": 0.0,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "edge: route seed 2026 upper",
+          "passed": true,
+          "detail": {
+            "observed": 0.0,
+            "expected": 0.0,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "edge: aggregate observed",
+          "passed": true,
+          "detail": {
+            "observed": 0.0,
+            "expected": 0.0,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "edge: aggregate lower",
+          "passed": true,
+          "detail": {
+            "observed": 0.0,
+            "expected": 0.0,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "edge: aggregate upper",
+          "passed": true,
+          "detail": {
+            "observed": 0.0,
+            "expected": 0.0,
+            "tolerance": 1e-12
+          }
+        },
+        {
+          "name": "edge: admission conditions",
+          "passed": true,
+          "detail": {
+            "reported": {
+              "mi_budget_stable": true,
+              "typed_budget_stable": true,
+              "minimum_noninferior_seeds_met": true,
+              "aggregate_delta_finite": true,
+              "aggregate_lower_bound_finite": true,
+              "aggregate_noninferiority_met": true,
+              "complexity_reduction_met": false,
+              "admissible_universe_satisfied": true,
+              "development_access_contract_satisfied": true
+            },
+            "reconstructed": {
+              "mi_budget_stable": true,
+              "typed_budget_stable": true,
+              "minimum_noninferior_seeds_met": true,
+              "aggregate_delta_finite": true,
+              "aggregate_lower_bound_finite": true,
+              "aggregate_noninferiority_met": true,
+              "complexity_reduction_met": false,
+              "admissible_universe_satisfied": true,
+              "development_access_contract_satisfied": true
+            }
+          }
+        },
+        {
+          "name": "edge: admission decision",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: final development route",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: final development k",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "edge: final development features",
+          "passed": true,
+          "detail": null
+        }
+      ]
+    }
+  },
+  "threshold_authority": {
+    "candidate_source_sha256": "8024bc5a66246c6f609af226458345e539ddf9a450b0b4fb6769bf6cff6f7198",
+    "corrected_provenance_sha256": "bbca2a4d69ba65468e71746eaa7de2a21261ecd2bc867c69a2dc0ca47d3b687f",
+    "verification_source_sha256": "1f73879fa81179052904e469b68ce9b0786138f41da3f01b0e319b484eb59f7d",
+    "result": {
+      "passed": true,
+      "count": 6390,
+      "failures": [],
+      "e3_identical_interfaces": {
+        "main": [],
+        "aux": [
+          [
+            "lxe_ids",
+            "mi_only"
+          ],
+          [
+            "lxe_ids",
+            "shap_only"
+          ],
+          [
+            "lxe_ids",
+            "mrmr_mid"
+          ],
+          [
+            "mi_only",
+            "shap_only"
+          ],
+          [
+            "mi_only",
+            "mrmr_mid"
+          ],
+          [
+            "shap_only",
+            "mrmr_mid"
+          ]
+        ],
+        "edge": [
+          [
+            "lxe_ids",
+            "shap_only"
+          ],
+          [
+            "lxe_ids",
+            "forced_pearson"
+          ],
+          [
+            "shap_only",
+            "forced_pearson"
+          ]
+        ]
+      },
+      "verification_scope": "metrics, model replay, row binding and explicit design checks; not population validation"
+    }
+  },
+  "budget_and_construction": {
+    "source_sha256": "3010bbff1a128fc973c27e754df7d2470ee938115997db754233e1e418a08501",
+    "result": {
+      "schema": "phase4b_verification_v1",
+      "checks": [
+        {
+          "name": "A_freeze_exists_and_frozen",
+          "pass": true,
+          "detail": "2026-09-10T10:33:38.370456+00:00"
+        },
+        {
+          "name": "B_ordering_from_authorized_upstream_only",
+          "pass": true,
+          "detail": "orderings come from the frozen selector artifact (computed_on=training_split_only)"
+        },
+        {
+          "name": "C_nested_prefixes_verified",
+          "pass": true,
+          "detail": "S_k1 subset S_k2 ... holds"
+        },
+        {
+          "name": "D_same_learner_within_dataset",
+          "pass": true,
+          "detail": "one learner_config_hash per dataset across all E2 and E3 rows"
+        },
+        {
+          "name": "E_full_input_reference_matched",
+          "pass": true,
+          "detail": "one full-input row per dataset, same learner and threshold"
+        },
+        {
+          "name": "F_realized_k_accurate",
+          "pass": true,
+          "detail": "realized_k equals the archived feature-list length"
+        },
+        {
+          "name": "G_H_model_and_feature_hashes_resolve",
+          "pass": true,
+          "detail": "every candidate binds to an archived feature list and model hash"
+        },
+        {
+          "name": "I_predictions_independently_reproduce_metrics",
+          "pass": true,
+          "detail": "max abs diff 0.000e+00 ()"
+        },
+        {
+          "name": "K_selected_k_matches_frozen_validation_owned_budget",
+          "pass": true,
+          "detail": "is_selected_budget marks the frozen k*, not a test-best k"
+        },
+        {
+          "name": "L_no_test_best_k_promoted",
+          "pass": true,
+          "detail": "selected marker is the validation-owned k, independent of the test argmax"
+        },
+        {
+          "name": "E3_C_exact_cardinality_panel_accurate",
+          "pass": true,
+          "detail": "every row whose realized k equals k* is labelled exact_cardinality"
+        },
+        {
+          "name": "E3_D_constrained_rows_separately_labelled",
+          "pass": true,
+          "detail": "2 constrained row(s): main/forced_pearson k=14, aux/forced_pearson k=15"
+        },
+        {
+          "name": "E3_L_all_declared_methods_retained",
+          "pass": true,
+          "detail": "all present"
+        },
+        {
+          "name": "E3_E_identical_learner_across_methods",
+          "pass": true,
+          "detail": "verified together with check D"
+        }
+      ],
+      "n_pass": 14,
+      "n_total": 14,
+      "status": "PASS"
+    }
+  },
+  "repaired_result_checks": {
+    "source_sha256": "1f73879fa81179052904e469b68ce9b0786138f41da3f01b0e319b484eb59f7d",
+    "result": {
+      "passed": true,
+      "count": 6390,
+      "failures": [],
+      "e3_identical_interfaces": {
+        "main": [],
+        "aux": [
+          [
+            "lxe_ids",
+            "mi_only"
+          ],
+          [
+            "lxe_ids",
+            "shap_only"
+          ],
+          [
+            "lxe_ids",
+            "mrmr_mid"
+          ],
+          [
+            "mi_only",
+            "shap_only"
+          ],
+          [
+            "mi_only",
+            "mrmr_mid"
+          ],
+          [
+            "shap_only",
+            "mrmr_mid"
+          ]
+        ],
+        "edge": [
+          [
+            "lxe_ids",
+            "shap_only"
+          ],
+          [
+            "lxe_ids",
+            "forced_pearson"
+          ],
+          [
+            "shap_only",
+            "forced_pearson"
+          ]
+        ]
+      },
+      "verification_scope": "metrics, model replay, row binding and explicit design checks; not population validation"
+    }
+  }
+}

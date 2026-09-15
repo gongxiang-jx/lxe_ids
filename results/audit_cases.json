@@ -1,0 +1,140 @@
+{
+  "schema": "monet_public_audit_cases_v1",
+  "checker_sha256": "302778f2d4bac82ca314c459fa5b9a97499912cfb88fe0dbad732f6065fad552",
+  "record_kind": "illustrative_static_checker_fixture",
+  "covered_operations": [
+    "validation_threshold"
+  ],
+  "runtime_trace_recovered": false,
+  "record_example": {
+    "schema": "monet_record_example_v1",
+    "contract_version": "editorial-audit-20260913",
+    "origin": "Newly assembled explanatory record from saved artifact bindings; not a recovered runtime trace.",
+    "nodes": {
+      "development": {
+        "parents": [],
+        "information": [
+          "training",
+          "selection"
+        ]
+      },
+      "interface": {
+        "parents": [
+          "development"
+        ],
+        "sha256": "f2d71a62d41210a3367bc66275130f98a1288fa940c5e8067cedde5b3958c7bc"
+      },
+      "model": {
+        "parents": [
+          "interface"
+        ],
+        "sha256": "72ccedbe489355f0dfc041159545773c5a8042218908459ebb6b335eb08f5741"
+      },
+      "selection_scores": {
+        "parents": [
+          "model"
+        ],
+        "information": [
+          "selection_scores"
+        ]
+      },
+      "selection_labels": {
+        "parents": [],
+        "information": [
+          "selection_labels"
+        ]
+      },
+      "test_labels": {
+        "parents": [],
+        "information": [
+          "test_labels"
+        ]
+      }
+    },
+    "operations": [
+      {
+        "id": "validation_threshold",
+        "required_owner": "selection",
+        "observed_owner": "selection",
+        "inputs": [
+          "selection_scores",
+          "selection_labels"
+        ],
+        "allowed_information": [
+          "training",
+          "selection",
+          "selection_scores",
+          "selection_labels"
+        ],
+        "forbidden_information": [
+          "test_labels"
+        ],
+        "frozen_inputs": {
+          "model": "72ccedbe489355f0dfc041159545773c5a8042218908459ebb6b335eb08f5741"
+        },
+        "permitted_consumers": [
+          "diagnostic_report"
+        ],
+        "observed_consumers": [
+          "diagnostic_report"
+        ],
+        "contract_version": "editorial-audit-20260913"
+      }
+    ]
+  },
+  "record_fault_examples": [
+    {
+      "injected_fault": "test_label_threshold",
+      "synthetic_metadata_only": true,
+      "failures": [
+        [
+          "validation_threshold",
+          "owner_mismatch"
+        ],
+        [
+          "validation_threshold",
+          "forbidden_ancestor_information"
+        ],
+        [
+          "validation_threshold",
+          "outside_allowed_information"
+        ]
+      ]
+    },
+    {
+      "injected_fault": "test_derived_parent",
+      "synthetic_metadata_only": true,
+      "failures": [
+        [
+          "validation_threshold",
+          "forbidden_ancestor_information"
+        ],
+        [
+          "validation_threshold",
+          "outside_allowed_information"
+        ]
+      ]
+    },
+    {
+      "injected_fault": "replaced_frozen_model",
+      "synthetic_metadata_only": true,
+      "failures": [
+        [
+          "validation_threshold",
+          "frozen_hash_mismatch"
+        ]
+      ]
+    },
+    {
+      "injected_fault": "changed_contract_version",
+      "synthetic_metadata_only": true,
+      "failures": [
+        [
+          "validation_threshold",
+          "contract_version_mismatch"
+        ]
+      ]
+    }
+  ],
+  "scope": "Static consistency of the submitted declared record graph; not runtime information-flow monitoring."
+}

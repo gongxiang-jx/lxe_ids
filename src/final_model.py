@@ -26,6 +26,7 @@ from sklearn.model_selection import RandomizedSearchCV
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import config
+from artifact_validation import load_validated_topk_artifact
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from evaluate import (
@@ -37,12 +38,20 @@ from evaluate import (
 
 def load_top_k_star_features(
     dataset_key: str = "main",
+    *,
+    validate_current: bool = True,
+    artifact_suffix: str = "_v2",
+    output_dir: Path | None = None,
 ) -> tuple[int, list[str]]:
+    output_dir = output_dir or config.OUTPUT_TABLE_DIR
     path = (
-        config.OUTPUT_TABLE_DIR
-        / f"{dataset_key}_topk_selection_full.json"
+        output_dir
+        / f"{dataset_key}_topk_selection_full{artifact_suffix}.json"
     )
-    data = json.loads(path.read_text())
+    if validate_current:
+        data = load_validated_topk_artifact(dataset_key, path)
+    else:
+        data = json.loads(path.read_text(encoding="utf-8"))
     return data["k_star"], data["selected_features_at_k_star"]
 
 
@@ -102,14 +111,22 @@ def train_final_lightgbm(
 def run_final_evaluation(
     dataset_key: str = "main",
     output_dir: Path | None = None,
+    artifact_suffix: str = "_v2",
 ) -> dict:
+    if artifact_suffix and not artifact_suffix.startswith("_"):
+        raise ValueError("artifact_suffix must be empty or start with '_'")
     output_dir = output_dir or config.OUTPUT_TABLE_DIR
     output_dir.mkdir(parents=True, exist_ok=True)
 
     print(f"\n[final-model] Final LightGBM + Test Evaluation: {dataset_key}")
     print("=" * 60)
 
-    k_star, top_features = load_top_k_star_features(dataset_key)
+    k_star, top_features = load_top_k_star_features(
+        dataset_key,
+        validate_current=True,
+        artifact_suffix=artifact_suffix,
+        output_dir=output_dir,
+    )
     print(f"k* = {k_star}")
     print(f"Top-k* features: {top_features}")
 
@@ -139,7 +156,9 @@ def run_final_evaluation(
     print(f"  best_params: {train_summary['best_params']}")
     print(f"  training_time: {train_summary['training_time_sec']}s")
 
-    model_path = config.MODEL_DIR / f"final_lgbm_{dataset_key}.joblib"
+    model_path = (
+        config.MODEL_DIR / f"final_lgbm_{dataset_key}{artifact_suffix}.joblib"
+    )
     model_path.parent.mkdir(parents=True, exist_ok=True)
     joblib.dump(final_model, model_path)
     model_size_mb = round(model_path.stat().st_size / (1024 * 1024), 4)
@@ -165,7 +184,7 @@ def run_final_evaluation(
 
     cm_path = (
         config.OUTPUT_FIGURE_DIR
-        / f"figure2_confusion_matrix_lxe_ids_{dataset_key}.png"
+        / f"figure2_confusion_matrix_lxe_ids_{dataset_key}{artifact_suffix}.png"
     )
     cm = plot_confusion_matrix(y_test, y_pred, "LXE-IDS", cm_path)
     print(f"\n  Confusion Matrix:")
@@ -217,12 +236,17 @@ def run_final_evaluation(
         },
         "test_used_once": True,
     }
-    full_path = output_dir / f"{dataset_key}_final_evaluation.json"
+    if artifact_suffix in {"_v2", "_v3"}:
+        full_result["protocol_revision"] = 2 if artifact_suffix == "_v2" else 3
+    full_path = (
+        output_dir / f"{dataset_key}_final_evaluation{artifact_suffix}.json"
+    )
     with full_path.open("w") as f:
         json.dump(full_result, f, indent=2)
     print(f"\n  Saved: {full_path}")
 
     panel_b_row = {
+        "protocol_revision": 2 if artifact_suffix == "_v2" else (3 if artifact_suffix == "_v3" else None),
         "Model": "LXE-IDS",
         "n_features": k_star,
         "Accuracy": test_metrics["accuracy"],
@@ -240,7 +264,8 @@ def run_final_evaluation(
     }
 
     panel_a_path = (
-        config.OUTPUT_TABLE_DIR / f"{dataset_key}_baseline_results.csv"
+        output_dir
+        / f"{dataset_key}_baseline_results{artifact_suffix}.csv"
     )
     if panel_a_path.exists():
         panel_a_df = pd.read_csv(panel_a_path)
@@ -251,7 +276,7 @@ def run_final_evaluation(
     else:
         table2_df = pd.DataFrame([panel_b_row])
 
-    table2_path = output_dir / f"{dataset_key}_table2_full.csv"
+    table2_path = output_dir / f"{dataset_key}_table2_full{artifact_suffix}.csv"
     table2_df.to_csv(table2_path, index=False, float_format="%.6f")
     print(f"  Saved Table 2: {table2_path}")
 

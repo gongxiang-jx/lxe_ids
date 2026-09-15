@@ -1,0 +1,348 @@
+{
+  "schema": "monet_public_final_evaluation_v1",
+  "source_record": {
+    "name": "final_evaluation_v1_20260827.json",
+    "sha256": "ef4741a05629e3a47d370922e33ed16a8970e3d1f28841540a841680a24677f7"
+  },
+  "selector_source_sha256": "f2d71a62d41210a3367bc66275130f98a1288fa940c5e8067cedde5b3958c7bc",
+  "runner": {
+    "path": "scripts/research/run_selector_paper_algorithm_final_v1.py",
+    "sha256": "35b03eb93bcb4d656ec744e0d1e95e3018650db22831f9dfc83a7b2bbead4943"
+  },
+  "datasets": {
+    "main": {
+      "dataset_key": "main",
+      "selected_route": "typed",
+      "k_star": 15,
+      "selected_features": [
+        "proto",
+        "dst_port",
+        "src_ip_bytes",
+        "dst_ip_bytes",
+        "src_pkts",
+        "service",
+        "duration",
+        "src_port",
+        "dns_qtype",
+        "src_bytes",
+        "dst_bytes",
+        "dns_rejected",
+        "conn_state",
+        "dns_RA",
+        "dns_AA"
+      ],
+      "n_train_samples": 114283,
+      "n_val_select_samples": 28571,
+      "n_test_samples": 28572,
+      "training_summary": {
+        "best_params": {
+          "num_leaves": 63,
+          "n_estimators": 300,
+          "max_depth": 6,
+          "learning_rate": 0.2
+        },
+        "best_cv_score": 0.9975832908394628,
+        "training_time_sec": 126.83,
+        "n_iter": 20,
+        "cv": 3,
+        "scoring": "f1_macro",
+        "n_features": 15,
+        "n_samples": 114283,
+        "feature_columns": [
+          "proto",
+          "dst_port",
+          "src_ip_bytes",
+          "dst_ip_bytes",
+          "src_pkts",
+          "service",
+          "duration",
+          "src_port",
+          "dns_qtype",
+          "src_bytes",
+          "dst_bytes",
+          "dns_rejected",
+          "conn_state",
+          "dns_RA",
+          "dns_AA"
+        ]
+      },
+      "test_metrics": {
+        "accuracy": 0.998180036399272,
+        "precision_attack": 0.9986083677500449,
+        "recall_attack": 0.9990568579897602,
+        "f1_attack": 0.9988325625252571,
+        "macro_f1": 0.9973531166855774,
+        "mcc": 0.9947067497658872,
+        "roc_auc": 0.9999780356579555,
+        "pr_auc": 0.9999937718228031
+      },
+      "confusion_matrix": {
+        "tn": 6275,
+        "fp": 31,
+        "fn": 21,
+        "tp": 22245
+      },
+      "latency_val_select_quick_profile": {
+        "mean_ms": 1.8367999970602493,
+        "std_ms": 0.3541442484083781,
+        "n_repetitions": 10,
+        "n_kept_after_warmup": 9,
+        "n_jobs": 1,
+        "raw_measurements_ms": [
+          2.21649999730289,
+          1.5816999948583543,
+          1.47870002547279,
+          1.4989000046625733,
+          1.644299947656691,
+          1.62240001372993,
+          2.510799968149513,
+          1.9910000264644623,
+          1.8568999948911369,
+          2.3464999976567924
+        ]
+      },
+      "model_size_mib": 1.4095649719238281,
+      "model_bytes": 1478036,
+      "model_path": "outputs/research/selector_paper_algorithm_downstream_v1_20260827/models/final_lgbm_main_paper_algorithm_v1_20260827.joblib",
+      "model_sha256": "26bf623e3ce684be19061500efa61722fa3c6265b027a87c4382c5139d1d4c68",
+      "feature_reduction": {
+        "original_features": 35,
+        "selected_features": 15,
+        "reduction_ratio": 0.5714285714285714
+      },
+      "input_hashes": {
+        "data/splits/main_train.csv": "4c8e7e788af57b8614758c413660c23cd4fc4437c313aa67809976902962ae4e",
+        "data/splits/main_val_select.csv": "08c4b12adc868b78e8e56a2aaab0037aeac13a2163835ec68800e2075bcaf46d",
+        "data/splits/main_test.csv": "925fee5f593741cbc28a85750124d9cddcc1d1c26d2fa7e34f064fb34449fa40",
+        "data/splits/main_preprocess_metadata.json": "3e5b39d810a42560d61fcdd1ee8fef9b5a3d5c5a2b2d98cb27eb90b1cd1a2b9c"
+      },
+      "execution_order": [
+        "load_verified_selector",
+        "open_train_and_val_select",
+        "independently_retune_and_fit_final_model",
+        "serialize_frozen_model",
+        "open_test_once",
+        "compute_final_predictions_and_metrics"
+      ],
+      "test_used_for_selection_or_fitting": false
+    },
+    "aux": {
+      "dataset_key": "aux",
+      "selected_route": "mi",
+      "k_star": 18,
+      "selected_features": [
+        "sttl",
+        "sbytes",
+        "smean",
+        "ct_state_ttl",
+        "synack",
+        "dload",
+        "dmean",
+        "dur",
+        "dbytes",
+        "sload",
+        "sinpkt",
+        "rate",
+        "sjit",
+        "tcprtt",
+        "dpkts",
+        "dinpkt",
+        "dttl",
+        "ackdat"
+      ],
+      "n_train_samples": 123770,
+      "n_val_select_samples": 30942,
+      "n_test_samples": 82332,
+      "training_summary": {
+        "best_params": {
+          "num_leaves": 63,
+          "n_estimators": 200,
+          "max_depth": 8,
+          "learning_rate": 0.1
+        },
+        "best_cv_score": 0.9323788588364081,
+        "training_time_sec": 172.16,
+        "n_iter": 20,
+        "cv": 3,
+        "scoring": "f1_macro",
+        "n_features": 18,
+        "n_samples": 123770,
+        "feature_columns": [
+          "sttl",
+          "sbytes",
+          "smean",
+          "ct_state_ttl",
+          "synack",
+          "dload",
+          "dmean",
+          "dur",
+          "dbytes",
+          "sload",
+          "sinpkt",
+          "rate",
+          "sjit",
+          "tcprtt",
+          "dpkts",
+          "dinpkt",
+          "dttl",
+          "ackdat"
+        ]
+      },
+      "test_metrics": {
+        "accuracy": 0.8979497643686537,
+        "precision_attack": 0.8781331913499345,
+        "recall_attack": 0.9459322333009794,
+        "f1_attack": 0.9107726944479844,
+        "macro_f1": 0.8957976947417227,
+        "mcc": 0.7949695969251963,
+        "roc_auc": 0.9797931361057519,
+        "pr_auc": 0.9851663882798756
+      },
+      "confusion_matrix": {
+        "tn": 31049,
+        "fp": 5951,
+        "fn": 2451,
+        "tp": 42881
+      },
+      "latency_val_select_quick_profile": {
+        "mean_ms": 1.3008111143588192,
+        "std_ms": 0.06683439129020366,
+        "n_repetitions": 10,
+        "n_kept_after_warmup": 9,
+        "n_jobs": 1,
+        "raw_measurements_ms": [
+          1.4933000202290714,
+          1.306300051510334,
+          1.2333000195212662,
+          1.2762999976985157,
+          1.4123999862931669,
+          1.2585999793373048,
+          1.3065999955870211,
+          1.2621000059880316,
+          1.2310000020079315,
+          1.420699991285801
+        ]
+      },
+      "model_size_mib": 1.2885017395019531,
+      "model_bytes": 1351092,
+      "model_path": "outputs/research/selector_paper_algorithm_downstream_v1_20260827/models/final_lgbm_aux_paper_algorithm_v1_20260827.joblib",
+      "model_sha256": "72ccedbe489355f0dfc041159545773c5a8042218908459ebb6b335eb08f5741",
+      "feature_reduction": {
+        "original_features": 42,
+        "selected_features": 18,
+        "reduction_ratio": 0.5714285714285714
+      },
+      "input_hashes": {
+        "data/splits/aux_train.csv": "ea342b9ddd653f767ba19e7b09968e6f2518480ae5c4145586eb8d4458d71da7",
+        "data/splits/aux_val_select.csv": "8dab1c9f9a0de94efa6afd2de8df5a3b602b3ed74b58514f0ecca6270427a8f8",
+        "data/splits/aux_test.csv": "f11cce02f92d3e529ae4964be942a393d2272a73a41509d4deae1fa74f2fb456",
+        "data/splits/aux_preprocess_metadata.json": "79ecf2b740b44d5cd2dffa0e6e72ad9ec501d67b84387aebc0ab489896b5e1b2"
+      },
+      "execution_order": [
+        "load_verified_selector",
+        "open_train_and_val_select",
+        "independently_retune_and_fit_final_model",
+        "serialize_frozen_model",
+        "open_test_once",
+        "compute_final_predictions_and_metrics"
+      ],
+      "test_used_for_selection_or_fitting": false
+    },
+    "edge": {
+      "dataset_key": "edge",
+      "selected_route": "mi",
+      "k_star": 5,
+      "selected_features": [
+        "mqtt.protoname",
+        "mqtt.conack.flags",
+        "mqtt.topic",
+        "tcp.flags",
+        "tcp.ack_raw"
+      ],
+      "n_train_samples": 94191,
+      "n_val_select_samples": 23548,
+      "n_test_samples": 23548,
+      "training_summary": {
+        "best_params": {
+          "num_leaves": 31,
+          "n_estimators": 200,
+          "max_depth": 4,
+          "learning_rate": 0.1
+        },
+        "best_cv_score": 1.0,
+        "training_time_sec": 57.64,
+        "n_iter": 20,
+        "cv": 3,
+        "scoring": "f1_macro",
+        "n_features": 5,
+        "n_samples": 94191,
+        "feature_columns": [
+          "mqtt.protoname",
+          "mqtt.conack.flags",
+          "mqtt.topic",
+          "tcp.flags",
+          "tcp.ack_raw"
+        ]
+      },
+      "test_metrics": {
+        "accuracy": 1.0,
+        "precision_attack": 1.0,
+        "recall_attack": 1.0,
+        "f1_attack": 1.0,
+        "macro_f1": 1.0,
+        "mcc": 1.0,
+        "roc_auc": 1.0,
+        "pr_auc": 1.0
+      },
+      "confusion_matrix": {
+        "tn": 3645,
+        "fp": 0,
+        "fn": 0,
+        "tp": 19903
+      },
+      "latency_val_select_quick_profile": {
+        "mean_ms": 1.7015333287417889,
+        "std_ms": 0.19426442286904003,
+        "n_repetitions": 10,
+        "n_kept_after_warmup": 9,
+        "n_jobs": 1,
+        "raw_measurements_ms": [
+          1.8836999661289155,
+          1.7860999796539545,
+          1.962499984074384,
+          1.434599980711937,
+          1.9685000297613442,
+          1.61650002701208,
+          1.4290999970398843,
+          1.5415999805554748,
+          1.7935999785549939,
+          1.7813000013120472
+        ]
+      },
+      "model_size_mib": 0.14876174926757812,
+      "model_bytes": 155988,
+      "model_path": "outputs/research/selector_paper_algorithm_downstream_v1_20260827/models/final_lgbm_edge_paper_algorithm_v1_20260827.joblib",
+      "model_sha256": "f100321b6d10079720087eb2a6a545be839e6d473893f4476d5d197840dd5059",
+      "feature_reduction": {
+        "original_features": 45,
+        "selected_features": 5,
+        "reduction_ratio": 0.8888888888888888
+      },
+      "input_hashes": {
+        "data/splits/edge_train.csv": "a0f505cb126ab76e19e73a6a8d60c45fc6b4a2ea14cbf8199552277d1ae7b85f",
+        "data/splits/edge_val_select.csv": "638c6f12e3b2db47927cb334e76347ef1bda36a94ea5ccf9a8e03284cc1b2bc7",
+        "data/splits/edge_test.csv": "af9153a4b5b4f531f34f209c5d53b9f22aeacc22bbc6b4f202ff3f1127d10841",
+        "data/splits/edge_preprocess_metadata.json": "68dad72689564aeaccb362960b798dcf6db0728e978fb874eb843f63ea92d94a"
+      },
+      "execution_order": [
+        "load_verified_selector",
+        "open_train_and_val_select",
+        "independently_retune_and_fit_final_model",
+        "serialize_frozen_model",
+        "open_test_once",
+        "compute_final_predictions_and_metrics"
+      ],
+      "test_used_for_selection_or_fitting": false
+    }
+  }
+}

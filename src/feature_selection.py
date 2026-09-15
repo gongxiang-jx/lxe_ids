@@ -1,10 +1,11 @@
-"""Feature selection pipeline for LXE-IDS.
+"""Feature selection primitives for LXE-IDS.
 
-Two stages run on the training split only, so no test information leaks into the
-selection: Stage 1 keeps features whose mutual information with the label clears
-the mean-MI threshold, and Stage 2 drops redundant survivors using a redundancy
-metric chosen per feature-pair type. Feature types are read from the
-``feature_type_registry`` block of each dataset's preprocess metadata.
+The legacy two-stage primitives remain available for audit and ablation.  The
+submission route uses :func:`evidence_gated_redundancy_filter`, which treats the
+typed association graph as a proposal, audits the conditional utility of
+retaining proposed endpoints, and passes the result to route-level admission.
+Feature types are read from
+the ``feature_type_registry`` block of each dataset's preprocess metadata.
 """
 
 from __future__ import annotations
@@ -265,17 +266,17 @@ def cramers_v(series_a: pd.Series, series_b: pd.Series) -> float:
     n = table.sum().sum()
     phi_squared = chi2 / n
 
-    corrected_phi2 = phi_squared - ((r - 1) * (c - 1)) / (n - 1)
+    corrected_phi2 = max(
+        0.0,
+        phi_squared - ((r - 1) * (c - 1)) / (n - 1),
+    )
     corrected_r = r - (r - 1) ** 2 / (n - 1)
     corrected_c = c - (c - 1) ** 2 / (n - 1)
 
-    if corrected_phi2 <= 0 or corrected_r <= 1 or corrected_c <= 1:
-        denom = min(r - 1, c - 1)
-        if denom <= 0:
-            return 0.0
-        V = np.sqrt(phi_squared / denom)
-    else:
-        V = np.sqrt(corrected_phi2 / min(corrected_r - 1, corrected_c - 1))
+    denom = min(corrected_r - 1, corrected_c - 1)
+    if corrected_phi2 == 0.0 or denom <= 0.0:
+        return 0.0
+    V = np.sqrt(corrected_phi2 / denom)
 
     return float(min(max(V, 0.0), 1.0))
 
@@ -392,7 +393,12 @@ def compute_redundancy(
             return theils_u(series_i, series_j), "theils_u"
         return cramers_v(series_i, series_j), "cramers_v"
 
-    return correlation_ratio(series_i, series_j), "correlation_ratio"
+    # Preprocessing ordinal-encodes categorical features, so both Series can
+    # have numeric dtypes here.  The registry, not dtype inference, is the
+    # source of truth for the asymmetric numeric/categorical argument roles.
+    if type_i == "numeric":
+        return correlation_ratio(series_i, series_j), "correlation_ratio"
+    return correlation_ratio(series_j, series_i), "correlation_ratio"
 
 
 
@@ -453,7 +459,10 @@ def replay_redundancy_filter(
                 continue
             entry = log_lookup.get((f_i, f_j))
             if entry is None:
-                continue
+                raise ValueError(
+                    "Redundancy log is incomplete for the active pair "
+                    f"({f_i!r}, {f_j!r}); replay would be invalid"
+                )
             score = float(entry["metric_value"])
             type_pair = entry["type_pair"]
             tau_eff = (
@@ -468,6 +477,7 @@ def replay_redundancy_filter(
                 "dropped_feature": None,
                 "kept_feature": None,
             }
+            outer_dropped = False
             if score > tau_eff:
                 mi_i = mi_scores.get(f_i, 0.0)
                 mi_j = mi_scores.get(f_j, 0.0)
@@ -490,7 +500,10 @@ def replay_redundancy_filter(
                 log_entry["dropped_feature"] = drop
                 log_entry["kept_feature"] = keep
                 dropped_set.add(drop)
+                outer_dropped = drop == f_i
             new_log.append(log_entry)
+            if outer_dropped:
+                break
 
     kept = sorted(f for f in stable_order if f not in dropped_set)
     return {
@@ -673,6 +686,7 @@ def type_aware_redundancy_filter(
                 },
             }
 
+            outer_dropped = False
             if score > tau_eff:
                 mi_i = mi_scores.get(f_i, 0.0)
                 mi_j = mi_scores.get(f_j, 0.0)
@@ -698,8 +712,11 @@ def type_aware_redundancy_filter(
                 log_entry["dropped_feature"] = drop
                 log_entry["kept_feature"] = keep
                 dropped_set.add(drop)
+                outer_dropped = drop == f_i
 
             redundancy_log.append(log_entry)
+            if outer_dropped:
+                break
 
     kept = sorted(f for f in stable_order if f not in dropped_set)
     dropped = sorted(dropped_set)
@@ -764,17 +781,24 @@ def save_feature_selection_results(
     stage2_result: dict,
     dataset_key: str,
     output_dir: Path | None = None,
+    artifact_suffix: str = "_v2",
 ) -> dict[str, Path]:
     """Save Stage 1 and Stage 2 results to JSON."""
+    if artifact_suffix and not artifact_suffix.startswith("_"):
+        raise ValueError("artifact_suffix must be empty or start with '_'")
     if output_dir is None:
         output_dir = config.OUTPUT_TABLE_DIR
     output_dir.mkdir(parents=True, exist_ok=True)
 
     paths: dict[str, Path] = {}
 
-    p1 = output_dir / f"{dataset_key}_mi_filtering_result.json"
+    stage1_to_save = dict(stage1_result)
+    stage1_to_save["dataset_key"] = dataset_key
+    if artifact_suffix == "_v2":
+        stage1_to_save["protocol_revision"] = 2
+    p1 = output_dir / f"{dataset_key}_mi_filtering_result{artifact_suffix}.json"
     p1.write_text(
-        json.dumps(stage1_result, indent=2, default=str), encoding="utf-8"
+        json.dumps(stage1_to_save, indent=2, default=str), encoding="utf-8"
     )
     paths["mi_result"] = p1
 
@@ -785,13 +809,14 @@ def save_feature_selection_results(
         e["pair"] = list(e["pair"])
         log_json.append(e)
 
-    p2 = output_dir / f"{dataset_key}_redundancy_log.json"
+    p2 = output_dir / f"{dataset_key}_redundancy_log{artifact_suffix}.json"
     p2.write_text(
         json.dumps(log_json, indent=2, default=str), encoding="utf-8"
     )
     paths["redundancy_log"] = p2
 
     summary = {
+        "dataset_key": dataset_key,
         "tau": stage2_result["tau"],
         "m_input": stage2_result["m_input"],
         "r_star": stage2_result["r_star"],
@@ -802,7 +827,23 @@ def save_feature_selection_results(
         "feature_type_registry_version": EXPECTED_REGISTRY_VERSION,
         "computed_on": "training_split_only",
     }
-    p3 = output_dir / f"{dataset_key}_redundancy_summary.json"
+
+
+def evidence_gated_redundancy_filter(*args, **kwargs) -> dict:
+    """Run the submission selector's evidence-gated Stage 2.
+
+    The implementation lives in a separate module so the historical typed
+    filter can still be reproduced without importing LightGBM at module load.
+    This thin wrapper keeps the public feature-selection API explicit and makes
+    it difficult for callers to accidentally use the old hard-pruning rule as
+    the primary route.
+    """
+    from evidence_gated_selector import evidence_gated_redundancy_filter as _impl
+
+    return _impl(*args, **kwargs)
+    if artifact_suffix == "_v2":
+        summary["protocol_revision"] = 2
+    p3 = output_dir / f"{dataset_key}_redundancy_summary{artifact_suffix}.json"
     p3.write_text(json.dumps(summary, indent=2), encoding="utf-8")
     paths["redundancy_summary"] = p3
 
@@ -814,6 +855,8 @@ def save_feature_selection_results(
 def run_feature_selection(
     dataset_key: str = "main",
     tau: float | None = None,
+    output_dir: Path | None = None,
+    artifact_suffix: str = "_v2",
 ) -> dict:
     """Full Stage 1 + Stage 2 pipeline for one dataset."""
     if tau is None:
@@ -865,7 +908,13 @@ def run_feature_selection(
     )
     print(f"  Dropped pairs: {n_dropped_pairs}")
 
-    paths = save_feature_selection_results(stage1, stage2, dataset_key)
+    paths = save_feature_selection_results(
+        stage1,
+        stage2,
+        dataset_key,
+        output_dir=output_dir,
+        artifact_suffix=artifact_suffix,
+    )
     print(f"\nOutput files:")
     for key, path in paths.items():
         print(f"  {key}: {path}")

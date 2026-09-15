@@ -1,3 +1,0 @@
-Method,OOF_ECE,OOF_Brier,Selected,Test_ECE_before,Test_ECE_after,Test_Brier_before,Test_Brier_after
-platt,0.002201,0.000010,False,,,,
-isotonic,0.000000,0.000000,True,0.000000,0.000000,0.000000,0.000000
